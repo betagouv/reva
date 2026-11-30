@@ -1,10 +1,9 @@
-/* eslint-disable import/no-unused-modules */
 const HTTP_URL = /^https?:\/\//i;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TRAILING_PUNCTUATION = /[),.;:!?]+$/;
 
 const DEAD_LINK_CHECK_TIMEOUT_MS = 10_000;
-const DEAD_LINK_CHECK_USER_AGENT = "RevaDeadLinkChecker";
+const DEAD_LINK_CHECK_USER_AGENT = "FranceVAEDeadLinkChecker";
 const DEAD_LINK_ERROR_MESSAGE_MAX_LENGTH = 500;
 
 export type UrlCheckOutcome =
