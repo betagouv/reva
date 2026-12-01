@@ -113,14 +113,6 @@ export const Footer = ({ className }: { className?: string }) => {
             <li className="fr-footer__bottom-item">
               <Link
                 className="fr-footer__bottom-link"
-                href={`${process.env.NEXT_PUBLIC_METABASE_BASE_URL}/public/dashboard/951df0e6-757d-4491-928e-2cd2d6beafec`}
-              >
-                Statistiques
-              </Link>
-            </li>
-            <li className="fr-footer__bottom-item">
-              <Link
-                className="fr-footer__bottom-link"
                 href="https://francevae.crisp.help/fr/?contact"
               >
                 Nous&nbsp;contacter
