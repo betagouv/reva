@@ -6,20 +6,47 @@ import {
   sanitizedOptionalText,
   sanitizedPhone,
   sanitizedText,
-  sanitizedZipCode,
 } from "@/utils/input-sanitization";
 
-export const contactInformationSchema = () =>
+const FRENCH_POSTAL_CODE = /^\d{5}$/;
+const FOREIGN_POSTAL_CODE = /^[A-Za-z0-9](?:[A-Za-z0-9 -]{0,8}[A-Za-z0-9])?$/;
+
+export const contactInformationSchema = ({
+  franceId,
+}: { franceId?: string } = {}) =>
   z
     .object({
       street: sanitizedText(),
       city: sanitizedText(),
-      zip: sanitizedZipCode(),
+      zip: z.string().trim(),
       phone: sanitizedPhone(),
       email: sanitizedEmail(),
       addressComplement: sanitizedOptionalText(),
+      residenceCountryId: sanitizedText({
+        invalid_type_error: "Ce champ est obligatoire",
+      }),
     })
     .superRefine((data, ctx) => {
+      const residenceIsFrance =
+        !franceId || data.residenceCountryId === franceId;
+
+      if (residenceIsFrance && !FRENCH_POSTAL_CODE.test(data.zip)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Le code postal doit contenir 5 chiffres",
+          path: ["zip"],
+        });
+      }
+
+      if (!residenceIsFrance && !FOREIGN_POSTAL_CODE.test(data.zip)) {
+        ctx.addIssue({
+          code: "custom",
+          message:
+            "Le code postal doit contenir entre 1 et 10 lettres, chiffres, espaces ou tirets",
+          path: ["zip"],
+        });
+      }
+
       const phoneNumberFormatted = deserializeStringToPhoneNumberStructure(
         data.phone,
       );

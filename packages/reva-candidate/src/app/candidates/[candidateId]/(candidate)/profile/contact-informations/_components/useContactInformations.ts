@@ -25,6 +25,9 @@ const getCandidateByIdForContactInformationsPage = graphql(`
       country {
         id
       }
+      residenceCountry {
+        id
+      }
       nationality
       street
       city

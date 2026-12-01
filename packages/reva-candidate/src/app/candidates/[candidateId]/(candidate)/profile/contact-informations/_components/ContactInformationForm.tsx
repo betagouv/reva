@@ -1,5 +1,6 @@
 import Checkbox from "@codegouvfr/react-dsfr/Checkbox";
 import Input from "@codegouvfr/react-dsfr/Input";
+import Select from "@codegouvfr/react-dsfr/Select";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -51,8 +52,11 @@ export const ContactInformationForm = ({
   const isFCLinked = candidate?.franceConnectLinked;
   const router = useRouter();
 
-  const [manualAddressSelected, setManualAddress] = useState(false);
   const franceId = countries?.find((c) => c.label === "France")?.id;
+  const [manualAddressSelected, setManualAddress] = useState(
+    !!candidate?.residenceCountry?.id &&
+      candidate.residenceCountry.id !== franceId,
+  );
 
   const {
     register,
@@ -62,7 +66,7 @@ export const ContactInformationForm = ({
     formState: { errors, isDirty, isSubmitting },
     handleSubmit,
   } = useForm<FormContactInformationData>({
-    resolver: standardSchemaResolver(contactInformationSchema()),
+    resolver: standardSchemaResolver(contactInformationSchema({ franceId })),
     defaultValues: {
       street: candidate?.street ?? "",
       city: candidate?.city ?? "",
@@ -70,6 +74,7 @@ export const ContactInformationForm = ({
       phone: candidate?.phone ?? "",
       email: candidate?.email ?? "",
       addressComplement: candidate?.addressComplement ?? "",
+      residenceCountryId: candidate?.residenceCountry?.id ?? franceId ?? "",
     },
   });
 
@@ -83,9 +88,10 @@ export const ContactInformationForm = ({
         phone: candidate.phone ?? "",
         email: candidate.email ?? "",
         addressComplement: candidate.addressComplement ?? "",
+        residenceCountryId: candidate.residenceCountry?.id ?? franceId ?? "",
       });
     },
-    [reset],
+    [reset, franceId],
   );
   useEffect(() => {
     resetFormData(candidate);
@@ -111,6 +117,7 @@ export const ContactInformationForm = ({
       phone: data.phone.replace(/\s/g, ""),
       email: data.email,
       addressComplement: data.addressComplement,
+      residenceCountryId: data.residenceCountryId,
     };
 
     try {
@@ -136,6 +143,7 @@ export const ContactInformationForm = ({
     setValue("street", street, { shouldDirty: true });
     setValue("zip", zip, { shouldDirty: true });
     setValue("city", city, { shouldDirty: true });
+    setValue("residenceCountryId", franceId ?? "", { shouldDirty: true });
     setManualAddress(false);
   };
 
@@ -205,25 +213,40 @@ export const ContactInformationForm = ({
             </div>
 
             {manualAddressSelected && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
-                <div className="flex flex-col md:flex-row gap-6 col-span-2">
-                  <Input
-                    label="Code postal"
-                    className="flex-[1] mb-0"
-                    nativeInputProps={register("zip")}
-                    state={errors.zip ? "error" : "default"}
-                    stateRelatedMessage={errors.zip?.message}
-                    data-testid="zip-input"
-                  />
-                  <Input
-                    label="Ville"
-                    className="flex-[2] mb-0"
-                    nativeInputProps={register("city")}
-                    state={errors.city ? "error" : "default"}
-                    stateRelatedMessage={errors.city?.message}
-                    data-testid="city-input"
-                  />
-                </div>
+              <div className="flex flex-col md:flex-row gap-6 items-end">
+                <Input
+                  label="Code postal"
+                  className="flex-[1] mb-0"
+                  nativeInputProps={register("zip")}
+                  state={errors.zip ? "error" : "default"}
+                  stateRelatedMessage={errors.zip?.message}
+                  data-testid="zip-input"
+                />
+                <Input
+                  label="Ville"
+                  className="flex-[2] mb-0"
+                  nativeInputProps={register("city")}
+                  state={errors.city ? "error" : "default"}
+                  stateRelatedMessage={errors.city?.message}
+                  data-testid="city-input"
+                />
+                <Select
+                  label="Pays"
+                  className="flex-[2] w-full mb-0"
+                  nativeSelectProps={register("residenceCountryId")}
+                  state={errors.residenceCountryId ? "error" : "default"}
+                  stateRelatedMessage={errors.residenceCountryId?.message}
+                  data-testid="residence-country-select"
+                >
+                  <option value="" disabled hidden>
+                    Sélectionnez un pays
+                  </option>
+                  {(countries ?? []).map((country) => (
+                    <option key={country.id} value={country.id}>
+                      {country.label}
+                    </option>
+                  ))}
+                </Select>
               </div>
             )}
 
