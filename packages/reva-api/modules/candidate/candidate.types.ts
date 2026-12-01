@@ -80,8 +80,9 @@ export interface CandidateUpdateInput {
   street: string;
   zip: string;
   city: string;
-  departmentId?: string;
+  departmentId?: string | null;
   addressComplement?: string;
+  residenceCountryId?: string | null;
 }
 
 export interface CandidateUpdateBySelfInput {
@@ -102,8 +103,9 @@ export interface CandidateUpdateBySelfInput {
   street: string;
   zip: string;
   city: string;
-  departmentId?: string;
+  departmentId?: string | null;
   addressComplement?: string;
+  residenceCountryId?: string | null;
 }
 
 export interface CandidateProfileUpdateInput {

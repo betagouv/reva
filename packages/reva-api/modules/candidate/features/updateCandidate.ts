@@ -112,17 +112,57 @@ export const updateCandidate = async ({
     candidateInput.phone = candidateInput.phone.replace(/\s/g, "");
   }
 
-  const isNewZip =
-    candidateToUpdate.zip === null ||
-    candidateToUpdate.zip !== candidateInput.zip;
+  if (typeof candidateInput.zip === "string") {
+    candidateInput.zip = candidateInput.zip.trim();
+  }
 
-  if (isNewZip && candidateInput.zip?.match(/^\d{5}$/)) {
-    const department = await getDepartmentFromZipCode(candidateInput.zip);
+  const zip = candidateInput.zip;
+
+  const isNewZip =
+    candidateToUpdate.zip === null || candidateToUpdate.zip !== zip;
+
+  const assignFrenchDepartmentFromZip = async (zip: string) => {
+    const department = await getDepartmentFromZipCode(zip);
     if (!department) {
       throw new Error(`Le département n'existe pas`);
     }
 
     candidateInput.departmentId = department.id;
+  };
+
+  if (candidateInput.residenceCountryId) {
+    const residenceCountry = await prismaClient.country.findUnique({
+      where: { id: candidateInput.residenceCountryId },
+    });
+
+    if (!residenceCountry) {
+      throw new Error(`Le pays n'existe pas`);
+    }
+
+    const residenceIsFrance = residenceCountry.label === "France";
+
+    if (zip) {
+      if (residenceIsFrance && !/^\d{5}$/.test(zip)) {
+        throw new Error(`Le code postal doit contenir 5 chiffres`);
+      }
+
+      if (
+        !residenceIsFrance &&
+        !/^[A-Za-z0-9](?:[A-Za-z0-9 -]{0,8}[A-Za-z0-9])?$/.test(zip)
+      ) {
+        throw new Error(
+          `Le code postal doit contenir entre 1 et 10 lettres, chiffres, espaces ou tirets`,
+        );
+      }
+    }
+
+    if (!residenceIsFrance) {
+      candidateInput.departmentId = null;
+    } else if (isNewZip && zip && /^\d{5}$/.test(zip)) {
+      await assignFrenchDepartmentFromZip(zip);
+    }
+  } else if (isNewZip && zip && /^\d{5}$/.test(zip)) {
+    await assignFrenchDepartmentFromZip(zip);
   }
 
   const today = new Date();
@@ -211,6 +251,9 @@ export const updateCandidate = async ({
         city: candidateInput.city,
         zip: candidateInput.zip,
         addressComplement: candidateInput.addressComplement,
+        residenceCountryId:
+          candidateInput.residenceCountryId ??
+          candidateToUpdate.residenceCountryId,
       })),
     }),
   ]);

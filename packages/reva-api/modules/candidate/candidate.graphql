@@ -41,6 +41,7 @@ type Candidate {
   birthDepartment: Department
   birthdate: Date
   country: Country
+  residenceCountry: Country
   nationality: String
   candidacy: Candidacy
   candidacies: [Candidacy!]!
@@ -108,6 +109,7 @@ input CandidateUpdateInformationBySelfInput {
   zip: String
   city: String
   addressComplement: String
+  residenceCountryId: UUID
 }
 
 input CandidateProfileUpdateInput {

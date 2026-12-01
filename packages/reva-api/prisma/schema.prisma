@@ -344,13 +344,15 @@ enum EndAccompagnementReason {
 }
 
 model CandidacyCandidateInfo {
-  id                String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  candidacyId       String    @map("candidacy_id") @db.Uuid
-  candidacy         Candidacy @relation(fields: [candidacyId], references: [id])
-  street            String?   @map("street") @db.VarChar(255)
-  city              String?   @map("city") @db.VarChar(255)
-  zip               String?   @map("zip") @db.VarChar(5)
-  addressComplement String?   @map("address_complement") @db.VarChar(255)
+  id                 String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  candidacyId        String    @map("candidacy_id") @db.Uuid
+  candidacy          Candidacy @relation(fields: [candidacyId], references: [id])
+  street             String?   @map("street") @db.VarChar(255)
+  city               String?   @map("city") @db.VarChar(255)
+  zip                String?   @map("zip") @db.VarChar(10)
+  addressComplement  String?   @map("address_complement") @db.VarChar(255)
+  residenceCountryId String?   @map("residence_country_id") @db.Uuid
+  residenceCountry   Country?  @relation(fields: [residenceCountryId], references: [id])
 
   @@unique([candidacyId])
   @@map("candidacy_candidate_info")
@@ -438,7 +440,7 @@ model Candidate {
   phone                                String                         @db.VarChar(255)
   street                               String?                        @db.VarChar(255)
   city                                 String?                        @db.VarChar(255)
-  zip                                  String?                        @db.VarChar(5)
+  zip                                  String?                        @db.VarChar(10)
   addressComplement                    String?                        @db.VarChar(255)
   departmentId                         String?                        @map("department_id") @db.Uuid
   department                           Department?                    @relation(fields: [departmentId], references: [id])
@@ -448,6 +450,8 @@ model Candidate {
   countryId                            String?                        @map("country_id") @db.Uuid
   country                              Country?                       @relation(fields: [countryId], references: [id])
   nationality                          String?                        @db.VarChar(255)
+  residenceCountryId                   String?                        @map("residence_country_id") @db.Uuid
+  residenceCountry                     Country?                       @relation(fields: [residenceCountryId], references: [id], name: "residence_country_candidate")
   highestDegree                        Degree?                        @relation("highest_degree", fields: [highestDegreeId], references: [id])
   highestDegreeLabel                   String?                        @db.VarChar(255)
   niveauDeFormationLePlusEleveDegreeId String?                        @map("niveau_de_formation_le_plus_eleve_degree_id") @db.Uuid
@@ -574,14 +578,16 @@ model Department {
 }
 
 model Country {
-  id          String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  label       String      @unique @db.VarChar(255)
-  isoCode     String      @unique @map("iso_code") @db.VarChar(3)
-  inseeCode   String      @unique @map("insee_code") @db.VarChar(5)
-  nationality String      @db.VarChar(255)
-  Candidate   Candidate[]
-  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime?   @map("updated_at") @db.Timestamptz(6)
+  id                      String                   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  label                   String                   @unique @db.VarChar(255)
+  isoCode                 String                   @unique @map("iso_code") @db.VarChar(3)
+  inseeCode               String                   @unique @map("insee_code") @db.VarChar(5)
+  nationality             String                   @db.VarChar(255)
+  Candidate               Candidate[]
+  createdAt               DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime?                @map("updated_at") @db.Timestamptz(6)
+  candidacyCandidateInfos CandidacyCandidateInfo[]
+  residentCandidates      Candidate[]              @relation("residence_country_candidate")
 
   @@map("country")
 }

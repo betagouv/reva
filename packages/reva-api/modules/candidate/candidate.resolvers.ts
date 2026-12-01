@@ -65,6 +65,16 @@ const unsafeResolvers = {
 
       return country;
     },
+    residenceCountry: async (parent: {
+      residenceCountryId?: string | null;
+    }) => {
+      if (!parent.residenceCountryId) return null;
+      return prismaClient.country.findUnique({
+        where: {
+          id: parent.residenceCountryId,
+        },
+      });
+    },
     birthDepartment: async (parent: { birthDepartmentId: string }) => {
       if (!parent.birthDepartmentId) return null;
       const birthDepartment = await prismaClient.department.findUnique({
@@ -293,6 +303,7 @@ export const candidateResolvers = withPolicies(unsafeResolvers, {
     // dont le parent est déjà protégé par canAccessCandidacy.
     department: isAnyone,
     country: isAnyone,
+    residenceCountry: isAnyone,
     birthDepartment: isAnyone,
     niveauDeFormationLePlusEleve: isAnyone,
     highestDegree: isAnyone,

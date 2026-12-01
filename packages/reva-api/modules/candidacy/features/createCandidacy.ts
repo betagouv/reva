@@ -95,6 +95,7 @@ export const createCandidacy = async ({
           city: candidate?.city,
           zip: candidate?.zip,
           addressComplement: candidate?.addressComplement,
+          residenceCountryId: candidate?.residenceCountryId,
         },
       },
       status: "PROJET",
