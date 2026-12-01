@@ -7,4 +7,5 @@ export interface Account {
   firstname: string | null;
   lastname: string | null;
   disabledAt: Date | null;
+  anonymizedAt: Date | null;
 }

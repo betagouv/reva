@@ -6,6 +6,7 @@ import path from "path";
 import { CronJob } from "cron";
 import dotenv from "dotenv";
 
+import { anonymizeDisabledAccounts } from "@/modules/account/features/anonymizeDisabledAccounts";
 import { deleteExpiredAccountEmailOtps } from "@/modules/account/features/deleteExpiredAccountEmailOtps";
 import { disableInactiveAccounts } from "@/modules/account/features/disableInactiveAccounts";
 import { sendInactiveAccountsDisablingWarningEmails } from "@/modules/account/features/sendInactiveAccountsDisablingWarningEmails";
@@ -344,6 +345,22 @@ CronJob.from({
       batchCallback: async () => {
         logger.info("Running DISABLE_INACTIVE_ACCOUNTS batch");
         await disableInactiveAccounts();
+      },
+    }),
+  start: true,
+  timeZone: "Europe/Paris",
+});
+
+// Anonymisation des comptes non API désactivés (automatiquement ou manuellement) depuis plus d'un an
+CronJob.from({
+  cronTime:
+    process.env.BATCH_ANONYMIZE_DISABLED_ACCOUNTS_CRONTIME || EVERY_DAY_AT_3_AM,
+  onTick: () =>
+    runBatchIfActive({
+      batchKey: "ANONYMIZE_DISABLED_ACCOUNTS",
+      batchCallback: async () => {
+        logger.info("Running ANONYMIZE_DISABLED_ACCOUNTS batch");
+        await anonymizeDisabledAccounts();
       },
     }),
   start: true,
