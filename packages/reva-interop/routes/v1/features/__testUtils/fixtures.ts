@@ -130,7 +130,7 @@ export const buildJuryCandidacyFixture = (
 ): GetGqlResponseType<typeof getJuryByCandidacyId> => ({
   id: CANDIDACY_ID,
   jury: {
-    dateOfSession: new Date("2026-12-01").getTime(),
+    dateOfSession: new Date("2040-12-01").getTime(),
   },
   ...overrides,
 });
