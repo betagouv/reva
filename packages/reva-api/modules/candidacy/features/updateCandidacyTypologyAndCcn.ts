@@ -77,6 +77,7 @@ export const updateCandidacyTypologyAndCcn = async (
           isActive: true,
         },
         select: {
+          decision: true,
           feasibilityFileSentAt: true,
           dematerializedFeasibilityFile: {
             select: {
@@ -89,7 +90,11 @@ export const updateCandidacyTypologyAndCcn = async (
   });
 
   const candidaciesWithoutFeasibility = candidacies.filter(
-    (c) => !c.Feasibility?.[0] || !c.Feasibility?.[0]?.feasibilityFileSentAt,
+    (c) =>
+      !c.Feasibility?.[0] ||
+      !c.Feasibility?.[0]?.feasibilityFileSentAt ||
+      c.Feasibility?.[0]?.decision === "DRAFT" ||
+      c.Feasibility?.[0]?.decision === "INCOMPLETE",
   );
 
   await prismaClient.$transaction([

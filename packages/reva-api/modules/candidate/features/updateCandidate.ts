@@ -21,6 +21,7 @@ export const updateCandidate = async ({
   };
 }): Promise<Candidate> => {
   const candidateInput = { ...candidate };
+  console.log("candidateInput", candidateInput);
   const candidateToUpdate = await prismaClient.candidate.findUnique({
     where: { id: candidateInput.id },
     include: { department: true },
@@ -202,6 +203,7 @@ export const updateCandidate = async ({
           isActive: true,
         },
         select: {
+          decision: true,
           feasibilityFileSentAt: true,
           dematerializedFeasibilityFile: {
             select: {
@@ -229,7 +231,11 @@ export const updateCandidate = async ({
     candidateInput.departmentId !== candidateToUpdate.departmentId;
 
   const candidaciesWithoutFeasibility = candidacies.filter(
-    (c) => !c.Feasibility?.[0] || !c.Feasibility?.[0]?.feasibilityFileSentAt,
+    (c) =>
+      !c.Feasibility?.[0] ||
+      !c.Feasibility?.[0]?.feasibilityFileSentAt ||
+      c.Feasibility?.[0]?.decision === "DRAFT" ||
+      c.Feasibility?.[0]?.decision === "INCOMPLETE",
   );
 
   const [updatedCandidate] = await prismaClient.$transaction([
@@ -273,7 +279,9 @@ export const updateCandidate = async ({
     candidacies.map(async (c) => {
       if (
         c.Feasibility?.[0]?.dematerializedFeasibilityFile?.feasibilityFileId &&
-        !c.Feasibility?.[0]?.feasibilityFileSentAt
+        (!c.Feasibility?.[0]?.feasibilityFileSentAt ||
+          c.Feasibility?.[0]?.decision === "DRAFT" ||
+          c.Feasibility?.[0]?.decision === "INCOMPLETE")
       ) {
         logger.info(`Updating feasibility PDF file for candidacy ${c.id}...`);
         try {
