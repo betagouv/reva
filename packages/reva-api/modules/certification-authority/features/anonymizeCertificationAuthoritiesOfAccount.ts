@@ -25,7 +25,7 @@ export const anonymizeCertificationAuthoritiesOfAccount = async ({
     },
     data: {
       label: `label-anonymise-${anonymizationToken}`,
-      contactFullName: `contact-full-name-anonymise-${anonymizationToken}`,
+      contactFullName: `contact-nom-complet-anonymise-${anonymizationToken}`,
       contactEmail: `contact-email-anonymise-${anonymizationToken}@anonymise.invalid`,
       contactPhone: null,
       websiteUrl: null,

@@ -56,7 +56,7 @@ describe("anonymizeCertificationAuthoritiesOfAccount", () => {
       new RegExp(`^label-anonymise-${UUID_PATTERN}$`),
     );
     expect(anonymizedCertificationAuthority.contactFullName).toMatch(
-      new RegExp(`^contact-full-name-anonymise-${UUID_PATTERN}$`),
+      new RegExp(`^contact-nom-complet-anonymise-${UUID_PATTERN}$`),
     );
     expect(anonymizedCertificationAuthority.contactEmail).toMatch(
       new RegExp(
