@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import { chunk, uniq } from "lodash";
 
 import { anonymizeCertificationAuthoritiesOfAccount } from "@/modules/certification-authority/features/anonymizeCertificationAuthoritiesOfAccount";
+import { anonymizeCertificationAuthorityLocalAccountsOfAccount } from "@/modules/certification-authority/features/anonymizeCertificationAuthorityLocalAccountsOfAccount";
 import { getKeycloakAdmin } from "@/modules/shared/auth/getKeycloakAdmin";
 import { logger } from "@/modules/shared/logger/logger";
 import { prismaClient } from "@/prisma/client";
@@ -75,7 +76,7 @@ const anonymizeKeycloakUser = async (
 
 /**
  * Anonymizes a disabled account in Keycloak first, then in the business DB
- * along with the data linked to it (certification authority).
+ * along with the data linked to it (certification authority, certification authority local account).
  * If the Keycloak step fails, the account is left untouched in the DB and can be retried.
  */
 const anonymizeAccount = async (
@@ -114,6 +115,12 @@ const anonymizeAccount = async (
     });
 
     await anonymizeCertificationAuthoritiesOfAccount({
+      tx,
+      accountId: account.id,
+      anonymizationToken,
+    });
+
+    await anonymizeCertificationAuthorityLocalAccountsOfAccount({
       tx,
       accountId: account.id,
       anonymizationToken,

@@ -1328,6 +1328,7 @@ model CertificationAuthorityLocalAccount {
   certificationAuthority                            CertificationAuthority                              @relation(fields: [certificationAuthorityId], references: [id], onDelete: NoAction)
   certificationAuthorityId                          String                                              @map("certification_authority_id") @db.Uuid
   certificationAuthorityLocalAccountOnCandidacy     CertificationAuthorityLocalAccountOnCandidacy[]
+  anonymizedAt                                      DateTime?                                           @map("anonymized_at") @db.Timestamptz(6)
 
   @@index([certificationAuthorityId])
   @@map("certification_authority_local_account")
