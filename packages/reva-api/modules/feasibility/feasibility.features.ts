@@ -83,12 +83,14 @@ export const getCertificationAuthorities = async ({
 
   const certificationId = candidacy?.certificationId;
   const departmentId = candidacy?.candidate?.departmentId;
+  // A candidacy without a residence snapshot yields undefined, not null.
+  // Both mean the candidate is treated as living in France.
   const candidacyInfoResidenceCountry =
-    candidacy?.candidacyCandidateInfo?.residenceCountry;
+    candidacy?.candidacyCandidateInfo?.residenceCountry ?? null;
 
   const isCandidateResidentInFrance =
     candidacyInfoResidenceCountry === null ||
-    candidacyInfoResidenceCountry?.isoCode === "FRA";
+    candidacyInfoResidenceCountry.isoCode === "FRA";
 
   if (!certificationId || (!departmentId && isCandidateResidentInFrance)) {
     return [];
