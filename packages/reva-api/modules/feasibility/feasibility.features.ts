@@ -75,13 +75,22 @@ export const getCertificationAuthorities = async ({
 }) => {
   const candidacy = await prismaClient.candidacy.findUnique({
     where: { id: candidacyId },
-    include: { candidate: { select: { departmentId: true } } },
+    include: {
+      candidate: { select: { departmentId: true } },
+      candidacyCandidateInfo: { select: { residenceCountry: true } },
+    },
   });
 
   const certificationId = candidacy?.certificationId;
   const departmentId = candidacy?.candidate?.departmentId;
+  const candidacyInfoResidenceCountry =
+    candidacy?.candidacyCandidateInfo?.residenceCountry;
 
-  if (!certificationId || !departmentId) {
+  const isCandidateResidentInFrance =
+    candidacyInfoResidenceCountry === null ||
+    candidacyInfoResidenceCountry?.isoCode === "FRA";
+
+  if (!certificationId || (!departmentId && isCandidateResidentInFrance)) {
     return [];
   }
 
@@ -96,7 +105,11 @@ export const getCertificationAuthorities = async ({
   if (certificationOnParcoursCertifications.length > 0) {
     return prismaClient.certificationAuthority.findMany({
       where: {
-        certificationAuthorityOnDepartment: { some: { departmentId } },
+        ...(isCandidateResidentInFrance && departmentId
+          ? {
+              certificationAuthorityOnDepartment: { some: { departmentId } },
+            }
+          : undefined),
         certificationAuthorityOnCertification: {
           some: {
             certificationAuthorityOnCertificationOnParcoursCertifications: {
@@ -114,7 +127,11 @@ export const getCertificationAuthorities = async ({
 
   return prismaClient.certificationAuthority.findMany({
     where: {
-      certificationAuthorityOnDepartment: { some: { departmentId } },
+      ...(isCandidateResidentInFrance && departmentId
+        ? {
+            certificationAuthorityOnDepartment: { some: { departmentId } },
+          }
+        : undefined),
       certificationAuthorityOnCertification: {
         some: {
           certificationId,

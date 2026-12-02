@@ -544,6 +544,25 @@ test("should validate upload of feasibility file", async () => {
   expect(resp.statusCode).toEqual(200);
 });
 
+const setCandidacyResidenceCountry = async ({
+  candidacyId,
+  isoCode,
+}: {
+  candidacyId: string;
+  isoCode: string;
+}) => {
+  const country = await prismaClient.country.findUniqueOrThrow({
+    where: { isoCode },
+  });
+
+  await prismaClient.candidacyCandidateInfo.create({
+    data: {
+      candidacyId,
+      residenceCountryId: country.id,
+    },
+  });
+};
+
 /**
  * Test get certification authorities by a candidate restricted by a certification
  */
@@ -623,6 +642,10 @@ test("should only return the certification authorities available for the departm
       certificationId: certificationCollective.id,
     },
   });
+  await setCandidacyResidenceCountry({
+    candidacyId: candidacy.id,
+    isoCode: "FRA",
+  });
 
   // Create certification authority with department
   const certificationAuthorityWithDepartment =
@@ -692,6 +715,10 @@ test("should only return the certification authorities linked to a parcours when
     candidacyArgs: {
       certificationId: certification.id,
     },
+  });
+  await setCandidacyResidenceCountry({
+    candidacyId: candidacy.id,
+    isoCode: "FRA",
   });
   const departmentId = getCandidateDepartmentIdOrThrow(candidacy.candidate);
   const otherDepartment = await prismaClient.department.findFirstOrThrow({
@@ -774,4 +801,92 @@ test("should only return the certification authorities linked to a parcours when
     res.candidate_getCandidateWithCandidacy.candidacy
       .certificationAuthorities[0].id,
   ).toBe(certificationAuthorityWithParcours.id);
+});
+
+/**
+ * A candidate living outside France is not filtered by department: every
+ * certification authority linked to the selected certification is returned.
+ */
+test("should return all certification authorities for the certification when the candidate does not reside in France", async () => {
+  const certification = await createCertificationHelper();
+
+  const candidacy = await createCandidacyHelper({
+    candidacyArgs: {
+      certificationId: certification.id,
+    },
+  });
+  const foreignCountry = await prismaClient.country.findFirstOrThrow({
+    where: { isoCode: { not: "FRA" } },
+  });
+  await setCandidacyResidenceCountry({
+    candidacyId: candidacy.id,
+    isoCode: foreignCountry.isoCode,
+  });
+
+  const departmentId = getCandidateDepartmentIdOrThrow(candidacy.candidate);
+  const otherDepartment = await prismaClient.department.findFirstOrThrow({
+    where: { id: { not: departmentId } },
+  });
+
+  const certificationAuthorityInDepartment =
+    await createCertificationAuthorityHelper({
+      certificationAuthorityOnCertification: {
+        create: { certificationId: certification.id },
+      },
+      certificationAuthorityOnDepartment: {
+        create: { departmentId },
+      },
+    });
+
+  const certificationAuthorityInOtherDepartment =
+    await createCertificationAuthorityHelper({
+      certificationAuthorityOnCertification: {
+        create: { certificationId: certification.id },
+      },
+      certificationAuthorityOnDepartment: {
+        create: { departmentId: otherDepartment.id },
+      },
+    });
+
+  await createCertificationAuthorityHelper({
+    certificationAuthorityOnDepartment: {
+      create: { departmentId },
+    },
+  });
+
+  const graphqlClient = getGraphQLClient({
+    headers: {
+      authorization: authorizationHeaderForUser({
+        role: "candidate",
+        keycloakId: candidacy?.candidate?.keycloakId,
+      }),
+    },
+  });
+
+  const getCandidacy = graphql(`
+    query candidate_getCandidateWithCandidacyAndCertificationAuthroites {
+      candidate_getCandidateWithCandidacy {
+        candidacy {
+          certificationId
+          certificationAuthorities {
+            id
+            label
+          }
+        }
+      }
+    }
+  `);
+
+  const res = await graphqlClient.request(getCandidacy);
+  const certificationAuthorityIds =
+    res.candidate_getCandidateWithCandidacy.candidacy?.certificationAuthorities.map(
+      (certificationAuthority) => certificationAuthority.id,
+    );
+
+  expect(certificationAuthorityIds?.sort()).toEqual(
+    [
+      certificationAuthorityInDepartment.id,
+      certificationAuthorityInOtherDepartment.id,
+    ].sort(),
+  );
 });

@@ -18,11 +18,22 @@ export const assignCandidacyToCertificationAuthorityLocalAccounts =
       include: {
         candidate: true,
         Feasibility: { where: { isActive: true } },
+        candidacyCandidateInfo: { select: { residenceCountry: true } },
       },
     });
 
     if (!candidacy) {
       throw new Error(CANDIDATURE_NON_TROUVEE);
+    }
+
+    const isCandidateResidentInFrance =
+      candidacy.candidacyCandidateInfo?.residenceCountry === null ||
+      candidacy.candidacyCandidateInfo?.residenceCountry?.isoCode === "FRA";
+
+    // Le candidat n'est pas resident en France et n'est pas rattache a un departement,
+    // on ne peut donc pas assigner la candidature a un comtpe local de certificateur
+    if (!isCandidateResidentInFrance && !candidacy.candidate?.departmentId) {
+      return;
     }
 
     if (!candidacy.candidate?.departmentId) {
