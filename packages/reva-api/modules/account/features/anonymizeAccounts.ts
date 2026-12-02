@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 
 import { chunk, uniq } from "lodash";
 
+import { anonymizeCertificationAuthoritiesOfAccount } from "@/modules/certification-authority/features/anonymizeCertificationAuthoritiesOfAccount";
 import { getKeycloakAdmin } from "@/modules/shared/auth/getKeycloakAdmin";
 import { logger } from "@/modules/shared/logger/logger";
 import { prismaClient } from "@/prisma/client";
@@ -29,14 +30,11 @@ type AnonymizedIdentity = {
  * The email is unique enough for the email unique constraint
  * and undeliverable (".invalid" is a reserved TLD).
  */
-const generateAnonymizedIdentity = (): AnonymizedIdentity => {
-  const token = randomUUID();
-  return {
-    email: `email-anonymise-${token}@anonymise.invalid`,
-    firstname: `prenom-anonymise-${token}`,
-    lastname: `nom-anonymise-${token}`,
-  };
-};
+const getAnonymizedIdentity = (token: string): AnonymizedIdentity => ({
+  email: `email-anonymise-${token}@anonymise.invalid`,
+  firstname: `prenom-anonymise-${token}`,
+  lastname: `nom-anonymise-${token}`,
+});
 
 /**
  * Overwrites the Keycloak user's personal data and keeps it disabled.
@@ -76,7 +74,8 @@ const anonymizeKeycloakUser = async (
 };
 
 /**
- * Anonymizes a disabled account in Keycloak first, then in the business DB.
+ * Anonymizes a disabled account in Keycloak first, then in the business DB
+ * along with the data linked to it (certification authority).
  * If the Keycloak step fails, the account is left untouched in the DB and can be retried.
  */
 const anonymizeAccount = async (
@@ -100,16 +99,27 @@ const anonymizeAccount = async (
     );
   }
 
-  const anonymizedIdentity = generateAnonymizedIdentity();
+  const anonymizationToken = randomUUID();
+  const anonymizedIdentity = getAnonymizedIdentity(anonymizationToken);
 
   await anonymizeKeycloakUser(keycloakAdmin, account, anonymizedIdentity);
 
-  return prismaClient.account.update({
-    where: { id: account.id },
-    data: {
-      ...anonymizedIdentity,
-      anonymizedAt: new Date(),
-    },
+  return prismaClient.$transaction(async (tx) => {
+    const anonymizedAccount = await tx.account.update({
+      where: { id: account.id },
+      data: {
+        ...anonymizedIdentity,
+        anonymizedAt: new Date(),
+      },
+    });
+
+    await anonymizeCertificationAuthoritiesOfAccount({
+      tx,
+      accountId: account.id,
+      anonymizationToken,
+    });
+
+    return anonymizedAccount;
   });
 };
 
