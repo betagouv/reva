@@ -26,9 +26,14 @@ export const assignCandidacyToCertificationAuthorityLocalAccounts =
       throw new Error(CANDIDATURE_NON_TROUVEE);
     }
 
+    // A candidacy without a residence snapshot yields undefined, not null.
+    // Both mean the candidate is treated as living in France.
+    const candidacyInfoResidenceCountry =
+      candidacy?.candidacyCandidateInfo?.residenceCountry ?? null;
+
     const isCandidateResidentInFrance =
-      candidacy.candidacyCandidateInfo?.residenceCountry === null ||
-      candidacy.candidacyCandidateInfo?.residenceCountry?.isoCode === "FRA";
+      candidacyInfoResidenceCountry === null ||
+      candidacyInfoResidenceCountry.isoCode === "FRA";
 
     // Le candidat n'est pas resident en France et n'est pas rattache a un departement,
     // on ne peut donc pas assigner la candidature a un comtpe local de certificateur
