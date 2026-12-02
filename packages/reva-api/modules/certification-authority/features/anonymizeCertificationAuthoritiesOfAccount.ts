@@ -18,6 +18,7 @@ export const anonymizeCertificationAuthoritiesOfAccount = async ({
 }) =>
   tx.certificationAuthority.updateMany({
     where: {
+      anonymizedAt: null,
       certificationAuthorityOnAccounts: {
         some: { accountId },
         every: { account: { anonymizedAt: { not: null } } },
@@ -29,6 +30,7 @@ export const anonymizeCertificationAuthoritiesOfAccount = async ({
       contactEmail: `contact-email-anonymise-${anonymizationToken}@anonymise.invalid`,
       contactPhone: null,
       websiteUrl: null,
+      anonymizedAt: new Date(),
       updatedAt: new Date(),
     },
   });

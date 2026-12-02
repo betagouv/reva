@@ -65,6 +65,7 @@ describe("anonymizeCertificationAuthoritiesOfAccount", () => {
     );
     expect(anonymizedCertificationAuthority.contactPhone).toBeNull();
     expect(anonymizedCertificationAuthority.websiteUrl).toBeNull();
+    expect(anonymizedCertificationAuthority.anonymizedAt).not.toBeNull();
   });
 
   test("does not anonymize a certification authority that still has a non-anonymized account", async () => {
@@ -83,6 +84,26 @@ describe("anonymizeCertificationAuthoritiesOfAccount", () => {
         label: certificationAuthority.label,
         contactFullName: certificationAuthority.contactFullName,
         contactEmail: certificationAuthority.contactEmail,
+        anonymizedAt: null,
+      }),
+    );
+  });
+
+  test("does not anonymize an already anonymized certification authority again", async () => {
+    const anonymizedAt = subYears(new Date(), 1);
+    const certificationAuthority = await createCertificationAuthorityHelper({
+      anonymizedAt,
+    });
+    await disableAccount(certificationAuthority.account.id);
+
+    await anonymizeAccounts({
+      accountIds: [certificationAuthority.account.id],
+    });
+
+    expect(await getCertificationAuthority(certificationAuthority.id)).toEqual(
+      expect.objectContaining({
+        label: certificationAuthority.label,
+        anonymizedAt,
       }),
     );
   });
