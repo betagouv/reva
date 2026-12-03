@@ -24,12 +24,22 @@ export const searchOrganismsForCandidacy = async ({
       candidate: { select: { departmentId: true } },
       organism: true,
       cohorteVaeCollective: { include: { organism: true } },
+      candidacyCandidateInfo: { include: { residenceCountry: true } },
     },
   });
 
   if (!candidacy) {
     throw new Error(CANDIDATURE_NON_TROUVEE);
   }
+
+  // A candidacy without a residence snapshot yields undefined, not null.
+  // Both mean the candidate is treated as living in France.
+  const candidacyInfoResidenceCountry =
+    candidacy?.candidacyCandidateInfo?.residenceCountry ?? null;
+
+  const isCandidateResidentInFrance =
+    candidacyInfoResidenceCountry === null ||
+    candidacyInfoResidenceCountry.isoCode === "FRA";
 
   // In case of a "VAE collective", if the cohorteVaeCollective restricts the available organisms, user search results are restricted to the organism in the cohorteVaeCollective
   const organismsFromCohorteVaeCollectiveIds = candidacy.cohorteVaeCollective
@@ -56,12 +66,15 @@ export const searchOrganismsForCandidacy = async ({
     organismsFound = result.rows;
     totalOrganismCount = result.totalRows;
   } else {
-    if (!candidacy.candidate?.departmentId) {
-      throw new Error("Aucun département n'est associé");
+    if (!candidacy.candidate?.departmentId && isCandidateResidentInFrance) {
+      throw new Error(
+        "Aucun département n'est associé pour un candidat résident en France",
+      );
     }
 
     const result = await getRandomActiveOrganismForCertification({
       certificationId: candidacy.certificationId || "",
+      isCandidateResidentInFrance,
       departmentId: candidacy.candidate?.departmentId,
       searchText,
       searchFilter,
@@ -81,6 +94,7 @@ export const searchOrganismsForCandidacy = async ({
 
 const getRandomActiveOrganismForCertification = async ({
   certificationId,
+  isCandidateResidentInFrance,
   departmentId,
   searchText,
   searchFilter,
@@ -88,7 +102,8 @@ const getRandomActiveOrganismForCertification = async ({
   restrictedToOrganismsIds,
 }: {
   certificationId: string;
-  departmentId: string;
+  isCandidateResidentInFrance: boolean;
+  departmentId: string | null;
   searchText?: string;
   searchFilter: SearchOrganismFilter;
   limit: number;
@@ -115,13 +130,15 @@ const getRandomActiveOrganismForCertification = async ({
   }
 
   if (searchFilter.distanceStatus === "REMOTE") {
-    const candidacyDepartmentRemoteZone = await getRemoteZoneFromDepartment({
-      departmentId,
-    });
+    if (isCandidateResidentInFrance && departmentId) {
+      const candidacyDepartmentRemoteZone = await getRemoteZoneFromDepartment({
+        departmentId,
+      });
+      fromClause = Prisma.raw(
+        `${fromClause.sql} join organism_on_remote_zone as orz on (orz.organism_id = o.id and orz.remote_zone = '${candidacyDepartmentRemoteZone}')`,
+      );
+    }
     whereClause = Prisma.sql`${whereClause} and o.modalite_accompagnement='A_DISTANCE'`;
-    fromClause = Prisma.raw(
-      `${fromClause.sql} join organism_on_remote_zone as orz on (orz.organism_id = o.id and orz.remote_zone = '${candidacyDepartmentRemoteZone}')`,
-    );
   }
 
   if (searchFilter.distanceStatus === "ONSITE") {
