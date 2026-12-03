@@ -124,6 +124,12 @@
   },
   "overrides": {
     "fast-uri": "^3.1.9",
-    "vite": "^8.1.6"
+    "vite": "^8.1.6",
+    "graphql-config": {
+      "minimatch": "^11.0.8"
+    },
+    "nodemon": {
+      "minimatch": "^11.0.8"
+    }
   }
 }
