@@ -18,15 +18,11 @@ export interface DropOutReason {
   label: string;
 }
 
-const CertificationStatus = {
-  BROUILLON: "BROUILLON",
-  A_VALIDER_PAR_CERTIFICATEUR: "A_VALIDER_PAR_CERTIFICATEUR",
-  VALIDE_PAR_CERTIFICATEUR: "VALIDE_PAR_CERTIFICATEUR",
-  INACTIVE: "INACTIVE",
-};
-
 export type CertificationStatus =
-  (typeof CertificationStatus)[keyof typeof CertificationStatus];
+  | "BROUILLON"
+  | "A_VALIDER_PAR_CERTIFICATEUR"
+  | "VALIDE_PAR_CERTIFICATEUR"
+  | "INACTIVE";
 
 export interface Certification {
   id: string;
