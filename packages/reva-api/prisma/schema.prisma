@@ -667,6 +667,7 @@ model Organism {
   modaliteAccompagnementRenseigneeEtValide Boolean                        @map("modalite_accompagnement_renseignee_et_valide")
   organismOnAccounts                       OrganismOnAccount[]
   cohorteVaeCollectives                    CohorteVaeCollective[]
+  anonymizedAt                             DateTime?                      @map("anonymized_at") @db.Timestamptz(6)
 
   @@index([maisonMereAAPId])
   @@index([typology])
@@ -1729,6 +1730,7 @@ model MaisonMereAAP {
   AAPLog                                              AAPLog[]
   comptesCollaborateurs                               MaisonMereAAPOnAccount[]
   maisonMereAAPVaeco                                  MaisonMereAAPVaeco?
+  anonymizedAt                                        DateTime?                                           @map("anonymized_at") @db.Timestamptz(6)
 
   @@index([typologie])
   @@index([gestionnaireAccountId])

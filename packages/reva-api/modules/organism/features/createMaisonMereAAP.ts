@@ -6,7 +6,10 @@ export const createMaisonMereAAP = ({
   maisonMereAAP,
   ccnIds,
 }: {
-  maisonMereAAP: Omit<MaisonMereAAP, "id" | "createdAt" | "updatedAt">;
+  maisonMereAAP: Omit<
+    MaisonMereAAP,
+    "id" | "createdAt" | "updatedAt" | "anonymizedAt"
+  >;
   ccnIds: string[];
 }) =>
   prismaClient.maisonMereAAP.create({
