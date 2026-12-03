@@ -21,7 +21,7 @@ export const DepotDvIntroScreen = ({
         <div className="flex-1 flex-col grow basis-9/12">
           <div className="flex flex-col gap-6">
             <p className="font-bold mb-0">
-              Quels documents doivent être préparer pour déposer le dossier ?
+              Quels documents doivent être préparés pour déposer le dossier ?
             </p>
             <ul>
               <li>Le dossier de validation complété et relu</li>
