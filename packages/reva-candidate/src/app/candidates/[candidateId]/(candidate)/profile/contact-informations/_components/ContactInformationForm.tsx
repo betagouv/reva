@@ -216,7 +216,7 @@ export const ContactInformationForm = ({
               <div className="flex flex-col md:flex-row gap-6 items-end">
                 <Input
                   label="Code postal"
-                  className="flex-[1] mb-0"
+                  className="flex-1 mb-0"
                   nativeInputProps={register("zip")}
                   state={errors.zip ? "error" : "default"}
                   stateRelatedMessage={errors.zip?.message}
@@ -224,7 +224,7 @@ export const ContactInformationForm = ({
                 />
                 <Input
                   label="Ville"
-                  className="flex-[2] mb-0"
+                  className="flex-1 mb-0"
                   nativeInputProps={register("city")}
                   state={errors.city ? "error" : "default"}
                   stateRelatedMessage={errors.city?.message}
@@ -232,7 +232,7 @@ export const ContactInformationForm = ({
                 />
                 <Select
                   label="Pays"
-                  className="flex-[2] w-full mb-0"
+                  className="flex-1 mb-0"
                   nativeSelectProps={register("residenceCountryId")}
                   state={errors.residenceCountryId ? "error" : "default"}
                   stateRelatedMessage={errors.residenceCountryId?.message}
