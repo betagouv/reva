@@ -4,6 +4,7 @@ import { chunk, uniq } from "lodash";
 
 import { anonymizeCertificationAuthoritiesOfAccount } from "@/modules/certification-authority/features/anonymizeCertificationAuthoritiesOfAccount";
 import { anonymizeCertificationAuthorityLocalAccountsOfAccount } from "@/modules/certification-authority/features/anonymizeCertificationAuthorityLocalAccountsOfAccount";
+import { anonymizeMaisonMereAAPOfGestionnaire } from "@/modules/organism/features/anonymizeMaisonMereAAPOfGestionnaire";
 import { getKeycloakAdmin } from "@/modules/shared/auth/getKeycloakAdmin";
 import { logger } from "@/modules/shared/logger/logger";
 import { prismaClient } from "@/prisma/client";
@@ -76,7 +77,8 @@ const anonymizeKeycloakUser = async (
 
 /**
  * Anonymizes a disabled account in Keycloak first, then in the business DB
- * along with the data linked to it (certification authority, certification authority local account).
+ * along with the data linked to it (certification authority, certification authority local account,
+ * maison mère AAP of which it is the gestionnaire).
  * If the Keycloak step fails, the account is left untouched in the DB and can be retried.
  */
 const anonymizeAccount = async (
@@ -121,6 +123,12 @@ const anonymizeAccount = async (
     });
 
     await anonymizeCertificationAuthorityLocalAccountsOfAccount({
+      tx,
+      accountId: account.id,
+      anonymizationToken,
+    });
+
+    await anonymizeMaisonMereAAPOfGestionnaire({
       tx,
       accountId: account.id,
       anonymizationToken,
