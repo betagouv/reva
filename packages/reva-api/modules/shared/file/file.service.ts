@@ -169,14 +169,33 @@ const uploadWithRetry = async ({
   }
 };
 
+/**
+ * Deletes a file from S3 and throws if it could not be deleted.
+ */
+export const deleteFileOrThrow = async (filePath: string): Promise<void> => {
+  const s3Client = getClient();
+
+  if (!s3Client) {
+    throw new Error(
+      `Client S3 non configuré, impossible de supprimer le fichier ${filePath}`,
+    );
+  }
+
+  await s3Client.send(
+    new DeleteObjectCommand({
+      Bucket: process.env.OUTSCALE_BUCKET_NAME,
+      Key: filePath,
+    }),
+  );
+};
+
 export const deleteFile = async (filePath: string): Promise<void> => {
-  const command = new DeleteObjectCommand({
-    Bucket: process.env.OUTSCALE_BUCKET_NAME,
-    Key: filePath,
-  });
+  if (!getClient()) {
+    return;
+  }
 
   try {
-    await getClient()?.send(command);
+    await deleteFileOrThrow(filePath);
   } catch (error) {
     console.error(error);
     logger.error(error);
