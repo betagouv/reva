@@ -1,12 +1,16 @@
 import { Prisma } from "@prisma/client";
 
+import { deleteOldMaisonMereAAPLegalInformationDocuments } from "./deleteOldMaisonMereAAPLegalInformationDocuments";
+
 /**
  * Anonymizes the maison mère AAP whose gestionnaire is the given account, along with
- * its legal information documents, the comments of its legal information decisions
- * and its organisms (lieux d'accueil).
+ * the comments of its legal information decisions and its organisms (lieux d'accueil).
  * Free-text fields follow the account anonymization pattern;
  * phones, websites, addresses and coordinates are cleared.
- * The legal information document files are left untouched for now.
+ * Its pending legal information documents are deleted (files from S3 first, then the rows):
+ * like after a validation, the maison mère then has no pending documents.
+ * If an S3 deletion fails, the error rolls back the transaction and the anonymization can be retried:
+ * deleting a file already absent from S3 succeeds (OOS answers 204).
  * Must run in the transaction that anonymizes the account.
  */
 export const anonymizeMaisonMereAAPOfGestionnaire = async ({
@@ -29,6 +33,20 @@ export const anonymizeMaisonMereAAPOfGestionnaire = async ({
 
   const now = new Date();
   const maisonMereAAPId = maisonMereAAP.id;
+
+  const legalInformationDocuments =
+    await tx.maisonMereAAPLegalInformationDocuments.findUnique({
+      where: { maisonMereAAPId },
+      select: { id: true },
+    });
+
+  if (legalInformationDocuments) {
+    await deleteOldMaisonMereAAPLegalInformationDocuments({
+      maisonMereAAPId,
+      tx,
+    });
+  }
+
   const token = anonymizationToken;
   const managerFirstname = `prenom-dirigeant-anonymise-${token}`;
   const managerLastname = `nom-dirigeant-anonymise-${token}`;
@@ -46,20 +64,6 @@ export const anonymizeMaisonMereAAPOfGestionnaire = async ({
       phone: null,
       anonymizedAt: now,
       updatedAt: now,
-    },
-  });
-
-  await tx.maisonMereAAPLegalInformationDocuments.updateMany({
-    where: { maisonMereAAPId },
-    data: {
-      siret,
-      raisonSociale,
-      managerFirstname,
-      managerLastname,
-      gestionnaireFirstname: `prenom-gestionnaire-anonymise-${token}`,
-      gestionnaireLastname: `nom-gestionnaire-anonymise-${token}`,
-      gestionnaireEmail: `email-gestionnaire-anonymise-${token}@anonymise.invalid`,
-      phone: null,
     },
   });
 

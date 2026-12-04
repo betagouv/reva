@@ -79,7 +79,6 @@ const anonymizeKeycloakUser = async (
  * Anonymizes a disabled account in Keycloak first, then in the business DB
  * along with the data linked to it (certification authority, certification authority local account,
  * maison mère AAP of which it is the gestionnaire).
- * If the Keycloak step fails, the account is left untouched in the DB and can be retried.
  */
 const anonymizeAccount = async (
   keycloakAdmin: KeycloakAdmin,

@@ -2,8 +2,10 @@ import { subYears } from "date-fns";
 
 import { anonymizeAccounts } from "@/modules/account/features/anonymizeAccounts";
 import * as getKeycloakAdminModule from "@/modules/shared/auth/getKeycloakAdmin";
+import * as fileService from "@/modules/shared/file/file.service";
 import { prismaClient } from "@/prisma/client";
 import { createAccountHelper } from "@/test/helpers/entities/create-account-helper";
+import { createFileHelper } from "@/test/helpers/entities/create-file-helper";
 import {
   attachCollaborateurAccountToMaisonMereAAP,
   createMaisonMereAapHelper,
@@ -64,9 +66,26 @@ const createMaisonMereAAPWithOrganism = async () => {
   return { maisonMereAAP, organism };
 };
 
+const createLegalInformationDocumentsWithFiles = async (
+  maisonMereAAPId: string,
+) => {
+  const files = await Promise.all([1, 2, 3, 4].map(() => createFileHelper()));
+  await createMaisonMereAapLegalInformationDocumentsHelper({
+    maisonMereAAPId,
+    attestationURSSAFFileId: files[0].id,
+    justificatifIdentiteDirigeantFileId: files[1].id,
+    lettreDeDelegationFileId: files[2].id,
+    justificatifIdentiteDelegataireFileId: files[3].id,
+  });
+  return files;
+};
+
 describe("anonymizeMaisonMereAAPOfGestionnaire", () => {
+  const deleteFileOrThrow = () => vi.mocked(fileService.deleteFileOrThrow);
+
   beforeEach(() => {
     mockKeycloakAdmin();
+    vi.spyOn(fileService, "deleteFileOrThrow").mockResolvedValue(undefined);
   });
 
   test("anonymizes the maison mère AAP of an anonymized gestionnaire", async () => {
@@ -92,8 +111,15 @@ describe("anonymizeMaisonMereAAPOfGestionnaire", () => {
     );
   });
 
-  test("anonymizes the legal information documents of the maison mère AAP", async () => {
+  test("deletes the legal information documents of the maison mère AAP without changing its legal validation status", async () => {
     const { maisonMereAAP } = await createMaisonMereAAPWithOrganism();
+    await prismaClient.maisonMereAAP.update({
+      where: { id: maisonMereAAP.id },
+      data: {
+        statutValidationInformationsJuridiquesMaisonMereAAP:
+          "EN_ATTENTE_DE_VERIFICATION",
+      },
+    });
     await createMaisonMereAapLegalInformationDocumentsHelper({
       maisonMereAAPId: maisonMereAAP.id,
       siret: "12345678901234",
@@ -107,21 +133,17 @@ describe("anonymizeMaisonMereAAPOfGestionnaire", () => {
     await anonymizeGestionnaire(maisonMereAAP.gestionnaireAccountId);
 
     expect(
-      await prismaClient.maisonMereAAPLegalInformationDocuments.findUniqueOrThrow(
-        { where: { maisonMereAAPId: maisonMereAAP.id } },
-      ),
-    ).toEqual(
-      expect.objectContaining({
-        siret: anonymizedValue("siret"),
-        raisonSociale: anonymizedValue("raison-sociale"),
-        managerFirstname: anonymizedValue("prenom-dirigeant"),
-        managerLastname: anonymizedValue("nom-dirigeant"),
-        gestionnaireFirstname: anonymizedValue("prenom-gestionnaire"),
-        gestionnaireLastname: anonymizedValue("nom-gestionnaire"),
-        gestionnaireEmail: anonymizedEmail("email-gestionnaire"),
-        phone: null,
+      await prismaClient.maisonMereAAPLegalInformationDocuments.findUnique({
+        where: { maisonMereAAPId: maisonMereAAP.id },
       }),
-    );
+    ).toBeNull();
+    expect(
+      (
+        await prismaClient.maisonMereAAP.findUniqueOrThrow({
+          where: { id: maisonMereAAP.id },
+        })
+      ).statutValidationInformationsJuridiquesMaisonMereAAP,
+    ).toBe("EN_ATTENTE_DE_VERIFICATION");
   });
 
   test("anonymizes the comments of the legal information decisions", async () => {
@@ -266,5 +288,85 @@ describe("anonymizeMaisonMereAAPOfGestionnaire", () => {
         anonymizedAt: null,
       }),
     );
+  });
+  test("deletes the legal information document files from S3 and the documents and file rows from the DB", async () => {
+    const { maisonMereAAP } = await createMaisonMereAAPWithOrganism();
+    const files = await createLegalInformationDocumentsWithFiles(
+      maisonMereAAP.id,
+    );
+
+    await anonymizeGestionnaire(maisonMereAAP.gestionnaireAccountId);
+
+    expect(
+      deleteFileOrThrow()
+        .mock.calls.map(([path]: [string]) => path)
+        .sort(),
+    ).toEqual(files.map((file) => file.path).sort());
+    expect(
+      await prismaClient.maisonMereAAPLegalInformationDocuments.findUnique({
+        where: { maisonMereAAPId: maisonMereAAP.id },
+      }),
+    ).toBeNull();
+    expect(
+      await prismaClient.file.count({
+        where: { id: { in: files.map((file) => file.id) } },
+      }),
+    ).toBe(0);
+  });
+
+  test("leaves the account, the maison mère AAP and its legal information documents untouched when a file cannot be deleted from S3", async () => {
+    const { maisonMereAAP } = await createMaisonMereAAPWithOrganism();
+    const files = await createLegalInformationDocumentsWithFiles(
+      maisonMereAAP.id,
+    );
+    deleteFileOrThrow().mockRejectedValueOnce(new Error("S3 error"));
+    await disableAccount(maisonMereAAP.gestionnaireAccountId);
+
+    const { anonymizedAccounts, failedAccounts } = await anonymizeAccounts({
+      accountIds: [maisonMereAAP.gestionnaireAccountId],
+    });
+
+    expect(anonymizedAccounts).toEqual([]);
+    expect(failedAccounts.map((f) => f.accountId)).toEqual([
+      maisonMereAAP.gestionnaireAccountId,
+    ]);
+    expect(
+      (
+        await prismaClient.account.findUniqueOrThrow({
+          where: { id: maisonMereAAP.gestionnaireAccountId },
+        })
+      ).anonymizedAt,
+    ).toBeNull();
+    expect(
+      (
+        await prismaClient.maisonMereAAP.findUniqueOrThrow({
+          where: { id: maisonMereAAP.id },
+        })
+      ).anonymizedAt,
+    ).toBeNull();
+    expect(
+      await prismaClient.maisonMereAAPLegalInformationDocuments.findUnique({
+        where: { maisonMereAAPId: maisonMereAAP.id },
+      }),
+    ).not.toBeNull();
+    expect(
+      await prismaClient.file.count({
+        where: { id: { in: files.map((file) => file.id) } },
+      }),
+    ).toBe(files.length);
+  });
+
+  test("does not delete any file when the account is not a maison mère AAP gestionnaire", async () => {
+    const { maisonMereAAP } = await createMaisonMereAAPWithOrganism();
+    await createLegalInformationDocumentsWithFiles(maisonMereAAP.id);
+    const collaborateur = await createAccountHelper();
+    await attachCollaborateurAccountToMaisonMereAAP({
+      maisonMereAAPId: maisonMereAAP.id,
+      collaborateurAccountId: collaborateur.id,
+    });
+
+    await anonymizeGestionnaire(collaborateur.id);
+
+    expect(deleteFileOrThrow()).not.toHaveBeenCalled();
   });
 });
