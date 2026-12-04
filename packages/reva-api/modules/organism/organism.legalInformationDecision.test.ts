@@ -22,7 +22,9 @@ const mockExternals = () => ({
   updateAccountById: vi
     .spyOn(updateAccount, "updateAccountById")
     .mockImplementation(() => Promise.resolve({} as Account)),
-  deleteFile: vi.spyOn(fileService, "deleteFile").mockResolvedValue(undefined),
+  deleteFileOrThrow: vi
+    .spyOn(fileService, "deleteFileOrThrow")
+    .mockResolvedValue(undefined),
   approvalEmail: vi
     .spyOn(legalInformationEmails, "sendLegalInformationDocumentsApprovalEmail")
     .mockResolvedValue(undefined),

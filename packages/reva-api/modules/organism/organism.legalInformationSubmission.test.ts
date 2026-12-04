@@ -61,7 +61,9 @@ const getLegalInformationDocuments = (maisonMereAAPId: string) =>
 
 beforeEach(() => {
   vi.spyOn(FILE, "uploadFileToS3").mockImplementation(() => Promise.resolve());
-  vi.spyOn(FILE, "deleteFile").mockImplementation(() => Promise.resolve());
+  vi.spyOn(FILE, "deleteFileOrThrow").mockImplementation(() =>
+    Promise.resolve(),
+  );
 });
 
 describe("Dépôt d'une demande de mise à jour des informations générales", () => {
