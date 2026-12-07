@@ -7,6 +7,7 @@ import { anonymizeCertificationAuthorityLocalAccountsOfAccount } from "@/modules
 import { anonymizeMaisonMereAAPOfGestionnaire } from "@/modules/organism/features/anonymizeMaisonMereAAPOfGestionnaire";
 import { getKeycloakAdmin } from "@/modules/shared/auth/getKeycloakAdmin";
 import { logger } from "@/modules/shared/logger/logger";
+import { anonymizeCommanditaireVaeCollectiveOfGestionnaire } from "@/modules/vae-collective/features/anonymizeCommanditaireVaeCollectiveOfGestionnaire";
 import { prismaClient } from "@/prisma/client";
 
 import { Account } from "../account.types";
@@ -78,7 +79,7 @@ const anonymizeKeycloakUser = async (
 /**
  * Anonymizes a disabled account in Keycloak first, then in the business DB
  * along with the data linked to it (certification authority, certification authority local account,
- * maison mère AAP of which it is the gestionnaire).
+ * maison mère AAP or commanditaire VAE collective of which it is the gestionnaire).
  */
 const anonymizeAccount = async (
   keycloakAdmin: KeycloakAdmin,
@@ -130,6 +131,12 @@ const anonymizeAccount = async (
     await anonymizeMaisonMereAAPOfGestionnaire({
       tx,
       accountId: account.id,
+      anonymizationToken,
+    });
+
+    await anonymizeCommanditaireVaeCollectiveOfGestionnaire({
+      tx,
+      gestionnaireAccountId: account.id,
       anonymizationToken,
     });
 
