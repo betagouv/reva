@@ -11,6 +11,7 @@ import { deleteExpiredAccountEmailOtps } from "@/modules/account/features/delete
 import { disableInactiveAccounts } from "@/modules/account/features/disableInactiveAccounts";
 import { sendInactiveAccountsDisablingWarningEmails } from "@/modules/account/features/sendInactiveAccountsDisablingWarningEmails";
 import { sendReminderToAAPForMissingSwornStatement } from "@/modules/feasibility/dematerialized-feasibility-file/features/sendReminderToAAPForMissingSwornStatement";
+import { deleteExpiredPendingSubscriptionRequests } from "@/modules/subscription/features/deleteExpiredPendingSubscriptionRequests";
 import { detectAndFlagDeadLinks } from "@/scripts/detectAndFlagDeadLinks";
 import { overwriteOutscaleBackupBucket } from "@/scripts/overwriteOutscaleBackupBucket";
 import { syncOutscaleBucketToBackup } from "@/scripts/syncOutcsaleBucketToBackup";
@@ -352,6 +353,7 @@ CronJob.from({
 });
 
 // Anonymisation des comptes non API désactivés (automatiquement ou manuellement) depuis plus d'un an
+// et suppression des demandes d'inscription AAP (et de leurs documents) en attente depuis plus de 2 ans
 CronJob.from({
   cronTime:
     process.env.BATCH_ANONYMIZE_DISABLED_ACCOUNTS_CRONTIME || EVERY_DAY_AT_3_AM,
@@ -361,6 +363,7 @@ CronJob.from({
       batchCallback: async () => {
         logger.info("Running ANONYMIZE_DISABLED_ACCOUNTS batch");
         await anonymizeDisabledAccounts();
+        await deleteExpiredPendingSubscriptionRequests();
       },
     }),
   start: true,
