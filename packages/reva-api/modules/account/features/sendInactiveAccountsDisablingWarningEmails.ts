@@ -6,66 +6,20 @@ import { prismaClient } from "@/prisma/client";
 
 import { sendInactiveAccountDisablingWarningEmail } from "../mail/send-inactive-account-disabling-warning-email";
 import {
+  compareDeadlinesByUrgency,
+  FIRST_WARNING_DELAY_IN_WEEKS,
+  getTimeBeforeDeadlineToWarnAbout,
+  isWarningAlreadySent,
+} from "../utils/accountWarnings";
+import {
   getCurrentInactivityCycleWarnings,
   getScheduledDisablingDate,
   INACTIVITY_PERIOD_IN_YEARS,
   inactiveSinceWhereClause,
 } from "../utils/inactiveAccounts";
 
-const FIRST_WARNING_DELAY_IN_WEEKS = 6;
 // Spreads the first wave of warnings over several runs
 const DEFAULT_MAX_EMAILS_PER_RUN = 500;
-
-// Ordered from least to most urgent
-const TIMES_BEFORE_DISABLING_BY_URGENCY: TimeBeforeAccountDisabling[] = [
-  "SIX_WEEKS",
-  "TWO_WEEKS",
-  "ONE_DAY",
-];
-
-const getTimeBeforeDisablingToWarnAbout = (
-  scheduledDisablingDate: Date,
-  now: Date,
-): TimeBeforeAccountDisabling => {
-  if (scheduledDisablingDate <= addDays(now, 1)) {
-    return "ONE_DAY";
-  }
-  if (scheduledDisablingDate <= addWeeks(now, 2)) {
-    return "TWO_WEEKS";
-  }
-  return "SIX_WEEKS";
-};
-
-const isWarningAlreadySent = (
-  timeBeforeDisabling: TimeBeforeAccountDisabling,
-  alreadyWarnedTimesBeforeDisabling: TimeBeforeAccountDisabling[],
-) => {
-  const urgency =
-    TIMES_BEFORE_DISABLING_BY_URGENCY.indexOf(timeBeforeDisabling);
-  return alreadyWarnedTimesBeforeDisabling.some(
-    (sent) => TIMES_BEFORE_DISABLING_BY_URGENCY.indexOf(sent) >= urgency,
-  );
-};
-
-/**
- * Upcoming deadlines first (soonest first), then accounts already past their disabling date:
- * those are only disabled once DISABLE_INACTIVE_ACCOUNTS is active, so they can wait a few days.
- */
-const compareByDeadlineUrgency =
-  (now: Date) =>
-  (
-    a: { scheduledDisablingDate: Date },
-    b: { scheduledDisablingDate: Date },
-  ) => {
-    const aIsPastDue = a.scheduledDisablingDate < now;
-    const bIsPastDue = b.scheduledDisablingDate < now;
-    if (aIsPastDue !== bIsPastDue) {
-      return aIsPastDue ? 1 : -1;
-    }
-    return (
-      a.scheduledDisablingDate.getTime() - b.scheduledDisablingDate.getTime()
-    );
-  };
 
 /**
  * Warns inactive accounts by email 6 weeks, 2 weeks and 24h before their automatic disabling.
@@ -88,13 +42,15 @@ export const sendInactiveAccountsDisablingWarningEmails = async ({
     include: { inactivityWarnings: true },
   });
 
+  const compareDeadlines = compareDeadlinesByUrgency(now);
+
   const pendingWarnings = inactiveAccounts
     .map((account) => {
       const scheduledDisablingDate = getScheduledDisablingDate(account);
       return {
         account,
         scheduledDisablingDate,
-        timeBeforeDisabling: getTimeBeforeDisablingToWarnAbout(
+        timeBeforeDisabling: getTimeBeforeDeadlineToWarnAbout(
           scheduledDisablingDate,
           now,
         ),
@@ -109,7 +65,9 @@ export const sendInactiveAccountsDisablingWarningEmails = async ({
           ),
         ),
     )
-    .sort(compareByDeadlineUrgency(now));
+    .sort((a, b) =>
+      compareDeadlines(a.scheduledDisablingDate, b.scheduledDisablingDate),
+    );
 
   const warningsToSend = pendingWarnings.slice(0, maxEmailsPerRun);
 
