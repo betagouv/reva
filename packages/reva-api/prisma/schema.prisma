@@ -616,6 +616,7 @@ model Account {
   certificationAuthorityOnAccount             CertificationAuthorityOnAccount?
   createdAt                                   DateTime?                                    @default(now()) @map("created_at") @db.Timestamptz(6)
   inactivityWarnings                          AccountInactivityWarning[]
+  anonymizationWarnings                       AccountAnonymizationWarning[]
   anonymizedAt                                DateTime?                                    @map("anonymized_at") @db.Timestamptz(6)
 
   @@index([email])
@@ -2293,6 +2294,23 @@ model AccountInactivityWarning {
 
   @@index([accountId])
   @@map("account_inactivity_warning")
+}
+
+enum TimeBeforeAccountAnonymization {
+  SIX_WEEKS
+  TWO_WEEKS
+  ONE_DAY
+}
+
+model AccountAnonymizationWarning {
+  id                      String                         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  accountId               String                         @map("account_id") @db.Uuid
+  account                 Account                        @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  timeBeforeAnonymization TimeBeforeAccountAnonymization @map("time_before_anonymization")
+  sentAt                  DateTime                       @default(now()) @map("sent_at") @db.Timestamptz(6)
+
+  @@index([accountId])
+  @@map("account_anonymization_warning")
 }
 
 enum PermissionVaeCollective {
