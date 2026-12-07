@@ -2161,6 +2161,7 @@ model CommanditaireVaeCollective {
   raisonSociale             String                    @map("raison_sociale") @db.VarChar(255)
   createdAt                 DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                 DateTime?                 @map("updated_at") @db.Timestamptz(6)
+  anonymizedAt              DateTime?                 @map("anonymized_at") @db.Timestamptz(6)
   cohorteVaeCollectives     CohorteVaeCollective[]
   gestionnaireAccountId     String?                   @map("gestionnaire_account_id") @db.Uuid
   gestionnaire              Account?                  @relation(fields: [gestionnaireAccountId], references: [id])
@@ -2191,6 +2192,7 @@ model CohorteVaeCollective {
   commanditaireVaeCollective                       CommanditaireVaeCollective                        @relation(fields: [commanditaireVaeCollectiveId], references: [id])
   createdAt                                        DateTime                                          @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                                        DateTime?                                         @map("updated_at") @db.Timestamptz(6)
+  anonymizedAt                                     DateTime?                                         @map("anonymized_at") @db.Timestamptz(6)
   certificationCohorteVaeCollectives               CertificationCohorteVaeCollective[]
   codeInscription                                  String?                                           @unique @map("code_inscription") @db.VarChar(15)
   candidacy                                        Candidacy[]
