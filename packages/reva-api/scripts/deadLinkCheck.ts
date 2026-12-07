@@ -82,7 +82,14 @@ export function readUrlsFromText(value: string | null | undefined): {
   return { urls: [...urls], discarded };
 }
 
-export function classifyHttpStatus(status: number): UrlCheckOutcome {
+export function classifyHttpStatus(
+  status: number,
+  serverHeader?: string | null,
+): UrlCheckOutcome {
+  if (isCloudflareBotChallenge(status, serverHeader)) {
+    return { dead: false, httpStatus: status, errorMessage: null };
+  }
+
   if (status >= 400) {
     return { dead: true, httpStatus: status, errorMessage: null };
   }
@@ -116,13 +123,21 @@ export async function checkUrl(url: string): Promise<UrlCheckOutcome> {
         "User-Agent": DEAD_LINK_CHECK_USER_AGENT,
       },
     });
+    const serverHeader = response.headers.get("server");
     await response.body?.cancel();
-    return classifyHttpStatus(response.status);
+    return classifyHttpStatus(response.status, serverHeader);
   } catch (error) {
     return classifyNetworkError(error);
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function isCloudflareBotChallenge(
+  status: number,
+  serverHeader?: string | null,
+): boolean {
+  return status === 403 && serverHeader?.trim().toLowerCase() === "cloudflare";
 }
 
 function looksLikeHostname(value: string): boolean {

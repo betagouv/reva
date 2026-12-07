@@ -84,6 +84,21 @@ describe("classifyHttpStatus", () => {
       });
     }
   });
+
+  test("treats a Cloudflare bot-challenge 403 as healthy", () => {
+    expect(classifyHttpStatus(403, "cloudflare")).toEqual({
+      dead: false,
+      httpStatus: 403,
+      errorMessage: null,
+    });
+    expect(classifyHttpStatus(403, " Cloudflare ").dead).toBe(false);
+  });
+
+  test("still treats other 403 responses as dead", () => {
+    expect(classifyHttpStatus(403, "nginx").dead).toBe(true);
+    expect(classifyHttpStatus(403, null).dead).toBe(true);
+    expect(classifyHttpStatus(404, "cloudflare").dead).toBe(true);
+  });
 });
 
 describe("classifyNetworkError", () => {
