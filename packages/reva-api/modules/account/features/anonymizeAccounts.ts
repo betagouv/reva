@@ -130,7 +130,7 @@ const anonymizeAccount = async (
 
     await anonymizeMaisonMereAAPOfGestionnaire({
       tx,
-      accountId: account.id,
+      gestionnaireAccountId: account.id,
       anonymizationToken,
     });
 

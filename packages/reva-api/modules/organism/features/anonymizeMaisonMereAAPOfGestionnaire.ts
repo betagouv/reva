@@ -15,15 +15,15 @@ import { deleteOldMaisonMereAAPLegalInformationDocuments } from "./deleteOldMais
  */
 export const anonymizeMaisonMereAAPOfGestionnaire = async ({
   tx,
-  accountId,
+  gestionnaireAccountId,
   anonymizationToken,
 }: {
   tx: Prisma.TransactionClient;
-  accountId: string;
+  gestionnaireAccountId: string;
   anonymizationToken: string;
 }) => {
   const maisonMereAAP = await tx.maisonMereAAP.findUnique({
-    where: { gestionnaireAccountId: accountId },
+    where: { gestionnaireAccountId },
     select: { id: true, anonymizedAt: true },
   });
 
