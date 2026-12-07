@@ -9,6 +9,7 @@ import dotenv from "dotenv";
 import { anonymizeDisabledAccounts } from "@/modules/account/features/anonymizeDisabledAccounts";
 import { deleteExpiredAccountEmailOtps } from "@/modules/account/features/deleteExpiredAccountEmailOtps";
 import { disableInactiveAccounts } from "@/modules/account/features/disableInactiveAccounts";
+import { sendDisabledAccountsAnonymizationWarningEmails } from "@/modules/account/features/sendDisabledAccountsAnonymizationWarningEmails";
 import { sendInactiveAccountsDisablingWarningEmails } from "@/modules/account/features/sendInactiveAccountsDisablingWarningEmails";
 import { sendReminderToAAPForMissingSwornStatement } from "@/modules/feasibility/dematerialized-feasibility-file/features/sendReminderToAAPForMissingSwornStatement";
 import { deleteExpiredPendingSubscriptionRequests } from "@/modules/subscription/features/deleteExpiredPendingSubscriptionRequests";
@@ -369,6 +370,9 @@ CronJob.from({
   start: true,
   timeZone: "Europe/Paris",
 });
+
+// Anonymisation des comptes non API désactivés (automatiquement ou manuellement) depuis plus d'un an,
+// une fois le mail d'avertissement 24h envoyé depuis au moins 24h,
 // et suppression des demandes d'inscription AAP (et de leurs documents) en attente depuis plus de 2 ans
 CronJob.from({
   cronTime:
