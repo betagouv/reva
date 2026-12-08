@@ -354,16 +354,19 @@ CronJob.from({
 });
 
 // Mails d'avertissement 6 semaines, 2 semaines et 24h avant l'anonymisation des comptes désactivés.
-// Même feature flag que l'anonymisation, mais exécuté avant elle pour que les mails 24h de la veille aient plus de 24h
+// Exécuté avant l'anonymisation pour que les mails 24h de la veille aient plus de 24h
 CronJob.from({
   cronTime:
-    process.env.BATCH_SEND_ACCOUNTS_ANONYMIZATION_WARNING_EMAILS_CRONTIME ||
+    process.env
+      .BATCH_SEND_DISABLED_ACCOUNTS_ANONYMIZATION_WARNING_EMAILS_CRONTIME ||
     EVERY_DAY_AT_1_AM,
   onTick: () =>
     runBatchIfActive({
-      batchKey: "ANONYMIZE_DISABLED_ACCOUNTS",
+      batchKey: "SEND_DISABLED_ACCOUNTS_ANONYMIZATION_WARNING_EMAILS",
       batchCallback: async () => {
-        logger.info("Running accounts anonymization warning emails batch");
+        logger.info(
+          "Running SEND_DISABLED_ACCOUNTS_ANONYMIZATION_WARNING_EMAILS batch",
+        );
         await sendDisabledAccountsAnonymizationWarningEmails();
       },
     }),
