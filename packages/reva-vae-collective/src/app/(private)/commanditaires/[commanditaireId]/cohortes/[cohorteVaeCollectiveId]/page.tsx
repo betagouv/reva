@@ -11,6 +11,7 @@ import { graphql } from "@/graphql/generated";
 
 import { AccessRightsCard } from "./_components/access-rights-card/AccessRightsCard";
 import { CandidacyCountCard } from "./_components/candidacy-count-card/CandidacyCountCard";
+import { CategorisationCard } from "./_components/categorisation-card/CategorisationCard";
 import { CertificationsCard } from "./_components/certifications-card/CertificationsCard";
 import { DeleteCohorteButton } from "./_components/delete-cohorte-button/DeleteCohorteButton";
 import { OrganismCard } from "./_components/organism-card/OrganismCard";
@@ -137,6 +138,14 @@ export default async function CohortePage({
   const showAccessRightsCard =
     isVaeCollectiveAccountsFeatureActive && hasAccessRightsPermission;
 
+  const canModifyCategories = await hasPermission({
+    permission: "MODIFIER_CATEGORIES_COHORTE",
+    cohorteVaeCollectiveId,
+  });
+
+  const showCategorisationCard =
+    isFeatureActive("VAE_COLLECTIVE_CATEGORISATION") && canModifyCategories;
+
   return (
     <div className="flex flex-col w-full">
       <RoleDependentBreadcrumb
@@ -190,6 +199,12 @@ export default async function CohortePage({
         <AccessRightsCard
           className="mt-8"
           accessRightsPageHref={`/commanditaires/${commanditaireId}/cohortes/${cohorteVaeCollectiveId}/droits-acces`}
+        />
+      )}
+      {showCategorisationCard && (
+        <CategorisationCard
+          className="mt-8"
+          categorisationPageHref={`/commanditaires/${commanditaireId}/cohortes/${cohorteVaeCollectiveId}/systeme-categorisation`}
         />
       )}
       <hr className="mt-8 mb-2" />
