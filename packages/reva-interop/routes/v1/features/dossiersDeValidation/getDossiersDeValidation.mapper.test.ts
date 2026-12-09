@@ -78,6 +78,60 @@ describe("mapGetDossiersDeValidation", () => {
     ]);
   });
 
+  test("maps demandeAmenagementSpecifique with its justificatif", () => {
+    const mapped = mapGetDossiersDeValidation(
+      buildDossiersDeValidationPageFixture([
+        buildDossierDeValidationRowFixture({
+          amenagementSpecifique: {
+            justificationDescription: "Temps majoré d'un tiers",
+            justificationFile: {
+              name: "justificatif.pdf",
+              mimeType: "application/pdf",
+              previewUrl: "/files/justificatif.pdf",
+            },
+          },
+        }),
+      ]),
+    );
+
+    expect(mapped.data?.[0]?.demandeAmenagementSpecifique).toEqual({
+      description: "Temps majoré d'un tiers",
+      justificatif: {
+        nom: "justificatif.pdf",
+        url: "https://api.example.com/files/justificatif.pdf",
+        typeMime: "application/pdf",
+      },
+    });
+  });
+
+  test("maps demandeAmenagementSpecifique without a justificatif when the file is missing", () => {
+    const mapped = mapGetDossiersDeValidation(
+      buildDossiersDeValidationPageFixture([
+        buildDossierDeValidationRowFixture({
+          amenagementSpecifique: {
+            justificationDescription: "Salle au calme",
+            justificationFile: null,
+          },
+        }),
+      ]),
+    );
+
+    expect(mapped.data?.[0]?.demandeAmenagementSpecifique).toEqual({
+      description: "Salle au calme",
+      justificatif: undefined,
+    });
+  });
+
+  test("leaves demandeAmenagementSpecifique unset when amenagementSpecifique is null", () => {
+    const mapped = mapGetDossiersDeValidation(
+      buildDossiersDeValidationPageFixture([
+        buildDossierDeValidationRowFixture({ amenagementSpecifique: null }),
+      ]),
+    );
+
+    expect(mapped.data?.[0]?.demandeAmenagementSpecifique).toBeUndefined();
+  });
+
   test("uses localhost preview URL in local environment", () => {
     process.env.ENVIRONMENT = "local";
 

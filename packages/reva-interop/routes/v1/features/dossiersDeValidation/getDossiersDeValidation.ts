@@ -28,6 +28,14 @@ const getDossiersDeValidationQuery = graphql(`
           mimeType
           previewUrl
         }
+        amenagementSpecifique {
+          justificationDescription
+          justificationFile {
+            name
+            mimeType
+            previewUrl
+          }
+        }
         dossierDeValidationOtherFiles {
           name
           mimeType

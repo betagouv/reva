@@ -20,6 +20,14 @@ const getDossierDeValidationByCandidacyIdQuery = graphql(`
           mimeType
           previewUrl
         }
+        amenagementSpecifique {
+          justificationDescription
+          justificationFile {
+            name
+            mimeType
+            previewUrl
+          }
+        }
       }
     }
   }

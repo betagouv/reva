@@ -613,6 +613,19 @@ export const dossierDeValidationSchema = {
       format: "date-time",
       example: "2023-11-01T10:00:00Z",
     },
+    demandeAmenagementSpecifique: {
+      type: "object",
+      properties: {
+        description: {
+          type: "string",
+          description: "Justification de la demande d'aménagement spécifique",
+        },
+        justificatif: {
+          $ref: "http://vae.gouv.fr/components/schemas/Fichier",
+        },
+      },
+      nullable: true,
+    },
     documents: {
       type: "array",
       description: "La dossier de validation et autres documents éventuels",

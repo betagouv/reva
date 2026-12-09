@@ -110,6 +110,26 @@ const mapDossierDeValidation = (
     ).toISOString(),
     statut: status,
     documents,
+    demandeAmenagementSpecifique: dossierDeValidation.amenagementSpecifique
+      ? {
+          description:
+            dossierDeValidation.amenagementSpecifique.justificationDescription,
+          justificatif: dossierDeValidation.amenagementSpecifique
+            .justificationFile
+            ? {
+                nom: dossierDeValidation.amenagementSpecifique.justificationFile
+                  .name,
+                url: buildPreviewUrl(
+                  dossierDeValidation.amenagementSpecifique.justificationFile
+                    .previewUrl ?? "",
+                ),
+                typeMime:
+                  dossierDeValidation.amenagementSpecifique.justificationFile
+                    .mimeType,
+              }
+            : undefined,
+        }
+      : undefined,
   };
 };
 

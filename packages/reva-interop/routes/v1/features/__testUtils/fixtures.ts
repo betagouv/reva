@@ -205,6 +205,7 @@ export const buildDossierDeValidationRowFixture = (
     previewUrl: null,
   },
   dossierDeValidationOtherFiles: [],
+  amenagementSpecifique: null,
   ...overrides,
 });
 
@@ -222,6 +223,7 @@ export const buildDossierDeValidationFixture = (
       previewUrl: null,
     },
     dossierDeValidationOtherFiles: [],
+    amenagementSpecifique: null,
   },
   ...overrides,
 });
