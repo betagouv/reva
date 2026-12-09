@@ -2,6 +2,7 @@ import { createModal } from "@codegouvfr/react-dsfr/Modal";
 import Tile from "@codegouvfr/react-dsfr/Tile";
 import { useRouter } from "next/navigation";
 
+import { useFeatureFlipping } from "@/components/feature-flipping/featureFlipping";
 import { candidateCanSubmitCandidacyToAap } from "@/utils/candidateCanSubmitCandidacyToAap.util";
 import { formatIso8601Date } from "@/utils/formatIso8601Date";
 
@@ -19,6 +20,7 @@ interface NextActionTile {
 
 const ROUTES = {
   DOSSIER_DE_VALIDATION: "./dossier-de-validation",
+  DOSSIER_DE_VALIDATION_V2: "./dossier-de-validation-v2",
   EXPERIENCES: "./experiences",
   FEASIBILITY: "./feasibility",
   SET_GOALS: "./set-goals",
@@ -58,9 +60,11 @@ const SendSwornStatementModal = () => {
 const getNextActionTiles = ({
   candidacy,
   openSendSwornStatementModal,
+  isDossierDeValidationV2Enabled,
 }: {
   candidacy: CandidacyUseCandidateForDashboard;
   openSendSwornStatementModal: () => void;
+  isDossierDeValidationV2Enabled: boolean;
 }): NextActionTile[] => {
   if (!candidacy) return [];
 
@@ -212,7 +216,9 @@ const getNextActionTiles = ({
       tile: {
         title:
           "Renseigner une date prévisionnelle de dépot de dossier de validation",
-        link: ROUTES.DOSSIER_DE_VALIDATION,
+        link: isDossierDeValidationV2Enabled
+          ? ROUTES.DOSSIER_DE_VALIDATION_V2
+          : ROUTES.DOSSIER_DE_VALIDATION,
       },
     },
 
@@ -228,7 +234,9 @@ const getNextActionTiles = ({
         description: candidacy.readyForJuryEstimatedAt
           ? `Date prévisionnelle de dépot le : ${formatIso8601Date(candidacy.readyForJuryEstimatedAt)}`
           : undefined,
-        link: ROUTES.DOSSIER_DE_VALIDATION,
+        link: isDossierDeValidationV2Enabled
+          ? ROUTES.DOSSIER_DE_VALIDATION_V2
+          : ROUTES.DOSSIER_DE_VALIDATION,
       },
     },
   ];
@@ -240,9 +248,13 @@ export const NextActionTiles = ({
 }: {
   candidacy: CandidacyUseCandidateForDashboard;
 }) => {
+  const { isFeatureActive } = useFeatureFlipping();
+  const isDossierDeValidationV2Enabled = isFeatureActive("NEW_DV_PAGE");
+
   const nextActionTiles: NextActionTile[] = getNextActionTiles({
     candidacy,
     openSendSwornStatementModal: sendSwornStatementModal.open,
+    isDossierDeValidationV2Enabled,
   });
 
   const hasNextActionTiles = nextActionTiles.length > 0;
