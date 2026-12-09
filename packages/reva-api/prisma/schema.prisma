@@ -2201,6 +2201,7 @@ model CohorteVaeCollective {
   organismId                                       String?                                           @map("organism_id") @db.Uuid
   organism                                         Organism?                                         @relation(fields: [organismId], references: [id])
   roleSpecificToSousCompteAndCohorteVaeCollectives RoleSpecificToSousCompteAndCohorteVaeCollective[]
+  categorieCohorteVaeCollectives                   CategorieCohorteVaeCollective[]
 
   @@map("cohorte_vae_collective")
 }
@@ -2427,4 +2428,15 @@ model DeadLink {
   @@index([sourceTable, sourceId])
   @@index([resolvedAt])
   @@map("dead_link")
+}
+
+model CategorieCohorteVaeCollective {
+  id                     String               @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  nom                    String               @map("nom") @db.VarChar(255)
+  cohorteVaeCollectiveId String               @map("cohorte_vae_collective_id") @db.Uuid
+  cohorteVaeCollective   CohorteVaeCollective @relation(fields: [cohorteVaeCollectiveId], references: [id])
+  createdAt              DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime?            @map("updated_at") @db.Timestamptz(6)
+
+  @@map("categorie_cohorte_vae_collective")
 }
