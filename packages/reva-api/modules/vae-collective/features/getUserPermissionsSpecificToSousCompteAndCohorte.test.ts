@@ -34,7 +34,12 @@ describe("getUserPermissionsSpecificToSousCompteAndCohorte", () => {
     });
 
     expect(permissions.sort()).toEqual(
-      ["MODIFIER_COHORTE", "VOIR_COHORTE", "VOIR_LISTE_COHORTES"].sort(),
+      [
+        "MODIFIER_CATEGORIES_COHORTE",
+        "MODIFIER_COHORTE",
+        "VOIR_COHORTE",
+        "VOIR_LISTE_COHORTES",
+      ].sort(),
     );
   });
 

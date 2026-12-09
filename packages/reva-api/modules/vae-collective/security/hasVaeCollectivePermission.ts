@@ -18,6 +18,7 @@ const COHORTE_SCOPED_PERMISSIONS: ReadonlySet<PermissionVaeCollective> =
     "MODIFIER_COHORTE",
     "SUPPRIMER_COHORTE",
     "MODIFIER_DROITS_ACCES_COHORTE",
+    "MODIFIER_CATEGORIES_COHORTE",
   ]);
 
 // Permissions portant sur un sous-compte précis : le simple rattachement au

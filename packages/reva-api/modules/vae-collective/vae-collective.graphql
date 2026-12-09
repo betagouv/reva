@@ -80,6 +80,7 @@ enum PermissionVaeCollective {
   CREER_SOUS_COMPTE
   MODIFIER_SOUS_COMPTE
   SUPPRIMER_SOUS_COMPTE
+  MODIFIER_CATEGORIES_COHORTE
 }
 
 enum RoleVaeCollective {
