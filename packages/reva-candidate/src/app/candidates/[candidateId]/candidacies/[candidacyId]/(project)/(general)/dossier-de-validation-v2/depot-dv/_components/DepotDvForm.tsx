@@ -379,7 +379,7 @@ export const DepotDvForm = ({
                         },
                         {
                           label:
-                            "J'ai bien vérifié que toutes les pièces supplémentaires étaient lisibles",
+                            "J'ai bien vérifié que toutes les pièces supplémentaires étaient lisibles.",
                           nativeInputProps: {
                             ...register("dossierDeValidationCheck2"),
                           },
