@@ -19,6 +19,7 @@ import { createCohorteVaeCollective } from "./features/createCohorteVaeCollectiv
 import { createCommanditaireVaeCollective } from "./features/createCommanditaireVaeCollective";
 import { createSousCompteVaeCollective } from "./features/createSousCompteVaeCollective";
 import { deleteCohorteVAECollective } from "./features/deleteCohorteVAECollective";
+import { getCategoriesByCohorteId } from "./features/getCategoriesByCohorteId";
 import { getCertificationCohortesByCohorteId } from "./features/getCertificationCohortesByCohorteId";
 import { getCohortesVaeCollectivesByCommanditaireVaeCollectiveId } from "./features/getCohortesVaeCollectivesByCommanditaireVaeCollectiveId";
 import { getCohortesVaeCollectivesForConnectedAap } from "./features/getCohortesVaeCollectivesForConnectedAap";
@@ -75,6 +76,8 @@ const unsafeResolvers = {
         offset?: number;
       },
     ) => getCandidaciesByCohorteId({ cohorteVaeCollectiveId, ..._params }),
+    categories: async ({ id: cohorteVaeCollectiveId }: { id: string }) =>
+      getCategoriesByCohorteId({ cohorteVaeCollectiveId }),
   },
   CertificationCohorteVaeCollective: {
     certification: async ({ certificationId }: { certificationId: string }) =>
@@ -397,6 +400,7 @@ export const vaeCollectiveResolvers = withPolicies(unsafeResolvers, {
     organism: isAnyone,
     candidacyCount: isAnyone,
     candidacies: isAdminOrGestionnaireOrSousCompteOfCommanditaireVaeCollective,
+    categories: isAdminOrGestionnaireOrSousCompteOfCommanditaireVaeCollective,
   },
   CertificationCohorteVaeCollective: {
     // Uniquement accessible via certificationCohorteVaeCollectives, déjà protégé ci-dessus.

@@ -10,7 +10,14 @@ type CohorteVaeCollective {
   organismId: ID
   candidacyCount: Int!
   candidacies(offset: Int, limit: Int): CandidacyPage!
+  categories: [CategorieCohorteVaeCollective!]!
 }
+
+type CategorieCohorteVaeCollective {
+  id: ID!
+  nom: String!
+}
+
 enum CohorteVaeCollectiveStatus {
   BROUILLON
   PUBLIE
