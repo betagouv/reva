@@ -7,7 +7,7 @@ export const CategorisationCard = ({
   className = "",
 }: {
   categorisationPageHref: string;
-  hasCategories: boolean;
+  hasCategories?: boolean;
   className?: string;
 }) => (
   <Card
