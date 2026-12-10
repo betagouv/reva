@@ -403,6 +403,12 @@ http:
   services:
     # --- BEGIN STAGING ---
 
+    maintenance-staging:
+      loadBalancer:
+        passHostHeader: false
+        servers:
+          - url: "https://reva-staging-website.osc-fr1.scalingo.io/maintenance"
+
     auth-reva-incubateur-net:
       loadBalancer:
         passHostHeader: false
@@ -460,6 +466,12 @@ http:
     # --- END STAGING ---
 
     # --- BEGIN PRODUCTION ---
+
+    maintenance-production:
+      loadBalancer:
+        passHostHeader: false
+        servers:
+          - url: "https://reva-prod-website.osc-secnum-fr1.scalingo.io/maintenance"
 
     framer-reva-beta-gouv-fr-maintenance-page:
       loadBalancer:
