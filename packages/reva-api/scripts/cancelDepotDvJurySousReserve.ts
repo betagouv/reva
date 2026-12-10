@@ -836,7 +836,9 @@ ${amenagements
     const values = [
       sqlUuid(amenagement.id),
       sqlUuid(amenagement.dossierDeValidationId),
-      sqlUuid(amenagement.justificationFileId),
+      amenagement.justificationFileId
+        ? sqlUuid(amenagement.justificationFileId)
+        : "NULL",
       sqlText(amenagement.justificationDescription),
       sqlTimestamp(amenagement.createdAt),
       sqlTimestamp(amenagement.updatedAt),
