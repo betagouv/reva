@@ -85,6 +85,22 @@ export const markDossierDeValidationAsIncomplete = async ({
       },
     });
 
+  const dossierDeValidationAmenagementSpecifique =
+    await prismaClient.amenagementSpecifique.findFirst({
+      where: { dossierDeValidationId: dossierDeValidationId },
+    });
+
+  if (
+    dossierDeValidationAmenagementSpecifique &&
+    dossierDeValidationAmenagementSpecifique.justificationFileId
+  ) {
+    await prismaClient.file.delete({
+      where: {
+        id: dossierDeValidationAmenagementSpecifique.justificationFileId,
+      },
+    });
+  }
+
   await updateCandidacyStatus({
     candidacyId: dossierDeValidation.candidacyId,
     status: "DOSSIER_DE_VALIDATION_SIGNALE",
