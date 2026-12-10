@@ -207,7 +207,7 @@ export default async function CohortePage({
       {showCategorisationCard && (
         <CategorisationCard
           className="mt-8"
-          categorisationPageHref={`/commanditaires/${commanditaireId}/cohortes/${cohorteVaeCollectiveId}/systeme-categorisation`}
+          categoriesPageHref={`/commanditaires/${commanditaireId}/cohortes/${cohorteVaeCollectiveId}/categories`}
           hasCategories={!!cohorte.categories.length}
         />
       )}

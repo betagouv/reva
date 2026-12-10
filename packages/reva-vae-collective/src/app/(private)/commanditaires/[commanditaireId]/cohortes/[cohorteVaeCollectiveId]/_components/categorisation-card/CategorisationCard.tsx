@@ -2,11 +2,11 @@ import { Button } from "@codegouvfr/react-dsfr/Button";
 import { Card } from "@codegouvfr/react-dsfr/Card";
 
 export const CategorisationCard = ({
-  categorisationPageHref,
+  categoriesPageHref,
   hasCategories = false,
   className = "",
 }: {
-  categorisationPageHref: string;
+  categoriesPageHref: string;
   hasCategories?: boolean;
   className?: string;
 }) => (
@@ -21,14 +21,14 @@ export const CategorisationCard = ({
           <Button
             className="ml-auto"
             priority="secondary"
-            linkProps={{ href: categorisationPageHref }}
+            linkProps={{ href: categoriesPageHref }}
           >
             Modifier
           </Button>
         ) : (
           <Button
             className="ml-auto text-white"
-            linkProps={{ href: categorisationPageHref }}
+            linkProps={{ href: categoriesPageHref }}
           >
             Créer
           </Button>

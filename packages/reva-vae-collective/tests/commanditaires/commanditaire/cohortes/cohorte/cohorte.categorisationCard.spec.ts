@@ -43,9 +43,40 @@ test.describe("categorisation card", () => {
             mockGetCohorteByIdForCohortePage({ status: "BROUILLON" }),
             mockQueryActiveFeatures(["VAE_COLLECTIVE_CATEGORISATION"]),
             mockQueryGetUserPermissions(["MODIFIER_CATEGORIES_COHORTE"]),
+            fvae.query("getCohorteByIdForCategoriesPage", () =>
+              HttpResponse.json({
+                data: {
+                  vaeCollective_getCohorteVaeCollectiveById: {
+                    id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
+                    nom: "macohorte",
+                    categories: [],
+                  },
+                },
+              }),
+            ),
           ],
           { scope: "test" },
         ],
+      });
+
+      test("when i click on the Créer button, i should be redirected to the categorisation page", async ({
+        page,
+      }) => {
+        await login({ page, role: "gestionnaireVaeCollective" });
+        await page.goto(COHORTE_PAGE_URL);
+
+        await page
+          .getByTestId("categorisation-card")
+          .getByRole("link", { name: "Créer" })
+          .click();
+
+        await expect(page).toHaveURL(`${COHORTE_PAGE_URL}/categories`);
+        await expect(
+          page.getByRole("heading", {
+            level: 1,
+            name: "Système de catégorisation",
+          }),
+        ).toBeVisible();
       });
 
       test("the card should be displayed with its description and a Créer link to the categorisation page", async ({
@@ -64,7 +95,7 @@ test.describe("categorisation card", () => {
         );
         await expect(card.getByRole("link", { name: "Créer" })).toHaveAttribute(
           "href",
-          `${COHORTE_PAGE_URL}/systeme-categorisation`,
+          `${COHORTE_PAGE_URL}/categories`,
         );
         await expect(card.getByRole("link", { name: "Modifier" })).toHaveCount(
           0,
@@ -95,7 +126,7 @@ test.describe("categorisation card", () => {
         const card = page.getByTestId("categorisation-card");
         await expect(
           card.getByRole("link", { name: "Modifier" }),
-        ).toHaveAttribute("href", `${COHORTE_PAGE_URL}/systeme-categorisation`);
+        ).toHaveAttribute("href", `${COHORTE_PAGE_URL}/categories`);
         await expect(card.getByRole("link", { name: "Créer" })).toHaveCount(0);
       });
     });
