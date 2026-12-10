@@ -57,6 +57,9 @@ const getCohorteById = async (
               telephone
             }
             candidacyCount
+            categories {
+              id
+            }
           }
         }
       `),
@@ -205,6 +208,7 @@ export default async function CohortePage({
         <CategorisationCard
           className="mt-8"
           categorisationPageHref={`/commanditaires/${commanditaireId}/cohortes/${cohorteVaeCollectiveId}/systeme-categorisation`}
+          hasCategories={!!cohorte.categories.length}
         />
       )}
       <hr className="mt-8 mb-2" />

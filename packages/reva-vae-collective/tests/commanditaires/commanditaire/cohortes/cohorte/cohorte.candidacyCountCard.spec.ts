@@ -23,6 +23,7 @@ const mockGetCohorteByIdForCohortePage = (candidacyCount: number) =>
           id: cohorteVaeCollectiveId,
           nom: "macohorte",
           status: "BROUILLON",
+          categories: [],
           certificationCohorteVaeCollectives: [],
           candidacyCount,
         },

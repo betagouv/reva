@@ -22,6 +22,7 @@ test.describe("certifications card", () => {
                   id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
                   nom: "macohorte",
                   status: "PUBLIE",
+                  categories: [],
                   certificationCohorteVaeCollectives: [
                     {
                       id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
@@ -97,6 +98,7 @@ test.describe("certifications card", () => {
                       id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
                       nom: "macohorte",
                       status: "BROUILLON",
+                      categories: [],
                       certificationCohorteVaeCollectives: [],
                     },
                   },
@@ -138,6 +140,7 @@ test.describe("certifications card", () => {
                       id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
                       nom: "macohorte",
                       status: "BROUILLON",
+                      categories: [],
                       certificationCohorteVaeCollectives: [
                         {
                           id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
@@ -191,6 +194,7 @@ test.describe("certifications card", () => {
                         id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
                         nom: "macohorte",
                         status: "BROUILLON",
+                        categories: [],
                         certificationCohorteVaeCollectives: [
                           {
                             id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
@@ -244,6 +248,7 @@ test.describe("certifications card", () => {
                         id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
                         nom: "macohorte",
                         status: "BROUILLON",
+                        categories: [],
                         certificationCohorteVaeCollectives: [],
                       },
                     },
@@ -290,6 +295,7 @@ test.describe("certifications card", () => {
                       id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
                       nom: "macohorte",
                       status: "PUBLIE",
+                      categories: [],
                       certificationCohorteVaeCollectives: [
                         {
                           id: "0eda2cbf-78ae-47af-9f28-34d05f972712",

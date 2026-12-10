@@ -18,6 +18,7 @@ const mockGetCohorteByIdForCohortePage = () =>
           id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
           nom: "macohorte",
           status: "BROUILLON",
+          categories: [],
           certificationCohorteVaeCollectives: [],
         },
       },

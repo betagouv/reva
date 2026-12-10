@@ -22,6 +22,7 @@ test.describe("generate cohorte code inscription button", () => {
                   id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
                   nom: "macohorte",
                   status: "PUBLIE",
+                  categories: [],
                   certificationCohorteVaeCollectives: [],
                 },
               },
@@ -67,6 +68,7 @@ test.describe("generate cohorte code inscription button", () => {
                     id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
                     nom: "macohorte",
                     status: "BROUILLON",
+                    categories: [],
                     certificationCohorteVaeCollectives: [],
                   },
                 },
@@ -107,6 +109,7 @@ test.describe("generate cohorte code inscription button", () => {
                       id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
                       nom: "macohorte",
                       status: "BROUILLON",
+                      categories: [],
                       certificationCohorteVaeCollectives: [
                         {
                           id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
@@ -158,6 +161,7 @@ test.describe("generate cohorte code inscription button", () => {
                       nom: "macohorte",
                       status: "BROUILLON",
 
+                      categories: [],
                       certificationCohorteVaeCollectives: [
                         {
                           id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
@@ -277,6 +281,7 @@ test.describe("generate cohorte code inscription button", () => {
                       id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
                       nom: "macohorte",
                       status: "BROUILLON",
+                      categories: [],
                       certificationCohorteVaeCollectives: [
                         {
                           id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
@@ -357,6 +362,7 @@ test.describe("registration code display", () => {
                   id: "0eda2cbf-78ae-47af-9f28-34d05f972712",
                   nom: "macohorte",
                   status: "BROUILLON",
+                  categories: [],
                   certificationCohorteVaeCollectives: [],
                 },
               },
@@ -396,6 +402,7 @@ test.describe("registration code display", () => {
                   nom: "macohorte",
                   status: "PUBLIE",
                   codeInscription: "CODE1234",
+                  categories: [],
                   certificationCohorteVaeCollectives: [],
                 },
               },
