@@ -188,4 +188,10 @@ type Mutation {
     cohorteVaeCollectiveId: ID!
     sousComptesIdsAndRoles: [SousCompteVaeCollectiveAndRoleInput!]!
   ): CohorteVaeCollective!
+
+  vaeCollective_createCategorieCohorteVaeCollective(
+    commanditaireVaeCollectiveId: ID!
+    cohorteVaeCollectiveId: ID!
+    nomCategorie: String!
+  ): CategorieCohorteVaeCollective!
 }

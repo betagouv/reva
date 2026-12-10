@@ -15,6 +15,7 @@ import { getOrganismById } from "../organism/features/getOrganism";
 import { getCertificationById } from "../referential/features/getCertificationById";
 
 import { canSousCompteCreateCohorteVaeCollective } from "./features/canSousCompteCreateCohorteVaeCollective";
+import { createCategorieCohorteVaeCollective } from "./features/createCategorieCohorteVaeCollective";
 import { createCohorteVaeCollective } from "./features/createCohorteVaeCollective";
 import { createCommanditaireVaeCollective } from "./features/createCommanditaireVaeCollective";
 import { createSousCompteVaeCollective } from "./features/createSousCompteVaeCollective";
@@ -255,6 +256,20 @@ const unsafeResolvers = {
         userKeycloakId: context.auth.userInfo?.sub || "",
         userKeycloakRoles: context.auth.userInfo?.realm_access?.roles || [],
       }),
+    vaeCollective_createCategorieCohorteVaeCollective: async (
+      _parent: unknown,
+      {
+        cohorteVaeCollectiveId,
+        nomCategorie,
+      }: {
+        cohorteVaeCollectiveId: string;
+        nomCategorie: string;
+      },
+    ) =>
+      createCategorieCohorteVaeCollective({
+        cohorteVaeCollectiveId,
+        nomCategorie,
+      }),
     vaeCollective_updateNomCohorteVaeCollective: async (
       _parent: unknown,
       {
@@ -466,5 +481,7 @@ export const vaeCollectiveResolvers = withPolicies(unsafeResolvers, {
     ),
     vaeCollective_updateRolesSpecificToCohorteOfSousCompteVaeCollective:
       hasVaeCollectivePermission("MODIFIER_DROITS_ACCES_COHORTE"),
+    vaeCollective_createCategorieCohorteVaeCollective:
+      hasVaeCollectivePermission("MODIFIER_CATEGORIES_COHORTE"),
   },
 });
