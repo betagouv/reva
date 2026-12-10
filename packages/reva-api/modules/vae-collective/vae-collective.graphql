@@ -194,4 +194,10 @@ type Mutation {
     cohorteVaeCollectiveId: ID!
     nomCategorie: String!
   ): CategorieCohorteVaeCollective!
+
+  vaeCollective_deleteCategorieCohorteVaeCollective(
+    commanditaireVaeCollectiveId: ID!
+    cohorteVaeCollectiveId: ID!
+    categorieCohorteVaeCollectiveId: ID!
+  ): Void!
 }

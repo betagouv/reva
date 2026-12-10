@@ -19,6 +19,7 @@ import { createCategorieCohorteVaeCollective } from "./features/createCategorieC
 import { createCohorteVaeCollective } from "./features/createCohorteVaeCollective";
 import { createCommanditaireVaeCollective } from "./features/createCommanditaireVaeCollective";
 import { createSousCompteVaeCollective } from "./features/createSousCompteVaeCollective";
+import { deleteCategorieCohorteVaeCollective } from "./features/deleteCategorieCohorteVaeCollective";
 import { deleteCohorteVAECollective } from "./features/deleteCohorteVAECollective";
 import { getCategoriesByCohorteId } from "./features/getCategoriesByCohorteId";
 import { getCertificationCohortesByCohorteId } from "./features/getCertificationCohortesByCohorteId";
@@ -270,6 +271,20 @@ const unsafeResolvers = {
         cohorteVaeCollectiveId,
         nomCategorie,
       }),
+    vaeCollective_deleteCategorieCohorteVaeCollective: async (
+      _parent: unknown,
+      {
+        cohorteVaeCollectiveId,
+        categorieCohorteVaeCollectiveId,
+      }: {
+        cohorteVaeCollectiveId: string;
+        categorieCohorteVaeCollectiveId: string;
+      },
+    ) =>
+      deleteCategorieCohorteVaeCollective({
+        cohorteVaeCollectiveId,
+        categorieCohorteVaeCollectiveId,
+      }),
     vaeCollective_updateNomCohorteVaeCollective: async (
       _parent: unknown,
       {
@@ -482,6 +497,8 @@ export const vaeCollectiveResolvers = withPolicies(unsafeResolvers, {
     vaeCollective_updateRolesSpecificToCohorteOfSousCompteVaeCollective:
       hasVaeCollectivePermission("MODIFIER_DROITS_ACCES_COHORTE"),
     vaeCollective_createCategorieCohorteVaeCollective:
+      hasVaeCollectivePermission("MODIFIER_CATEGORIES_COHORTE"),
+    vaeCollective_deleteCategorieCohorteVaeCollective:
       hasVaeCollectivePermission("MODIFIER_CATEGORIES_COHORTE"),
   },
 });
