@@ -2,6 +2,8 @@ import { Button } from "@codegouvfr/react-dsfr/Button";
 
 import { RoleDependentBreadcrumb } from "@/components/role-dependent-breadcrumb/RoleDependentBreadcrumb";
 
+import { AddCategorieForm } from "./_components/add-categorie-form/AddCategorieForm";
+import { CategoriesList } from "./_components/categories-list/CategoriesList";
 import { getCohorteById } from "./actions";
 
 export default async function CategoriesPage({
@@ -46,7 +48,13 @@ export default async function CategoriesPage({
         catégories. Cela vous permet d’identifier plus facilement les candidats,
         en les filtrant par catégories.
       </p>
-      {!cohorte.categories.length && (
+      <AddCategorieForm
+        commanditaireId={commanditaireId}
+        cohorteVaeCollectiveId={cohorteVaeCollectiveId}
+      />
+      {cohorte.categories.length ? (
+        <CategoriesList categories={cohorte.categories} />
+      ) : (
         <p data-testid="no-categories-message">
           Aucune catégorie ajoutée. Le système de catégorisation est désactivé,
           ajoutez au moins une catégorie pour l’activer.

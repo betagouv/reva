@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
 import { client } from "@/helpers/graphql/urql-client/urqlClient";
@@ -19,10 +21,33 @@ const getCohorteByIdQuery = graphql(`
       nom
       categories {
         id
+        nom
       }
     }
   }
 `);
+
+const createCategorieMutation = graphql(`
+  mutation createCategorieCohorteVaeCollective(
+    $commanditaireVaeCollectiveId: ID!
+    $cohorteVaeCollectiveId: ID!
+    $nomCategorie: String!
+  ) {
+    vaeCollective_createCategorieCohorteVaeCollective(
+      commanditaireVaeCollectiveId: $commanditaireVaeCollectiveId
+      cohorteVaeCollectiveId: $cohorteVaeCollectiveId
+      nomCategorie: $nomCategorie
+    ) {
+      id
+    }
+  }
+`);
+
+type FormState = {
+  errors?: {
+    nomCategorie?: { message: string };
+  };
+};
 
 export const getCohorteById = async (
   commanditaireVaeCollectiveId: string,
@@ -48,4 +73,45 @@ export const getCohorteById = async (
   );
 
   return result.data?.vaeCollective_getCohorteVaeCollectiveById;
+};
+
+export const createCategorie = async (
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> => {
+  const commanditaireVaeCollectiveId = String(formData.get("commanditaireId"));
+  const cohorteVaeCollectiveId = String(formData.get("cohorteVaeCollectiveId"));
+  const nomCategorie = String(formData.get("nomCategorie") ?? "").trim();
+
+  if (!nomCategorie) {
+    return {
+      errors: { nomCategorie: { message: "Merci de remplir ce champ" } },
+    };
+  }
+
+  const accessToken = await getAccessTokenFromCookie();
+
+  throwUrqlErrors(
+    await client.mutation(
+      createCategorieMutation,
+      {
+        commanditaireVaeCollectiveId,
+        cohorteVaeCollectiveId,
+        nomCategorie,
+      },
+      {
+        fetchOptions: {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        },
+      },
+    ),
+  );
+
+  revalidatePath(
+    `/commanditaires/${commanditaireVaeCollectiveId}/cohortes/${cohorteVaeCollectiveId}/categories`,
+  );
+
+  return {};
 };
