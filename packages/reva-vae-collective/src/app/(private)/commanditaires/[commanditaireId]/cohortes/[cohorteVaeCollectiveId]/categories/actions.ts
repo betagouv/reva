@@ -43,6 +43,20 @@ const createCategorieMutation = graphql(`
   }
 `);
 
+const deleteCategorieMutation = graphql(`
+  mutation deleteCategorieCohorteVaeCollective(
+    $commanditaireVaeCollectiveId: ID!
+    $cohorteVaeCollectiveId: ID!
+    $categorieCohorteVaeCollectiveId: ID!
+  ) {
+    vaeCollective_deleteCategorieCohorteVaeCollective(
+      commanditaireVaeCollectiveId: $commanditaireVaeCollectiveId
+      cohorteVaeCollectiveId: $cohorteVaeCollectiveId
+      categorieCohorteVaeCollectiveId: $categorieCohorteVaeCollectiveId
+    )
+  }
+`);
+
 type FormState = {
   errors?: {
     nomCategorie?: { message: string };
@@ -114,4 +128,38 @@ export const createCategorie = async (
   );
 
   return {};
+};
+
+export const deleteCategorie = async ({
+  commanditaireVaeCollectiveId,
+  cohorteVaeCollectiveId,
+  categorieCohorteVaeCollectiveId,
+}: {
+  commanditaireVaeCollectiveId: string;
+  cohorteVaeCollectiveId: string;
+  categorieCohorteVaeCollectiveId: string;
+}) => {
+  const accessToken = await getAccessTokenFromCookie();
+
+  throwUrqlErrors(
+    await client.mutation(
+      deleteCategorieMutation,
+      {
+        commanditaireVaeCollectiveId,
+        cohorteVaeCollectiveId,
+        categorieCohorteVaeCollectiveId,
+      },
+      {
+        fetchOptions: {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        },
+      },
+    ),
+  );
+
+  revalidatePath(
+    `/commanditaires/${commanditaireVaeCollectiveId}/cohortes/${cohorteVaeCollectiveId}/categories`,
+  );
 };

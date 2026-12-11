@@ -55,6 +55,14 @@ const statefulCategoriesHandlers = (initialCategories: Categorie[]) => {
         },
       });
     }),
+    fvae.mutation("deleteCategorieCohorteVaeCollective", ({ variables }) => {
+      categories = categories.filter(
+        (c) => c.id !== variables.categorieCohorteVaeCollectiveId,
+      );
+      return HttpResponse.json({
+        data: { vaeCollective_deleteCategorieCohorteVaeCollective: null },
+      });
+    }),
   ];
 };
 
@@ -178,6 +186,78 @@ test.describe("systeme categorisation page", () => {
         "Merci de remplir ce champ",
       );
       await expect(page.getByTestId("no-categories-message")).toBeVisible();
+    });
+  });
+
+  test.describe("when deleting a category", () => {
+    test.use({
+      mswHandlers: [
+        async ({}, use) =>
+          use(statefulCategoriesHandlers([categorieA, categorieB])),
+        { scope: "test" },
+      ],
+    });
+
+    test("it should delete the category once confirmed in the modal", async ({
+      page,
+    }) => {
+      await login({ page, role: "gestionnaireVaeCollective" });
+      await page.goto(pageUrl);
+
+      await page.getByRole("button", { name: "Supprimer Filiale A" }).click();
+      await expect(
+        page.getByRole("heading", { name: "Supprimer “Filiale A”" }),
+      ).toBeVisible();
+      await page
+        .getByRole("button", { name: "Supprimer", exact: true })
+        .click();
+
+      await expect(
+        page.getByTestId("categories-list").getByRole("listitem"),
+      ).toHaveText(["Filiale B"]);
+    });
+
+    test("it should keep the category when cancelling", async ({ page }) => {
+      await login({ page, role: "gestionnaireVaeCollective" });
+      await page.goto(pageUrl);
+
+      await page.getByRole("button", { name: "Supprimer Filiale A" }).click();
+      await page.getByRole("button", { name: "Annuler" }).click();
+
+      await expect(
+        page.getByRole("heading", { name: "Supprimer “Filiale A”" }),
+      ).toBeHidden();
+      await expect(
+        page.getByTestId("categories-list").getByRole("listitem"),
+      ).toHaveText(["Filiale A", "Filiale B"]);
+    });
+  });
+
+  test.describe("when deleting the last category", () => {
+    test.use({
+      mswHandlers: [
+        async ({}, use) => use(statefulCategoriesHandlers([categorieA])),
+        { scope: "test" },
+      ],
+    });
+
+    test("it should display the no categories message and let me add a category again", async ({
+      page,
+    }) => {
+      await login({ page, role: "gestionnaireVaeCollective" });
+      await page.goto(pageUrl);
+
+      await page.getByRole("button", { name: "Supprimer Filiale A" }).click();
+      await page
+        .getByRole("button", { name: "Supprimer", exact: true })
+        .click();
+      await expect(page.getByTestId("no-categories-message")).toBeVisible();
+
+      await page.getByRole("textbox", { name: "Catégorie" }).fill("Filiale C");
+      await page.getByRole("button", { name: "Ajouter" }).click();
+      await expect(
+        page.getByTestId("categories-list").getByRole("listitem"),
+      ).toHaveText(["Filiale C"]);
     });
   });
 });

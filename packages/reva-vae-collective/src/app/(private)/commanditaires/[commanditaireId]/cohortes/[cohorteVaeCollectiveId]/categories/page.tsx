@@ -53,7 +53,11 @@ export default async function CategoriesPage({
         cohorteVaeCollectiveId={cohorteVaeCollectiveId}
       />
       {cohorte.categories.length ? (
-        <CategoriesList categories={cohorte.categories} />
+        <CategoriesList
+          commanditaireId={commanditaireId}
+          cohorteVaeCollectiveId={cohorteVaeCollectiveId}
+          categories={cohorte.categories}
+        />
       ) : (
         <p data-testid="no-categories-message">
           Aucune catégorie ajoutée. Le système de catégorisation est désactivé,
