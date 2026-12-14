@@ -7,6 +7,7 @@ import {
 import { prismaClient } from "@/prisma/client";
 import { authorizationHeaderForUser } from "@/test/helpers/authorization-helper";
 import { createAccountHelper } from "@/test/helpers/entities/create-account-helper";
+import { createCandidacyHelper } from "@/test/helpers/entities/create-candidacy-helper";
 import { createSousCompteVaeCollectiveHelper } from "@/test/helpers/entities/create-sous-compte-vae-collective-helper";
 import { createCohorteVaeCollectiveHelper } from "@/test/helpers/entities/create-vae-collective-helper";
 import { getGraphQLClient } from "@/test/test-graphql-client";
@@ -113,6 +114,30 @@ describe("vaeCollective_deleteCategorieCohorteVaeCollective", () => {
     });
 
     expect(await categorieExists(categorie.id)).toBe(false);
+  });
+
+  test("should unlink the candidacies of a deleted categorie", async () => {
+    const { cohorte, categorie } = await createCohorteWithCategorie();
+    const candidacy = await createCandidacyHelper({
+      candidacyArgs: {
+        cohorteVaeCollectiveId: cohorte.id,
+        categorieCohorteVaeCollectiveId: categorie.id,
+      },
+    });
+
+    await deleteCategorie({
+      commanditaireVaeCollectiveId: cohorte.commanditaireVaeCollectiveId,
+      cohorteVaeCollectiveId: cohorte.id,
+      categorieCohorteVaeCollectiveId: categorie.id,
+      role: "admin",
+    });
+
+    expect(await categorieExists(categorie.id)).toBe(false);
+    const updatedCandidacy = await prismaClient.candidacy.findUniqueOrThrow({
+      where: { id: candidacy.id },
+    });
+    expect(updatedCandidacy.categorieCohorteVaeCollectiveId).toBeNull();
+    expect(updatedCandidacy.cohorteVaeCollectiveId).toBe(cohorte.id);
   });
 
   test("should let an admin delete a categorie", async () => {

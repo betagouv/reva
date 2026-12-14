@@ -13,11 +13,13 @@ export const createCandidacy = async ({
   typeAccompagnement,
   certificationId,
   cohorteVaeCollectiveId,
+  categorieCohorteVaeCollectiveId,
 }: {
   candidateId: string;
   typeAccompagnement?: CandidacyTypeAccompagnement;
   certificationId?: string;
   cohorteVaeCollectiveId?: string;
+  categorieCohorteVaeCollectiveId?: string;
 }) => {
   const candidate = await prismaClient.candidate.findUnique({
     where: { id: candidateId },
@@ -77,6 +79,15 @@ export const createCandidacy = async ({
         );
       }
     }
+
+    await checkCategorieOfCohorteVaeCollective({
+      cohorteVaeCollectiveId,
+      categorieCohorteVaeCollectiveId,
+    });
+  } else if (categorieCohorteVaeCollectiveId) {
+    throw new Error(
+      "Une catégorie ne peut être choisie que pour une candidature en VAE collective",
+    );
   }
 
   // Row-level lock per candidate to avoid duplicate candidacies under concurrency
@@ -101,6 +112,7 @@ export const createCandidacy = async ({
       status: "PROJET",
       financeModule: "hors_plateforme",
       cohorteVaeCollectiveId: cohorteVaeCollective?.id,
+      categorieCohorteVaeCollectiveId,
       organismId: cohorteVaeCollective?.organismId,
       feasibilityFormat,
       candidacyStatuses: {
@@ -135,4 +147,30 @@ export const createCandidacy = async ({
   await refreshCertificationAuthorityOfCandidacy({ candidacyId: candidacy.id });
 
   return candidacy;
+};
+
+const checkCategorieOfCohorteVaeCollective = async ({
+  cohorteVaeCollectiveId,
+  categorieCohorteVaeCollectiveId,
+}: {
+  cohorteVaeCollectiveId: string;
+  categorieCohorteVaeCollectiveId?: string;
+}) => {
+  const categories = await prismaClient.categorieCohorteVaeCollective.findMany({
+    where: { cohorteVaeCollectiveId },
+    select: { id: true },
+  });
+
+  if (!categorieCohorteVaeCollectiveId) {
+    if (categories.length) {
+      throw new Error(
+        "Le choix d'une catégorie est obligatoire pour cette cohorte VAE collective",
+      );
+    }
+    return;
+  }
+
+  if (!categories.some(({ id }) => id === categorieCohorteVaeCollectiveId)) {
+    throw new Error("Catégorie de la cohorte VAE collective non trouvée");
+  }
 };

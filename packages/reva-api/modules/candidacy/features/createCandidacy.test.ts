@@ -18,6 +18,7 @@ const createCandidacyMutation = graphql(`
     $certificationId: UUID
     $typeAccompagnement: TypeAccompagnement
     $cohorteVaeCollectiveId: UUID
+    $categorieCohorteVaeCollectiveId: UUID
   ) {
     candidacy_createCandidacy(
       candidateId: $candidateId
@@ -25,6 +26,7 @@ const createCandidacyMutation = graphql(`
         certificationId: $certificationId
         typeAccompagnement: $typeAccompagnement
         cohorteVaeCollectiveId: $cohorteVaeCollectiveId
+        categorieCohorteVaeCollectiveId: $categorieCohorteVaeCollectiveId
       }
     ) {
       id
@@ -37,6 +39,9 @@ const createCandidacyMutation = graphql(`
         id
       }
       certification {
+        id
+      }
+      categorieCohorteVaeCollective {
         id
       }
       ccnId
@@ -357,5 +362,127 @@ describe("createCandidacy", () => {
     expect(result.candidacy_createCandidacy?.cohorteVaeCollective?.id).toBe(
       cohorte.id,
     );
+  });
+
+  describe("categorie of the cohorte VAE collective", () => {
+    const getCandidateClient = (keycloakId: string) =>
+      getGraphQLClient({
+        headers: {
+          authorization: authorizationHeaderForUser({
+            role: "candidate",
+            keycloakId,
+          }),
+        },
+      });
+
+    const createCategorie = (cohorteVaeCollectiveId: string, nom: string) =>
+      prismaClient.categorieCohorteVaeCollective.create({
+        data: { nom, cohorteVaeCollectiveId },
+      });
+
+    const expectNoCandidacy = async (candidateId: string) =>
+      expect(
+        await prismaClient.candidacy.findMany({ where: { candidateId } }),
+      ).toHaveLength(0);
+
+    test("should create the candidacy with the chosen categorie", async () => {
+      const candidate = await createCandidateHelper();
+      const cohorte = await createCohorteVaeCollectiveHelper();
+      await createCategorie(cohorte.id, "Catégorie A");
+      const categorie = await createCategorie(cohorte.id, "Catégorie B");
+
+      const result = await getCandidateClient(candidate.keycloakId).request(
+        createCandidacyMutation,
+        {
+          candidateId: candidate.id,
+          cohorteVaeCollectiveId: cohorte.id,
+          categorieCohorteVaeCollectiveId: categorie.id,
+        },
+      );
+
+      expect(
+        result.candidacy_createCandidacy?.categorieCohorteVaeCollective?.id,
+      ).toBe(categorie.id);
+    });
+
+    test("should create the candidacy without categorie when the cohorte has none", async () => {
+      const candidate = await createCandidateHelper();
+      const cohorte = await createCohorteVaeCollectiveHelper();
+
+      const result = await getCandidateClient(candidate.keycloakId).request(
+        createCandidacyMutation,
+        {
+          candidateId: candidate.id,
+          cohorteVaeCollectiveId: cohorte.id,
+        },
+      );
+
+      expect(
+        result.candidacy_createCandidacy?.categorieCohorteVaeCollective,
+      ).toBeNull();
+    });
+
+    test("should throw when the cohorte has categories and none is chosen", async () => {
+      const candidate = await createCandidateHelper();
+      const cohorte = await createCohorteVaeCollectiveHelper();
+      await createCategorie(cohorte.id, "Catégorie A");
+
+      await expect(
+        getCandidateClient(candidate.keycloakId).request(
+          createCandidacyMutation,
+          {
+            candidateId: candidate.id,
+            cohorteVaeCollectiveId: cohorte.id,
+          },
+        ),
+      ).rejects.toThrow(
+        "Le choix d'une catégorie est obligatoire pour cette cohorte VAE collective",
+      );
+      await expectNoCandidacy(candidate.id);
+    });
+
+    test("should throw when the categorie belongs to another cohorte", async () => {
+      const candidate = await createCandidateHelper();
+      const cohorte = await createCohorteVaeCollectiveHelper();
+      await createCategorie(cohorte.id, "Catégorie A");
+      const otherCohorte = await createCohorteVaeCollectiveHelper();
+      const otherCategorie = await createCategorie(
+        otherCohorte.id,
+        "Catégorie B",
+      );
+
+      await expect(
+        getCandidateClient(candidate.keycloakId).request(
+          createCandidacyMutation,
+          {
+            candidateId: candidate.id,
+            cohorteVaeCollectiveId: cohorte.id,
+            categorieCohorteVaeCollectiveId: otherCategorie.id,
+          },
+        ),
+      ).rejects.toThrow("Catégorie de la cohorte VAE collective non trouvée");
+      await expectNoCandidacy(candidate.id);
+    });
+
+    test("should throw when a categorie is chosen without cohorte", async () => {
+      const candidate = await createCandidateHelper();
+      const certification = await createCertificationHelper();
+      const cohorte = await createCohorteVaeCollectiveHelper();
+      const categorie = await createCategorie(cohorte.id, "Catégorie A");
+
+      await expect(
+        getCandidateClient(candidate.keycloakId).request(
+          createCandidacyMutation,
+          {
+            candidateId: candidate.id,
+            certificationId: certification.id,
+            categorieCohorteVaeCollectiveId: categorie.id,
+          },
+        ),
+      ).rejects.toThrow(
+        "Une catégorie ne peut être choisie que pour une candidature en VAE collective",
+      );
+      await expectNoCandidacy(candidate.id);
+    });
   });
 });

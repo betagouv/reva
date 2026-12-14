@@ -416,6 +416,7 @@ input CreateCandidacyInput {
   certificationId: UUID
   typeAccompagnement: TypeAccompagnement
   cohorteVaeCollectiveId: UUID
+  categorieCohorteVaeCollectiveId: UUID
 }
 
 type Mutation {
