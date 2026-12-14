@@ -80,11 +80,24 @@ describe("CohorteVaeCollective.categories security", () => {
     ).rejects.toThrowError(SESSION_EXPIRED);
   });
 
-  test("should reject a candidate", async () => {
-    await createCohorteWithCategorie("CATSEC02");
+  test("should return the categories to a candidate", async () => {
+    const { categorie } = await createCohorteWithCategorie("CATSEC02");
+
+    const res = await getCategories({
+      codeInscription: "CATSEC02",
+      role: "candidate",
+    });
+
+    expect(res.cohorteVaeCollective?.categories).toEqual([
+      { id: categorie.id, nom: categorie.nom },
+    ]);
+  });
+
+  test("should reject an account without a vae collective or candidate role", async () => {
+    await createCohorteWithCategorie("CATSEC10");
 
     await expect(
-      getCategories({ codeInscription: "CATSEC02", role: "candidate" }),
+      getCategories({ codeInscription: "CATSEC10", role: "manage_candidacy" }),
     ).rejects.toThrowError(NOT_AUTHORIZED);
   });
 

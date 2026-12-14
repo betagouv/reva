@@ -21,6 +21,7 @@ import { createCommanditaireVaeCollective } from "./features/createCommanditaire
 import { createSousCompteVaeCollective } from "./features/createSousCompteVaeCollective";
 import { deleteCategorieCohorteVaeCollective } from "./features/deleteCategorieCohorteVaeCollective";
 import { deleteCohorteVAECollective } from "./features/deleteCohorteVAECollective";
+import { getCategorieCohorteVaeCollectiveById } from "./features/getCategorieCohorteVaeCollectiveById";
 import { getCategoriesByCohorteId } from "./features/getCategoriesByCohorteId";
 import { getCertificationCohortesByCohorteId } from "./features/getCertificationCohortesByCohorteId";
 import { getCohortesVaeCollectivesByCommanditaireVaeCollectiveId } from "./features/getCohortesVaeCollectivesByCommanditaireVaeCollectiveId";
@@ -125,6 +126,14 @@ const unsafeResolvers = {
     }: {
       cohorteVaeCollectiveId?: string;
     }) => getCohorteVAECollectiveById({ cohorteVaeCollectiveId }),
+    categorieCohorteVaeCollective: async ({
+      categorieCohorteVaeCollectiveId,
+    }: {
+      categorieCohorteVaeCollectiveId?: string;
+    }) =>
+      getCategorieCohorteVaeCollectiveById({
+        categorieCohorteVaeCollectiveId,
+      }),
   },
   CommanditaireVaeCollective: {
     cohorteVaeCollectives: async (
@@ -430,7 +439,8 @@ export const vaeCollectiveResolvers = withPolicies(unsafeResolvers, {
     organism: isAnyone,
     candidacyCount: isAnyone,
     candidacies: isAdminOrGestionnaireOrSousCompteOfCommanditaireVaeCollective,
-    categories: isAdminOrGestionnaireOrSousCompteOfCommanditaireVaeCollective,
+    categories:
+      isAdminOrGestionnaireOrSousCompteOfCommanditaireVaeCollectiveOrCandidate,
   },
   CertificationCohorteVaeCollective: {
     // Uniquement accessible via certificationCohorteVaeCollectives, déjà protégé ci-dessus.
@@ -450,6 +460,8 @@ export const vaeCollectiveResolvers = withPolicies(unsafeResolvers, {
   Candidacy: {
     // Champ d'une candidature déjà protégée par la policy de son parent.
     cohorteVaeCollective: isAnyone,
+    // Champ d'une candidature déjà protégée par la policy de son parent.
+    categorieCohorteVaeCollective: isAnyone,
   },
   CommanditaireVaeCollective: {
     cohorteVaeCollectives: hasVaeCollectivePermission("VOIR_LISTE_COHORTES"),
