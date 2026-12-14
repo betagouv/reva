@@ -260,6 +260,8 @@ model Candidacy {
   CandidacyEmail                                CandidacyEmail[]
   cohorteVaeCollectiveId                        String?                                         @map("cohorte_vae_collective_id") @db.Uuid
   cohorteVaeCollective                          CohorteVaeCollective?                           @relation(fields: [cohorteVaeCollectiveId], references: [id], onDelete: NoAction)
+  categorieCohorteVaeCollectiveId               String?                                         @map("categorie_cohorte_vae_collective_id") @db.Uuid
+  categorieCohorteVaeCollective                 CategorieCohorteVaeCollective?                  @relation(fields: [categorieCohorteVaeCollectiveId], references: [id], onDelete: SetNull)
   certificationAuthorityLocalAccountOnCandidacy CertificationAuthorityLocalAccountOnCandidacy[]
   feasibilityFileTemplateFirstReadAt            DateTime?                                       @map("feasibility_file_template_first_read_at") @db.Timestamptz(6)
   archivingReason                               CandidacyArchivingReason?
@@ -2437,6 +2439,7 @@ model CategorieCohorteVaeCollective {
   cohorteVaeCollective   CohorteVaeCollective @relation(fields: [cohorteVaeCollectiveId], references: [id])
   createdAt              DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt              DateTime?            @map("updated_at") @db.Timestamptz(6)
+  candidacies            Candidacy[]
 
   @@map("categorie_cohorte_vae_collective")
 }
