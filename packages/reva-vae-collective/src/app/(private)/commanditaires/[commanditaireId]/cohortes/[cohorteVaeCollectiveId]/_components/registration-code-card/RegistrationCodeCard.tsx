@@ -45,7 +45,7 @@ export const RegistrationCodeCard = ({
           Des{" "}
           <a
             className="fr-link text-lg"
-            href="https://www.notion.so/francevae/Comment-transmettre-le-code-d-inscription-d-une-cohorte-2ea100b69ece81a3992ee4a6998c4bb3?source=copy_link"
+            href="https://francevae.notion.site/FAQ-Porteurs-de-projets-de-VAE-collective-2ea100b69ece8159bb05c1e90791f229?p=2ea100b69ece81a3992ee4a6998c4bb3&pm=c"
             target="_blank"
             rel="noopener noreferrer"
           >
