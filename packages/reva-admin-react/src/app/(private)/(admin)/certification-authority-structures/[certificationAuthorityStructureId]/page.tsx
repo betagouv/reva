@@ -88,8 +88,8 @@ const CertificationAuthorityStructurePage = () => {
           <h1>{certificationAuthorityStructure.label}</h1>
           <p className="text-xl">
             Retrouvez les informations liées à la structure certificatrice. Vous
-            devez ajouter le gestionnaire des candidatures et le responsable du
-            référentiel depuis cet espace.
+            devez ajouter le gestionnaire des candidatures et le responsable des
+            certifications depuis cet espace.
           </p>
           <div className="flex flex-col gap-6">
             <EnhancedSectionCard
