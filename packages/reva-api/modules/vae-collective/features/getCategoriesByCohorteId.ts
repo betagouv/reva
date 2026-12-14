@@ -5,8 +5,7 @@ export const getCategoriesByCohorteId = async ({
 }: {
   cohorteVaeCollectiveId: string;
 }) =>
-  prismaClient.cohorteVaeCollective
-    .findUnique({
-      where: { id: cohorteVaeCollectiveId },
-    })
-    .categorieCohorteVaeCollectives();
+  prismaClient.categorieCohorteVaeCollective.findMany({
+    where: { cohorteVaeCollectiveId },
+    orderBy: { nom: "asc" },
+  });
