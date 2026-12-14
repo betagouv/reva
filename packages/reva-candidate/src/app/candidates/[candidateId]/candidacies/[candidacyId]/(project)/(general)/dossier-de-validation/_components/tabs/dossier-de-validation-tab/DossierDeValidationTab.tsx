@@ -4,7 +4,7 @@ import { Button } from "@codegouvfr/react-dsfr/Button";
 import { Checkbox } from "@codegouvfr/react-dsfr/Checkbox";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { format, toDate } from "date-fns";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -18,8 +18,8 @@ import { ResourcesSection } from "../../ResourcesSection";
 
 import { PreviousDossierAccordion } from "./PreviousDossierAccordion";
 
-const maxFileSizeMb = 10;
-const maxFileSizeBytes = maxFileSizeMb * 1024 * 1024;
+const reducedMaxFileSizeMb = 10;
+const defaultMaxFileSizeMb = 30;
 const acceptedFileTypes = [
   "image/jpeg",
   "image/jpg",
@@ -27,29 +27,37 @@ const acceptedFileTypes = [
   "application/pdf",
 ];
 const acceptedFileExtensions = ".jpg,.jpeg,.png,.pdf";
-const fileUploadHintText =
-  "Le format de fichier n’est pas supporté. Essayez avec un .jpg, .png ou .pdf.";
 
 const fileValidationErrors = {
   required: "Vous devez sélectionner un fichier à transmettre.",
-  tooLarge: `Le fichier que vous tentez d’envoyer est trop volumineux. Veuillez soumettre un fichier d’une taille inférieur à ${maxFileSizeMb}Mo.`,
+  tooLarge: (maxFileSizeMb: number) =>
+    `Le fichier que vous tentez d’envoyer est trop volumineux. Veuillez soumettre un fichier d’une taille inférieur à ${maxFileSizeMb}Mo.`,
   wrongType:
     "Le format de fichier n'est pas supporté. Essayez avec un .jpg, .png ou .pdf.",
 };
 
-function createFileValidation(options: { isRequired: true }): z.ZodType<File>;
+const dossierDeValidationFileHint = (maxFileSizeMb: number) =>
+  `Formats supportés : jpg, png ou pdf. Poids maximum : ${maxFileSizeMb} Mo.`;
+
+function createFileValidation(options: {
+  isRequired: true;
+  maxFileSizeMb: number;
+}): z.ZodType<File>;
 function createFileValidation(options: {
   isRequired: false;
+  maxFileSizeMb: number;
 }): z.ZodType<File | undefined>;
-function createFileValidation(
-  options: { isRequired: boolean } = { isRequired: true },
-): z.ZodType<File> | z.ZodType<File | undefined> {
+function createFileValidation(options: {
+  isRequired: boolean;
+  maxFileSizeMb: number;
+}): z.ZodType<File> | z.ZodType<File | undefined> {
+  const maxFileSizeBytes = options.maxFileSizeMb * 1024 * 1024;
   const validation = z
     .instanceof(File, {
       message: fileValidationErrors.required,
     })
     .refine((file) => file.size <= maxFileSizeBytes, {
-      message: fileValidationErrors.tooLarge,
+      message: fileValidationErrors.tooLarge(options.maxFileSizeMb),
     })
     .refine((file) => acceptedFileTypes.includes(file.type), {
       message: fileValidationErrors.wrongType,
@@ -58,26 +66,27 @@ function createFileValidation(
   return options.isRequired ? validation : validation.optional();
 }
 
-const dossierDeValidationSchema = z.object({
-  dossierDeValidationCheck1: z.literal(true, {
-    error: "Veuillez cocher toutes les cases.",
-  }),
-  dossierDeValidationCheck2: z.literal(true, {
-    error: "Veuillez cocher toutes les cases.",
-  }),
-  dossierDeValidationFile: z.object({
-    0: createFileValidation({ isRequired: true }),
-  }),
+const createDossierDeValidationSchema = (maxFileSizeMb: number) =>
+  z.object({
+    dossierDeValidationCheck1: z.literal(true, {
+      error: "Veuillez cocher toutes les cases.",
+    }),
+    dossierDeValidationCheck2: z.literal(true, {
+      error: "Veuillez cocher toutes les cases.",
+    }),
+    dossierDeValidationFile: z.object({
+      0: createFileValidation({ isRequired: true, maxFileSizeMb }),
+    }),
 
-  dossierDeValidationOtherFiles: z
-    .object({
-      0: createFileValidation({ isRequired: false }),
-    })
-    .array(),
-});
+    dossierDeValidationOtherFiles: z
+      .object({
+        0: createFileValidation({ isRequired: false, maxFileSizeMb }),
+      })
+      .array(),
+  });
 
 export type DossierDeValidationFormData = z.infer<
-  typeof dossierDeValidationSchema
+  ReturnType<typeof createDossierDeValidationSchema>
 >;
 
 export const DossierDeValidationTab = ({
@@ -108,6 +117,9 @@ export const DossierDeValidationTab = ({
   certification: {
     id: string;
     label: string;
+    certificationAuthorityStructure?: {
+      hasReducedDvSize: boolean;
+    } | null;
     additionalInfo?: {
       dossierDeValidationTemplate?: {
         previewUrl?: string | null;
@@ -124,6 +136,15 @@ export const DossierDeValidationTab = ({
   hasFailedJuryResult?: boolean;
   onSubmit: (data: DossierDeValidationFormData) => Promise<void>;
 }) => {
+  const maxFileSizeMb = certification?.certificationAuthorityStructure
+    ?.hasReducedDvSize
+    ? reducedMaxFileSizeMb
+    : defaultMaxFileSizeMb;
+  const dossierDeValidationSchema = useMemo(
+    () => createDossierDeValidationSchema(maxFileSizeMb),
+    [maxFileSizeMb],
+  );
+  const fileUploadHintText = dossierDeValidationFileHint(maxFileSizeMb);
   const {
     register,
     reset,

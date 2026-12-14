@@ -135,6 +135,10 @@ const AapDossierDeValidationPage = () => {
               isDefault: !!candidacy?.readyForJuryEstimatedAt,
               content: (
                 <DossierDeValidationTab
+                  hasReducedDvSize={
+                    !!candidacy?.certification?.certificationAuthorityStructure
+                      ?.hasReducedDvSize
+                  }
                   dossierDeValidation={
                     dossierDeValidation
                       ? {

@@ -1,7 +1,7 @@
 import { Alert } from "@codegouvfr/react-dsfr/Alert";
 import { Checkbox } from "@codegouvfr/react-dsfr/Checkbox";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -13,34 +13,65 @@ import { DossierDeValidationType } from "../types";
 import { DossierDeValidationCard } from "./DossierDeValidationCard";
 import { HistoryDossierDeValidationView } from "./HistoryDossierDeValidationView";
 
-const dossierDeValidationSchema = z.object({
-  dossierDeValidationChecked: z.literal(true, {
-    error: "Veuillez cocher la case",
-  }),
-  dossierDeValidationFile: z.object({
-    0: z.instanceof(File, { message: "Merci de remplir ce champ" }),
-  }),
+const reducedMaxFileSizeMb = 10;
+const defaultMaxFileSizeMb = 30;
 
-  dossierDeValidationOtherFiles: z
-    .object({
-      0: z.undefined().or(z.instanceof(File)),
-    })
-    .array(),
-});
+const fileTooLargeMessage = (maxFileSizeMb: number) =>
+  `Le fichier que vous tentez d’envoyer est trop volumineux. Veuillez soumettre un fichier d’une taille inférieur à ${maxFileSizeMb}Mo.`;
+
+const fileWithinMaxSize = (maxFileSizeMb: number) => (file: File) =>
+  file.size <= maxFileSizeMb * 1024 * 1024;
+
+const createDossierDeValidationSchema = (maxFileSizeMb: number) =>
+  z.object({
+    dossierDeValidationChecked: z.literal(true, {
+      error: "Veuillez cocher la case",
+    }),
+    dossierDeValidationFile: z.object({
+      0: z
+        .instanceof(File, { message: "Merci de remplir ce champ" })
+        .refine(fileWithinMaxSize(maxFileSizeMb), {
+          message: fileTooLargeMessage(maxFileSizeMb),
+        }),
+    }),
+
+    dossierDeValidationOtherFiles: z
+      .object({
+        0: z.undefined().or(
+          z.instanceof(File).refine(fileWithinMaxSize(maxFileSizeMb), {
+            message: fileTooLargeMessage(maxFileSizeMb),
+          }),
+        ),
+      })
+      .array(),
+  });
 
 export type DossierDeValidationFormData = z.infer<
-  typeof dossierDeValidationSchema
+  ReturnType<typeof createDossierDeValidationSchema>
 >;
 
 interface Props {
   dossierDeValidation?: DossierDeValidationType;
   historyDossierDeValidation: DossierDeValidationType[];
+  hasReducedDvSize?: boolean;
   onFormSubmit: (data: DossierDeValidationFormData) => Promise<void>;
 }
 
 export const DossierDeValidationTab = (props: Props) => {
-  const { dossierDeValidation, historyDossierDeValidation, onFormSubmit } =
-    props;
+  const {
+    dossierDeValidation,
+    historyDossierDeValidation,
+    hasReducedDvSize,
+    onFormSubmit,
+  } = props;
+  const maxFileSizeMb = hasReducedDvSize
+    ? reducedMaxFileSizeMb
+    : defaultMaxFileSizeMb;
+  const dossierDeValidationSchema = useMemo(
+    () => createDossierDeValidationSchema(maxFileSizeMb),
+    [maxFileSizeMb],
+  );
+  const fileUploadHintText = `Format supporté : PDF uniquement avec un poids maximum de ${maxFileSizeMb} Mo`;
 
   const {
     register,
@@ -125,7 +156,7 @@ export const DossierDeValidationTab = (props: Props) => {
         <div className="flex flex-col gap-4">
           <FancyUpload
             title="Joindre le dossier de validation"
-            hint="Format supporté : PDF uniquement avec un poids maximum de 10Mo"
+            hint={fileUploadHintText}
             nativeInputProps={{
               ...register("dossierDeValidationFile"),
               accept: ".pdf",
@@ -137,7 +168,7 @@ export const DossierDeValidationTab = (props: Props) => {
             <FancyUpload
               key={d.id}
               title="Joindre des pièces supplémentaires (optionnel)"
-              hint="Format supporté : PDF uniquement avec un poids maximum de 10Mo"
+              hint={fileUploadHintText}
               nativeInputProps={{
                 ...register(`dossierDeValidationOtherFiles.${i}`, {
                   onChange: (e) => {
@@ -163,6 +194,7 @@ export const DossierDeValidationTab = (props: Props) => {
                 errors.dossierDeValidationOtherFiles?.[i] ? "error" : "default"
               }
               stateRelatedMessage={
+                errors.dossierDeValidationOtherFiles?.[i]?.[0]?.message ||
                 errors.dossierDeValidationOtherFiles?.[i]?.message
               }
             />

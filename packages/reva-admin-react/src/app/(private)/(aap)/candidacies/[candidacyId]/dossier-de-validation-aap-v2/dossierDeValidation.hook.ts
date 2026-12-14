@@ -14,6 +14,11 @@ const getCandidacyByIdForDossierDeValidationPage = graphql(`
     getCandidacyById(id: $candidacyId) {
       id
       readyForJuryEstimatedAt
+      certification {
+        certificationAuthorityStructure {
+          hasReducedDvSize
+        }
+      }
       activeDossierDeValidation {
         id
         decision
@@ -117,6 +122,10 @@ export const useDossierDeValidationPage = () => {
   }
 
   const jury = candidacy?.jury;
+  const maxFileSizeMb = candidacy?.certification
+    ?.certificationAuthorityStructure?.hasReducedDvSize
+    ? 10
+    : 30;
 
   const sendDossierDeValidation = useCallback(
     async (data: {
@@ -157,7 +166,7 @@ export const useDossierDeValidationPage = () => {
       if (!result.ok) {
         if (result.status === 413) {
           throw new Error(
-            "Le fichier que vous tentez d'envoyer est trop volumineux. Veuillez soumettre un fichier d'une taille égale ou inférieure à 10 Mo",
+            `Le fichier que vous tentez d'envoyer est trop volumineux. Veuillez soumettre un fichier d'une taille égale ou inférieure à ${maxFileSizeMb} Mo`,
           );
         }
         const errorMessage = await result.text();
@@ -168,7 +177,7 @@ export const useDossierDeValidationPage = () => {
         queryKey: dossierDeValidationAapV2QueryKey(candidacyId),
       });
     },
-    [accessToken, candidacyId, queryClient],
+    [accessToken, candidacyId, maxFileSizeMb, queryClient],
   );
 
   return {
