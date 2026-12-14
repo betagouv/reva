@@ -64,7 +64,6 @@ export default function RootLayout({
             <Script strategy="beforeInteractive" id="tarteaucitron-wrapper">
               {tarteaucitronScript({
                 matomoUrl: `${MATOMO_URL}/js/container_${MATOMO_CONTAINER_NAME}.js`,
-                crispID: process.env.NEXT_PUBLIC_CRISP_ID || "",
               })}
             </Script>
           )

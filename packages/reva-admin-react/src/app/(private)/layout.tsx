@@ -2,11 +2,9 @@
 
 import { SkipLinks } from "@codegouvfr/react-dsfr/SkipLinks";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
 
 import { useAuth } from "@/components/auth/auth";
 import { useKeycloakContext } from "@/components/auth/keycloakContext";
-import { useCrisp } from "@/components/crisp/useCrisp";
 import { useFeatureflipping } from "@/components/feature-flipping/featureFlipping";
 import { Footer } from "@/components/footer/Footer";
 import { Header } from "@/components/header/Header";
@@ -22,17 +20,10 @@ export default function PrivateLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { authenticated, keycloakUser } = useKeycloakContext();
-  const { status: featureFlippingStatus, isFeatureActive } =
-    useFeatureflipping();
+  const { authenticated } = useKeycloakContext();
+  const { status: featureFlippingStatus } = useFeatureflipping();
   const isFeatureFlippingReady = featureFlippingStatus === "INITIALIZED";
   const pathname = usePathname();
-  const shouldLoadCrisp =
-    authenticated && isFeatureActive("SHOW_CRISP_IN_ADMIN");
-
-  const { configureUser, resetUser } = useCrisp({
-    shouldLoad: shouldLoadCrisp,
-  });
 
   const {
     isAdmin,
@@ -42,19 +33,6 @@ export default function PrivateLayout({
     isAdminCertificationAuthority,
     isCertificationRegistryManager,
   } = useAuth();
-
-  useEffect(() => {
-    if (keycloakUser && shouldLoadCrisp) {
-      const { id, email } = keycloakUser;
-      configureUser({
-        id,
-        email,
-      });
-    } else {
-      resetUser();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keycloakUser, shouldLoadCrisp]);
 
   const bgClass = () => {
     if (isAdmin) {
