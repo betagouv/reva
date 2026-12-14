@@ -1206,6 +1206,7 @@ model CertificationAuthorityStructure {
   cguAcceptedAt          DateTime?       @map("cgu_accepted_at")
   cguAcceptanceRequired  Boolean         @default(true) @map("cgu_acceptance_required")
   hasReducedRequirements Boolean         @default(false) @map("has_reduced_requirements")
+  hasReducedDvSize       Boolean         @default(false) @map("has_reduced_dv_size")
   certifications         Certification[]
 
   certificationRegistryManager                            CertificationRegistryManager?

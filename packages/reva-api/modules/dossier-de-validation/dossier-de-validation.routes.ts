@@ -17,6 +17,11 @@ import { getDownloadLink } from "../shared/file/file.service";
 
 import { canManageDossierDeValidation } from "./features/canManageDossierDeValidation";
 import { getActiveDossierDeValidationByCandidacyId } from "./features/getActiveDossierDeValidationByCandidacyId";
+import {
+  getDossierDeValidationMaxUploadSizeInBytes,
+  maxUploadFileSizeInBytes,
+  reducedMaxUploadFileSizeInBytes,
+} from "./features/getDossierDeValidationMaxUploadSizeInBytes";
 import { getDossierDeValidationOtherFiles } from "./features/getDossierDeValidationOtherFiles";
 import { sendDossierDeValidation } from "./features/sendDossierDeValidation";
 import { storeJustificationFile } from "./features/submitAmenagementSpecifique";
@@ -31,9 +36,14 @@ interface UploadDossierDeValidationBody {
 
 type MimeType = "application/pdf" | "image/png" | "image/jpg" | "image/jpeg";
 
-export const dossierDeValidationRoute: FastifyPluginAsync = async (server) => {
-  const maxUploadFileSizeInBytes = 10485760;
+const amenagementMaxUploadFileSizeInBytes = reducedMaxUploadFileSizeInBytes;
 
+const fileExceedsMaxSizeMessage = (filename: string, maxSizeInBytes: number) =>
+  `La taille du fichier "${filename}" dépasse la taille maximum autorisée. Veuillez soumettre un fichier de moins de ${Math.floor(
+    maxSizeInBytes / 1024 / 1024,
+  )} Mo.`;
+
+export const dossierDeValidationRoute: FastifyPluginAsync = async (server) => {
   server.register(fastifyMultipart, {
     attachFieldsToBody: true,
     limits: { fileSize: maxUploadFileSizeInBytes },
@@ -191,6 +201,10 @@ export const dossierDeValidationRoute: FastifyPluginAsync = async (server) => {
       }
 
       const dossierDeValidationFile = request.body.dossierDeValidationFile;
+      const dossierDeValidationMaxUploadSizeInBytes =
+        await getDossierDeValidationMaxUploadSizeInBytes({
+          candidacyId: request.body.candidacyId.value,
+        });
 
       let dossierDeValidationOtherFiles: UploadedFile[] = [];
       if (Array.isArray(request.body.dossierDeValidationOtherFiles)) {
@@ -222,15 +236,16 @@ export const dossierDeValidationRoute: FastifyPluginAsync = async (server) => {
             );
         }
 
-        if (otherFile._buf?.byteLength > maxUploadFileSizeInBytes) {
+        if (
+          otherFile._buf?.byteLength > dossierDeValidationMaxUploadSizeInBytes
+        ) {
           return reply
             .status(400)
             .send(
-              `La taille du fichier "${
-                otherFile.filename
-              }" dépasse la taille maximum autorisée. Veuillez soumettre un fichier de moins de ${Math.floor(
-                maxUploadFileSizeInBytes / 1024 / 1024,
-              )} Mo.`,
+              fileExceedsMaxSizeMessage(
+                otherFile.filename,
+                dossierDeValidationMaxUploadSizeInBytes,
+              ),
             );
         }
       }
@@ -257,6 +272,20 @@ export const dossierDeValidationRoute: FastifyPluginAsync = async (server) => {
         mimeType: string;
       } | null = null;
       if (amenagementSpecifiqueFile) {
+        if (
+          amenagementSpecifiqueFile._buf?.byteLength >
+          amenagementMaxUploadFileSizeInBytes
+        ) {
+          return reply
+            .status(400)
+            .send(
+              fileExceedsMaxSizeMessage(
+                amenagementSpecifiqueFile.filename,
+                amenagementMaxUploadFileSizeInBytes,
+              ),
+            );
+        }
+
         if (
           !hasValidMimeType(amenagementSpecifiqueFile, [
             "application/pdf",

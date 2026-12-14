@@ -1,6 +1,7 @@
 import { FastifyInstance } from "fastify";
 
 import * as FILE from "@/modules/shared/file/file.service";
+import { prismaClient } from "@/prisma/client";
 import { authorizationHeaderForUser } from "@/test/helpers/authorization-helper";
 import { createCandidacyHelper } from "@/test/helpers/entities/create-candidacy-helper";
 import { createCertificationHelper } from "@/test/helpers/entities/create-certification-helper";
@@ -14,16 +15,17 @@ import * as SEND_NEW_DV_TO_CA_EMAIL from "../emails/sendNewDVToCertificationAuth
 const postDossierDeValidation = ({
   candidacyId,
   authorization,
+  dossierDeValidationFile = new File([], "test.pdf", {
+    type: "application/pdf",
+  }),
 }: {
   candidacyId: string;
   authorization: ReturnType<typeof authorizationHeaderForUser>;
+  dossierDeValidationFile?: File;
 }) => {
   const formData = new FormData();
   formData.append("candidacyId", candidacyId);
-  formData.append(
-    "dossierDeValidationFile",
-    new File([], "test.pdf", { type: "application/pdf" }),
-  );
+  formData.append("dossierDeValidationFile", dossierDeValidationFile);
 
   const fastify = global.testApp as FastifyInstance;
 
@@ -285,6 +287,70 @@ test(`it should prevent sending again a DV when a DV is already PENDING and when
             .keycloakId,
       }),
     });
+
+    expect(resp.statusCode).toEqual(200);
+  }),
+);
+
+const fileJustOverReducedLimit = () =>
+  new File([Buffer.alloc(10 * 1024 * 1024 + 1)], "large.pdf", {
+    type: "application/pdf",
+  });
+
+[true, false].forEach((hasReducedDvSize) =>
+  test(`should ${
+    hasReducedDvSize ? "reject" : "accept"
+  } a dossier de validation just over 10MB when hasReducedDvSize is ${hasReducedDvSize}`, async () => {
+    vi.spyOn(FILE, "uploadFileToS3").mockImplementation(() =>
+      Promise.resolve(),
+    );
+    vi.spyOn(
+      SEND_NEW_DV_TO_CA_EMAIL,
+      "sendNewDVToCertificationAuthoritiesEmail",
+    ).mockImplementation(() => Promise.resolve());
+    vi.spyOn(
+      SEND_NEW_DV_TO_CANDIDATE_EMAIL,
+      "sendDVSentToCandidateEmail",
+    ).mockImplementation(() => Promise.resolve());
+
+    const { certification, certificationAuthority } =
+      await createCertificationWithcertificationAuthority();
+
+    await prismaClient.certificationAuthorityStructure.update({
+      where: { id: certification.certificationAuthorityStructure!.id },
+      data: { hasReducedDvSize },
+    });
+
+    const candidacy = await createCandidacyHelper({
+      candidacyArgs: {
+        certificationId: certification.id,
+        status: "DOSSIER_FAISABILITE_RECEVABLE",
+      },
+      candidacyActiveStatus: "DOSSIER_FAISABILITE_RECEVABLE",
+    });
+
+    const feasibility = await createFeasibilityUploadedPdfHelper({
+      decision: "ADMISSIBLE",
+      certificationAuthorityId: certificationAuthority?.id,
+      candidacyId: candidacy.id,
+    });
+
+    const resp = await postDossierDeValidation({
+      candidacyId: feasibility.candidacyId,
+      dossierDeValidationFile: fileJustOverReducedLimit(),
+      authorization: authorizationHeaderForUser({
+        role: "manage_candidacy",
+        keycloakId:
+          feasibility.candidacy.organism?.organismOnAccounts[0].account
+            .keycloakId,
+      }),
+    });
+
+    if (hasReducedDvSize) {
+      expect(resp.statusCode).toEqual(400);
+      expect(resp.body).toContain("moins de 10 Mo");
+      return;
+    }
 
     expect(resp.statusCode).toEqual(200);
   }),

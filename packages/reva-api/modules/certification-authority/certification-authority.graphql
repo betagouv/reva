@@ -71,6 +71,7 @@ type CertificationAuthorityStructure {
   cguAcceptanceRequired: Boolean!
   hasReducedRequirements: Boolean!
   metabaseDashboardIframeUrlForRegistryManager: String
+  hasReducedDvSize: Boolean!
 }
 
 type CertificationRegistryManager {
