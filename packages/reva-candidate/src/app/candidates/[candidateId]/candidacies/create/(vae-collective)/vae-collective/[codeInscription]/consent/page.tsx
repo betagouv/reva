@@ -21,6 +21,7 @@ export default function DataConsentVaeCollectivePage() {
   const searchParams = useSearchParams();
 
   const certificationId = searchParams.get("certificationId");
+  const categorieId = searchParams.get("categorieId");
 
   const router = useRouter();
 
@@ -36,6 +37,7 @@ export default function DataConsentVaeCollectivePage() {
       data: {
         cohorteVaeCollectiveId: cohorteVaeCollective?.id,
         certificationId: certificationId,
+        categorieCohorteVaeCollectiveId: categorieId,
       },
     });
 

@@ -23,6 +23,10 @@ const GET_VAE_COLLECTIVE_COHORT_FOR_CREATE_CANDIDACY = graphql(`
         adresseVille
         telephone
       }
+      categories {
+        id
+        nom
+      }
       certificationCohorteVaeCollectives {
         id
         certification {

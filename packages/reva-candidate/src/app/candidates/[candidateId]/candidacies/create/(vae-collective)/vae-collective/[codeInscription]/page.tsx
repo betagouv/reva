@@ -3,16 +3,35 @@
 import { Breadcrumb } from "@codegouvfr/react-dsfr/Breadcrumb";
 import Button from "@codegouvfr/react-dsfr/Button";
 import { Card } from "@codegouvfr/react-dsfr/Card";
+import Select from "@codegouvfr/react-dsfr/Select";
 import { Tile } from "@codegouvfr/react-dsfr/Tile";
-import { useRouter, useSearchParams } from "next/navigation";
+import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
 
 import { EnhancedSectionCard } from "@/components/card/enhanced-section-card/EnhancedSectionCard";
 
 import { useGetVaeCollectiveCohort } from "./getVaeCollective.hook";
 
+const getJoinCohorteFormSchema = ({
+  isCategorieRequired,
+}: {
+  isCategorieRequired: boolean;
+}) =>
+  z.object({
+    categorieId: isCategorieRequired
+      ? z.string().min(1, "Veuillez sélectionner une option")
+      : z.string(),
+  });
+
+type JoinCohorteFormData = z.infer<ReturnType<typeof getJoinCohorteFormSchema>>;
+
 export default function RejoindreVaeCollectivePage() {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   const { cohorteVaeCollective, isLoading: isLoadingCohortVaeCollective } =
     useGetVaeCollectiveCohort();
@@ -20,8 +39,23 @@ export default function RejoindreVaeCollectivePage() {
   const defaultCertification =
     cohorteVaeCollective?.certificationCohorteVaeCollectives[0]?.certification;
 
-  const selectedCertificationIdParams =
-    useSearchParams().get("certificationId");
+  const selectedCertificationIdParams = searchParams.get("certificationId");
+
+  const categories = cohorteVaeCollective?.categories ?? [];
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors },
+  } = useForm<JoinCohorteFormData>({
+    resolver: standardSchemaResolver(
+      getJoinCohorteFormSchema({ isCategorieRequired: categories.length > 0 }),
+    ),
+    defaultValues: { categorieId: searchParams.get("categorieId") ?? "" },
+  });
+
+  const selectedCategorieId = useWatch({ control, name: "categorieId" });
 
   const selectedCertificationId = useMemo(() => {
     if (cohorteVaeCollective?.certificationCohorteVaeCollectives.length === 1) {
@@ -44,6 +78,25 @@ export default function RejoindreVaeCollectivePage() {
     selectedCertificationId,
     cohorteVaeCollective?.certificationCohorteVaeCollectives,
   ]);
+
+  // Kept in the URL so the choice survives the round trip to search-certification
+  const syncCategorieInUrl = (categorieId: string) => {
+    const queryParams = new URLSearchParams(searchParams);
+    queryParams.set("categorieId", categorieId);
+    router.replace(`${pathname}?${queryParams.toString()}`, { scroll: false });
+  };
+
+  const joinCohorte = ({ categorieId }: JoinCohorteFormData) => {
+    const queryParams = new URLSearchParams();
+    const certificationId = selectedCertificationId ?? defaultCertification?.id;
+    if (certificationId) {
+      queryParams.set("certificationId", certificationId);
+    }
+    if (categorieId) {
+      queryParams.set("categorieId", categorieId);
+    }
+    router.push(`./consent?${queryParams.toString()}`);
+  };
 
   return (
     <div className="px-4 lg:px-6 pb-6">
@@ -175,7 +228,11 @@ export default function RejoindreVaeCollectivePage() {
                       titleIconClass="fr-icon-award-fill"
                       isEditable
                       status={"TO_COMPLETE"}
-                      buttonOnClickHref={`./search-certification`}
+                      buttonOnClickHref={
+                        selectedCategorieId
+                          ? `./search-certification?categorieId=${selectedCategorieId}`
+                          : "./search-certification"
+                      }
                       data-testid="certification-section"
                       CustomBadge={<></>}
                     >
@@ -190,6 +247,28 @@ export default function RejoindreVaeCollectivePage() {
                 )}
               </>
             )}
+
+            {categories.length > 0 && (
+              <Select
+                label="Choisissez l'option qui vous correspond :"
+                hint="Vous avez un doute ? Vous pourrez modifier cette sélection à tout moment."
+                state={errors.categorieId ? "error" : "default"}
+                stateRelatedMessage={errors.categorieId?.message}
+                nativeSelectProps={register("categorieId", {
+                  onChange: (event) => syncCategorieInUrl(event.target.value),
+                })}
+                data-testid="categorie-select"
+              >
+                <option value="" disabled hidden>
+                  Sélectionner une option
+                </option>
+                {categories.map((categorie) => (
+                  <option key={categorie.id} value={categorie.id}>
+                    {categorie.nom}
+                  </option>
+                ))}
+              </Select>
+            )}
           </>
         )}
 
@@ -197,11 +276,7 @@ export default function RejoindreVaeCollectivePage() {
           <Button
             disabled={isLoadingCohortVaeCollective || !cohorteVaeCollective}
             className="justify-center w-[100%]  md:w-fit"
-            onClick={() =>
-              router.push(
-                `./consent?certificationId=${selectedCertificationId ?? defaultCertification?.id}`,
-              )
-            }
+            onClick={handleSubmit(joinCohorte)}
           >
             Rejoindre cette cohorte
           </Button>

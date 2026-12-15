@@ -21,6 +21,8 @@ export default function SetCertification() {
   const page = searchParams.get("page");
   const searchFilter = searchParams.get("search") || "";
   const currentPage = page ? Number.parseInt(page) : 1;
+  const categorieId = searchParams.get("categorieId");
+  const categorieQueryParam = categorieId ? `&categorieId=${categorieId}` : "";
 
   const { cohorteVaeCollective, isLoading } = useGetVaeCollectiveCohort();
 
@@ -113,7 +115,7 @@ export default function SetCertification() {
                     desc={certification.certificationAuthorityStructure?.label}
                     key={certification.id}
                     linkProps={{
-                      href: `../?certificationId=${certification.id}`,
+                      href: `../?certificationId=${certification.id}${categorieQueryParam}`,
                     }}
                     enlargeLink
                     classes={{
@@ -127,7 +129,7 @@ export default function SetCertification() {
                   defaultPage={info.currentPage}
                   count={info.totalPages}
                   getPageLinkProps={(page) => ({
-                    href: `../search-certification?search=${searchFilter}&page=${page}`,
+                    href: `../search-certification?search=${searchFilter}&page=${page}${categorieQueryParam}`,
                   })}
                 />
               </div>

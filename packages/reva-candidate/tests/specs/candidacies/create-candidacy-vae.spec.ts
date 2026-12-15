@@ -50,11 +50,18 @@ const cohorteVaeCollective = {
     raisonSociale: "Société VAE Collective",
   },
   organism,
+  categories: [] as { id: string; nom: string }[],
   certificationCohorteVaeCollectives: [
     {
       certification,
     },
   ],
+};
+const categorieNord = { id: "categorie-nord", nom: "Filiale Nord" };
+const categorieSud = { id: "categorie-sud", nom: "Filiale Sud" };
+const cohorteWithCategories = {
+  ...cohorteVaeCollective,
+  categories: [categorieNord, categorieSud],
 };
 const cohorteWithSeveralCertifications = {
   ...cohorteVaeCollective,
@@ -407,6 +414,117 @@ test.describe("create candidacy vae from candidacies page", () => {
       await acceptConsentButton.click();
       await createCandidacy;
 
+      await expect(page).toHaveURL(
+        `candidates/${candidate.id}/candidacies/${candidacy.id}/`,
+      );
+    });
+  });
+
+  test("does not display the categorie select when the cohorte has no categorie", async ({
+    page,
+  }) => {
+    await loginAndWaitForCandidaciesInitialLoad(page);
+
+    await page.goto(
+      `candidates/${candidate.id}/candidacies/create/vae-collective/12345678/`,
+    );
+
+    await expect(
+      page.getByRole("heading", { name: "Rejoindre cette VAE collective" }),
+    ).toBeVisible();
+    await expectCohorteAndOrganismToBeDisplayed(page);
+
+    await expect(page.getByTestId("categorie-select")).toBeHidden();
+  });
+
+  test.describe("when the cohorte has categories", () => {
+    test.use({
+      mswHandlers: [
+        createCandidaciesHandlers(cohorteWithCategories),
+        { scope: "test" },
+      ],
+    });
+
+    test("requires a categorie before joining the cohorte", async ({
+      page,
+    }) => {
+      await loginAndWaitForCandidaciesInitialLoad(page);
+
+      await page.goto(
+        `candidates/${candidate.id}/candidacies/create/vae-collective/12345678/`,
+      );
+
+      const categorieSelect = page.getByRole("combobox", {
+        name: "Choisissez l'option qui vous correspond :",
+      });
+      await expect(categorieSelect).toBeVisible();
+      await expect(
+        categorieSelect.getByRole("option", { name: categorieNord.nom }),
+      ).toBeAttached();
+      await expect(
+        categorieSelect.getByRole("option", { name: categorieSud.nom }),
+      ).toBeAttached();
+
+      await page
+        .getByRole("button", { name: "Rejoindre cette cohorte" })
+        .click();
+
+      await expect(
+        page.getByText("Veuillez sélectionner une option"),
+      ).toBeVisible();
+      await expect(page).toHaveURL(
+        `candidates/${candidate.id}/candidacies/create/vae-collective/12345678/`,
+      );
+
+      await categorieSelect.selectOption(categorieNord.id);
+
+      await expect(
+        page.getByText("Veuillez sélectionner une option"),
+      ).toBeHidden();
+    });
+
+    test("creates the candidacy with the chosen categorie", async ({
+      page,
+    }) => {
+      await loginAndWaitForCandidaciesInitialLoad(page);
+
+      await page.goto(
+        `candidates/${candidate.id}/candidacies/create/vae-collective/12345678/`,
+      );
+
+      await page
+        .getByRole("combobox", {
+          name: "Choisissez l'option qui vous correspond :",
+        })
+        .selectOption(categorieSud.id);
+
+      await expect(page).toHaveURL(
+        `candidates/${candidate.id}/candidacies/create/vae-collective/12345678/?categorieId=${categorieSud.id}`,
+      );
+
+      await page
+        .getByRole("button", { name: "Rejoindre cette cohorte" })
+        .click();
+
+      await expect(page).toHaveURL(
+        `candidates/${candidate.id}/candidacies/create/vae-collective/12345678/consent/?certificationId=${certification.id}&categorieId=${categorieSud.id}`,
+      );
+
+      const createCandidacyRequest = page.waitForRequest(
+        (request) =>
+          request.url().includes("api/graphql") &&
+          request.postDataJSON()?.operationName ===
+            "createVaeCollectiveCandidacy",
+      );
+      await page.getByRole("button", { name: "Accepter" }).click();
+
+      expect(
+        (await createCandidacyRequest).postDataJSON().variables.data,
+      ).toEqual({
+        cohorteVaeCollectiveId: cohorteWithCategories.id,
+        certificationId: certification.id,
+        categorieCohorteVaeCollectiveId: categorieSud.id,
+      });
       await expect(page).toHaveURL(
         `candidates/${candidate.id}/candidacies/${candidacy.id}/`,
       );
