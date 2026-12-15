@@ -73,6 +73,7 @@ type CandidacyCardProps = {
       nomPublic?: string | null;
       modaliteAccompagnement: OrganismModaliteAccompagnement;
     } | null;
+    categorieCohorteVaeCollective?: { nom: string } | null;
     candidacyDropOut?: { createdAt: number } | null;
     candidacyStatuses: { status: CandidacyStatusStep; createdAt: number }[];
   };
@@ -311,9 +312,10 @@ export const CandidacyCard = ({
   const organismLabel =
     candidacy.organism?.nomPublic || candidacy.organism?.label;
   const department = candidacy.candidate?.department;
-  const organismLine = [
+  const detail = [
     organismLabel,
     department ? `${department.label} (${department.code})` : null,
+    candidacy.categorieCohorteVaeCollective?.nom,
   ]
     .filter(Boolean)
     .join(" - ");
@@ -357,7 +359,7 @@ export const CandidacyCard = ({
           )}
         </div>
       }
-      detail={organismLine}
+      detail={detail}
       desc={certificationLabel}
       endDetail={
         dateToDisplay && (

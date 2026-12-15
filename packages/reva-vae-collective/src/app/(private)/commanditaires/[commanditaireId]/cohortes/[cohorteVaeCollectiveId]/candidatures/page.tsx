@@ -69,6 +69,9 @@ const getCandidacies = async ({
                   nomPublic
                   modaliteAccompagnement
                 }
+                categorieCohorteVaeCollective {
+                  nom
+                }
                 candidacyDropOut {
                   createdAt
                 }

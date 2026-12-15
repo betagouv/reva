@@ -46,6 +46,7 @@ const jeanCandidacy = {
     nomPublic: "Organisme public",
     modaliteAccompagnement: "LIEU_ACCUEIL",
   },
+  categorieCohorteVaeCollective: { nom: "Aides-soignants" },
   candidacyDropOut: null,
   candidacyStatuses: [{ status: "VALIDATION", createdAt: candidacySentAt }],
 };
@@ -71,6 +72,7 @@ const marieCandidacy = {
   jury: null,
   certification: null,
   organism: null,
+  categorieCohorteVaeCollective: null,
   candidacyDropOut: null,
   candidacyStatuses: [],
 };
@@ -161,7 +163,9 @@ test.describe("when the cohorte has candidacies", () => {
       .filter({ hasText: "Dupont Jean" });
     await expect(jeanCard).toContainText("Sur site");
     await expect(jeanCard).toContainText("Nouvelle candidature");
-    await expect(jeanCard).toContainText("Organisme public - Paris (75)");
+    await expect(jeanCard).toContainText(
+      "Organisme public - Paris (75) - Aides-soignants",
+    );
     await expect(jeanCard).toContainText("RNCP 12345 : Titre professionnel");
     await expect(jeanCard).toContainText("Candidature envoyée le 15/06/2024");
 
@@ -170,6 +174,7 @@ test.describe("when the cohorte has candidacies", () => {
       .filter({ hasText: "Curie Marie" });
     await expect(marieCard).toContainText("Autonome");
     await expect(marieCard).toContainText("En brouillon");
+    await expect(marieCard).not.toContainText("Aides-soignants");
   });
 
   test("it should go back to the cohorte page when i click on the back button", async ({
