@@ -26,6 +26,7 @@ import {
   sanitizedText,
 } from "@/utils/input-sanitization";
 
+import { AmenagementSpecifiqueBlock } from "./_components/AmenagementSpecifiqueBlock";
 import { DateDeJuryCard } from "./DateDeJuryCard";
 import { useJuryDatePageLogic } from "./juryDatePageLogic";
 
@@ -171,6 +172,18 @@ export default function JuryDatePage() {
             pouvez également lui faire parvenir une convocation officielle
             depuis cet espace ou par voie postale.
           </p>
+        )}
+
+        {dossierDeValidation?.amenagementSpecifique && (
+          <AmenagementSpecifiqueBlock
+            description={
+              dossierDeValidation?.amenagementSpecifique
+                ?.justificationDescription
+            }
+            justificatif={
+              dossierDeValidation?.amenagementSpecifique?.justificationFile
+            }
+          />
         )}
 
         <CertificationCard

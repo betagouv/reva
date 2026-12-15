@@ -17,6 +17,14 @@ const getJuryByCandidacyIdQuery = graphql(`
       activeDossierDeValidation {
         updatedAt
         decision
+        amenagementSpecifique {
+          justificationDescription
+          justificationFile {
+            name
+            url
+            previewUrl
+          }
+        }
       }
       certification {
         id
