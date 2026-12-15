@@ -221,13 +221,27 @@ export const getSignedUrlForUpload = async (
   }
 };
 
-const buildContentDisposition = (filename?: string) => {
+// RFC 5987: encodeURIComponent leaves ' ( ) * unescaped, but they are not
+// allowed in an ext-value (' is the charset/language delimiter)
+const encodeUtf8FilenameForContentDisposition = (value: string) =>
+  encodeURIComponent(value).replace(
+    /['()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+
+// The plain filename parameter must be ASCII: strip accents, replace the rest
+const toAsciiFilename = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^\x20-\x7e]/g, "_");
+
+export const buildContentDisposition = (filename?: string) => {
   if (!filename) return undefined;
 
-  const sanitizedFilename = filename.replace(/["\r\n]/g, "");
-  const encodedFilename = encodeURIComponent(sanitizedFilename);
+  const sanitizedFilename = filename.replace(/["\\\r\n]/g, "");
 
-  return `inline; filename="${sanitizedFilename}"; filename*=UTF-8''${encodedFilename}`;
+  return `inline; filename="${toAsciiFilename(sanitizedFilename)}"; filename*=UTF-8''${encodeUtf8FilenameForContentDisposition(sanitizedFilename)}`;
 };
 
 export const getSignedUrlForDownload = async (

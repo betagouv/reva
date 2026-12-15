@@ -1,6 +1,6 @@
 import { S3Client, S3ServiceException } from "@aws-sdk/client-s3";
 
-import { deleteFileOrThrow } from "./file.service";
+import { buildContentDisposition, deleteFileOrThrow } from "./file.service";
 
 const s3Error = ({
   name,
@@ -60,6 +60,44 @@ describe("deleteFileOrThrow", () => {
 
     await expect(deleteFileOrThrow("path/to/file.pdf")).rejects.toThrow(
       "ECONNRESET",
+    );
+  });
+});
+
+describe("buildContentDisposition", () => {
+  test("should return undefined when no filename is given", () => {
+    expect(buildContentDisposition()).toBeUndefined();
+  });
+
+  test("should keep a plain ASCII filename as is", () => {
+    expect(buildContentDisposition("trame.odt")).toBe(
+      "inline; filename=\"trame.odt\"; filename*=UTF-8''trame.odt",
+    );
+  });
+
+  test("should percent-encode apostrophes and use an ASCII fallback for accents", () => {
+    expect(
+      buildContentDisposition("Livret de validation de l'expérience DEASS.odt"),
+    ).toBe(
+      "inline; filename=\"Livret de validation de l'experience DEASS.odt\"; filename*=UTF-8''Livret%20de%20validation%20de%20l%27exp%C3%A9rience%20DEASS.odt",
+    );
+  });
+
+  test("should percent-encode parentheses and asterisks in filename*", () => {
+    expect(buildContentDisposition("dossier (v2)*.pdf")).toContain(
+      "filename*=UTF-8''dossier%20%28v2%29%2A.pdf",
+    );
+  });
+
+  test("should remove quotes, backslashes and line breaks", () => {
+    expect(buildContentDisposition('a"b\\c\r\nd.pdf')).toBe(
+      "inline; filename=\"abcd.pdf\"; filename*=UTF-8''abcd.pdf",
+    );
+  });
+
+  test("should replace non-latin characters in the ASCII fallback", () => {
+    expect(buildContentDisposition("文件.pdf")).toBe(
+      "inline; filename=\"__.pdf\"; filename*=UTF-8''%E6%96%87%E4%BB%B6.pdf",
     );
   });
 });
