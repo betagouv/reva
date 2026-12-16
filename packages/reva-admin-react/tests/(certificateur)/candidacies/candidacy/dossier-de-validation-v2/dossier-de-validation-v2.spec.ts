@@ -675,7 +675,7 @@ test.describe("Dossier de validation v2 page", () => {
       await page.getByRole("button", { name: "En voir plus" }).click();
 
       const collapseButton = page.getByRole("button", {
-        name: "En voir moins",
+        name: "Voir moins",
       });
       await expect(collapseButton).toHaveAttribute("aria-expanded", "true");
 
