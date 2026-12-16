@@ -74,8 +74,9 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: "npm run dev -- -p 4005 --webpack",
+    command: "npm run dev -- -p 4005",
     url: "http://localhost:4005/vae-collective/",
+    reuseExistingServer: !process.env.CI,
     stdout: "ignore",
     env: {
       APP_ENV: "test",
