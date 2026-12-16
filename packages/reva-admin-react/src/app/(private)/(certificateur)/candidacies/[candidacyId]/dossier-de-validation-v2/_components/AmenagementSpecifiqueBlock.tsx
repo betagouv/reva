@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { FancyPreview } from "@/components/fancy-preview/FancyPreview";
 
@@ -11,30 +11,16 @@ interface Props {
   } | null;
 }
 
+const MAX_DESCRIPTION_LENGTH = 300;
+
 export const AmenagementSpecifiqueBlock = ({
   description,
   justificatif,
 }: Props) => {
-  const descriptionRef = useRef<HTMLParagraphElement>(null);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
-  const [isOverflowing, setIsOverflowing] = useState(false);
-
-  // calcule si le texte de l'aménagement spécifique est trop long
-  useEffect(() => {
-    const descriptionElement = descriptionRef.current;
-    if (!descriptionElement || isDescriptionExpanded) {
-      return;
-    }
-
-    const resizeObserver = new ResizeObserver(() =>
-      setIsOverflowing(
-        descriptionElement.scrollHeight > descriptionElement.clientHeight,
-      ),
-    );
-    resizeObserver.observe(descriptionElement);
-
-    return () => resizeObserver.disconnect();
-  }, [description, isDescriptionExpanded]);
+  const [isOverflowing, _] = useState(
+    description.length > MAX_DESCRIPTION_LENGTH,
+  );
 
   return (
     <div
@@ -44,24 +30,25 @@ export const AmenagementSpecifiqueBlock = ({
       <p className="font-bold mb-0">
         Demande d’aménagement pour le passage devant le jury :
       </p>
-      <div className="flex flex-col items-start">
-        <p
-          ref={descriptionRef}
-          className={`mb-0 whitespace-pre-line ${isDescriptionExpanded ? "" : "line-clamp-4"}`}
-        >
-          {description}
-        </p>
+      <p className="mb-0 whitespace-pre-line">
+        {isOverflowing && !isDescriptionExpanded
+          ? description.slice(0, MAX_DESCRIPTION_LENGTH) + "..."
+          : description}
         {isOverflowing && (
-          <button
-            type="button"
-            className="fr-link"
-            aria-expanded={isDescriptionExpanded}
-            onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
+          <span
+            className={`${isDescriptionExpanded ? "w-full inline-block text-right" : ""}`}
           >
-            {isDescriptionExpanded ? "En voir moins" : "En voir plus"}
-          </button>
+            <button
+              type="button"
+              className="fr-link ml-2 underline underline-offset-4"
+              aria-expanded={isDescriptionExpanded}
+              onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
+            >
+              {isDescriptionExpanded ? "Voir moins" : "En voir plus"}
+            </button>
+          </span>
         )}
-      </div>
+      </p>
       {justificatif?.previewUrl && (
         <div>
           <FancyPreview
