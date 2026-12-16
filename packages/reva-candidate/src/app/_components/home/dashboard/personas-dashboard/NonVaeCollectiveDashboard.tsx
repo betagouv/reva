@@ -2,7 +2,6 @@ import { createModal } from "@codegouvfr/react-dsfr/Modal";
 import Tile from "@codegouvfr/react-dsfr/Tile";
 import { useRouter } from "next/navigation";
 
-import { DashboardSidebar } from "../dashboard-sidebar/DashboardSidebar";
 import { CandidacyUseCandidateForDashboard } from "../dashboard.hooks";
 import { DashboardAccompagneTilesGroup } from "../persona-tiles-group/DashboardAccompagneTilesGroup";
 import { DashboardAutonomeTilesGroup } from "../persona-tiles-group/DashboardAutonomeTilesGroup";
@@ -38,8 +37,8 @@ export const NonVaeCollectiveDashboard = ({
   const router = useRouter();
 
   return (
-    <div className="flex flex-col-reverse lg:flex-row gap-8 mt-20">
-      <div className="basis-2/3 flex flex-col gap-8">
+    <>
+      <div className="flex flex-col gap-8">
         {candidacyIsAutonome && (
           <DashboardAutonomeTilesGroup
             candidacy={candidacy}
@@ -117,7 +116,6 @@ export const NonVaeCollectiveDashboard = ({
           </>
         )}
       </div>
-      <DashboardSidebar candidacy={candidacy} className="basis-1/3" />
 
       <modalDistanceInfo.Component
         iconId="fr-icon-warning-fill"
@@ -165,6 +163,6 @@ export const NonVaeCollectiveDashboard = ({
 
         <p>Confirmez vous l’abandon de cette candidature ? </p>
       </modalDistanceInfo.Component>
-    </div>
+    </>
   );
 };

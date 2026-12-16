@@ -1,0 +1,115 @@
+import { expect, test } from "next/experimental/testmode/playwright/msw";
+
+import { login } from "@tests/helpers/auth/auth";
+import {
+  createCandidacyEntity,
+  type CandidacyEntity,
+} from "@tests/helpers/entities/create-candidacy.entity";
+import { createCandidateEntity } from "@tests/helpers/entities/create-candidate.entity";
+import { createCertificationEntity } from "@tests/helpers/entities/create-certification.entity";
+import { dashboardHandlers } from "@tests/helpers/handlers/dashboard.handler";
+
+import type { MswFixture } from "next/experimental/testmode/playwright/msw";
+import type { Page } from "playwright";
+
+const ACCOMPAGNEMENT_V2 = "ACCOMPAGNEMENT_V2";
+
+const candidate = createCandidateEntity();
+const certification = createCertificationEntity({
+  id: "cert-id",
+  label: "Test Certification",
+  codeRncp: "12345",
+});
+
+const setupDashboard = async (
+  page: Page,
+  msw: MswFixture,
+  candidacy: CandidacyEntity,
+  activeFeaturesForConnectedUser: string[] = [],
+) => {
+  const { handlers, dashboardWait } = dashboardHandlers({
+    candidacy,
+    activeFeaturesForConnectedUser,
+  });
+  msw.use(...handlers);
+
+  await login(page);
+  await dashboardWait(page);
+};
+
+test.describe("Dashboard accompagnement tabs", () => {
+  test("does not show tabs when ACCOMPAGNEMENT_V2 is inactive", async ({
+    page,
+    msw,
+  }) => {
+    const candidacy = createCandidacyEntity({
+      candidate,
+      certification,
+      typeAccompagnement: "AUTONOME",
+    });
+
+    await setupDashboard(page, msw, candidacy);
+
+    const dashboard = page.getByTestId("candidate-dashboard");
+    await expect(
+      dashboard.getByRole("tab", { name: "Candidature" }),
+    ).toHaveCount(0);
+    await expect(
+      dashboard.getByRole("tab", { name: "Accompagnement" }),
+    ).toHaveCount(0);
+    await expect(page.getByTestId("certification-tile")).toBeVisible();
+    await expect(page.getByTestId("dashboard-sidebar")).toBeVisible();
+  });
+
+  test("shows candidature and accompagnement tabs when ACCOMPAGNEMENT_V2 is active", async ({
+    page,
+    msw,
+  }) => {
+    const candidacy = createCandidacyEntity({
+      candidate,
+      certification,
+      typeAccompagnement: "AUTONOME",
+    });
+
+    await setupDashboard(page, msw, candidacy, [ACCOMPAGNEMENT_V2]);
+
+    const dashboard = page.getByTestId("candidate-dashboard");
+    await expect(
+      dashboard.getByRole("tab", { name: "Candidature" }),
+    ).toBeVisible();
+    await expect(page.getByTestId("certification-tile")).toBeVisible();
+    await expect(page.getByTestId("dashboard-sidebar")).toBeVisible();
+
+    await dashboard.getByRole("tab", { name: "Accompagnement" }).click();
+
+    await expect(page.getByText("work in progress")).toBeVisible();
+    await expect(page.getByTestId("dashboard-sidebar")).toBeVisible();
+  });
+
+  test("shows the vae collective dashboard in the candidature tab", async ({
+    page,
+    msw,
+  }) => {
+    const candidacy = createCandidacyEntity({
+      candidate,
+      certification,
+      typeAccompagnement: "ACCOMPAGNE",
+    });
+    candidacy.cohorteVaeCollective = {
+      id: "cohorte-1",
+      nom: "Cohorte test",
+      commanditaireVaeCollective: {
+        raisonSociale: "Commanditaire test",
+      },
+    } as CandidacyEntity["cohorteVaeCollective"];
+
+    await setupDashboard(page, msw, candidacy, [ACCOMPAGNEMENT_V2]);
+
+    const dashboard = page.getByTestId("candidate-dashboard");
+    await expect(
+      dashboard.getByRole("tab", { name: "Candidature" }),
+    ).toBeVisible();
+    await expect(page.getByText("Cohorte test")).toBeVisible();
+    await expect(page.getByText("Commanditaire test")).toBeVisible();
+  });
+});
