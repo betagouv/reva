@@ -357,8 +357,7 @@ CronJob.from({
 // Exécuté avant l'anonymisation pour que les mails 24h de la veille aient plus de 24h
 CronJob.from({
   cronTime:
-    process.env
-      .BATCH_SEND_DISABLED_ACCOUNTS_ANONYMIZATION_WARNING_EMAILS_CRONTIME ||
+    process.env.BATCH_SEND_DISABLED_ACCOUNTS_ANONYMIZATION_WARNINGS_CRONTIME ||
     EVERY_DAY_AT_1_AM,
   onTick: () =>
     runBatchIfActive({
