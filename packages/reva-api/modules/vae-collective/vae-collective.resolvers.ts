@@ -74,11 +74,13 @@ const unsafeResolvers = {
       getCandidacyCountByCohorteId({ cohorteVaeCollectiveId }),
     candidacies: async (
       { id: cohorteVaeCollectiveId }: { id: string },
-      _params: {
+      params: {
         limit?: number;
         offset?: number;
+        categorieCohorteVaeCollectiveIds?: string[];
+        includeCandidaciesWithoutCategorie?: boolean;
       },
-    ) => getCandidaciesByCohorteId({ cohorteVaeCollectiveId, ..._params }),
+    ) => getCandidaciesByCohorteId({ cohorteVaeCollectiveId, ...params }),
     categories: async ({ id: cohorteVaeCollectiveId }: { id: string }) =>
       getCategoriesByCohorteId({ cohorteVaeCollectiveId }),
   },

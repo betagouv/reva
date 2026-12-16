@@ -1,71 +1,70 @@
-import { Candidacy } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 
 import { processPaginationInfo } from "@/modules/shared/list/pagination";
 import { prismaClient } from "@/prisma/client";
+
+type CategorieFilter = {
+  categorieCohorteVaeCollectiveIds?: string[];
+  includeCandidaciesWithoutCategorie?: boolean;
+};
 
 export const getCandidaciesByCohorteId = async ({
   limit,
   offset,
   cohorteVaeCollectiveId,
+  categorieCohorteVaeCollectiveIds,
+  includeCandidaciesWithoutCategorie,
 }: {
   limit?: number;
   offset?: number;
   cohorteVaeCollectiveId: string;
-}) => {
+} & CategorieFilter) => {
   const realOffset = offset || 0;
   const realLimit = limit || 10000;
-  let candidaciesAndTotal: {
-    total: number;
-    candidacies: Candidacy[];
-  } = {
-    total: 0,
-    candidacies: [],
+
+  const where: Prisma.CandidacyWhereInput = {
+    cohorteVaeCollectiveId,
+    ...buildCategorieFilter({
+      categorieCohorteVaeCollectiveIds,
+      includeCandidaciesWithoutCategorie,
+    }),
   };
 
-  candidaciesAndTotal = await getCandidaciesFromDb({
-    offset: realOffset,
-    limit: realLimit,
-    cohorteVaeCollectiveId,
-  });
+  const [total, candidacies] = await Promise.all([
+    prismaClient.candidacy.count({ where }),
+    prismaClient.candidacy.findMany({
+      orderBy: { createdAt: "desc" },
+      where,
+      skip: realOffset,
+      take: realLimit,
+    }),
+  ]);
 
   return {
-    rows: candidaciesAndTotal.candidacies,
+    rows: candidacies,
     info: processPaginationInfo({
-      totalRows: candidaciesAndTotal.total,
+      totalRows: total,
       limit: realLimit,
       offset: realOffset,
     }),
   };
 };
 
-const getCandidaciesFromDb = async ({
-  limit,
-  offset,
-  cohorteVaeCollectiveId,
-}: {
-  limit: number;
-  offset: number;
-  cohorteVaeCollectiveId?: string;
-}) => {
-  const candidaciesCount = await prismaClient.candidacy.count({
-    where: {
-      cohorteVaeCollectiveId,
-    },
-  });
+const buildCategorieFilter = ({
+  categorieCohorteVaeCollectiveIds,
+  includeCandidaciesWithoutCategorie,
+}: CategorieFilter): Prisma.CandidacyWhereInput => {
+  const conditions: Prisma.CandidacyWhereInput[] = [];
 
-  const candidacies = await prismaClient.candidacy.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
-    where: {
-      cohorteVaeCollectiveId,
-    },
-    skip: offset,
-    take: limit,
-  });
+  if (categorieCohorteVaeCollectiveIds?.length) {
+    conditions.push({
+      categorieCohorteVaeCollectiveId: { in: categorieCohorteVaeCollectiveIds },
+    });
+  }
 
-  return {
-    total: candidaciesCount,
-    candidacies,
-  };
+  if (includeCandidaciesWithoutCategorie) {
+    conditions.push({ categorieCohorteVaeCollectiveId: null });
+  }
+
+  return conditions.length ? { OR: conditions } : {};
 };

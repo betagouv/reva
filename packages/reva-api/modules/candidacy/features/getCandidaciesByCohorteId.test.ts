@@ -1,3 +1,4 @@
+import { prismaClient } from "@/prisma/client";
 import { createCandidacyHelper } from "@/test/helpers/entities/create-candidacy-helper";
 import { createCohorteVaeCollectiveHelper } from "@/test/helpers/entities/create-vae-collective-helper";
 
@@ -134,6 +135,156 @@ describe("getCandidaciesByCohorteId", () => {
       pageLength: 10,
       totalRows: 1,
       totalPages: 1,
+    });
+  });
+
+  describe("categorie filter", () => {
+    const createCohorteWithCategorizedCandidacies = async () => {
+      const cohorteVaeCollective = await createCohorteVaeCollectiveHelper();
+      const [categorieA, categorieB] = await Promise.all(
+        ["Catégorie A", "Catégorie B"].map((nom) =>
+          prismaClient.categorieCohorteVaeCollective.create({
+            data: { nom, cohorteVaeCollectiveId: cohorteVaeCollective.id },
+          }),
+        ),
+      );
+
+      const createCandidacyInCategorie = (
+        categorieCohorteVaeCollectiveId: string | null,
+      ) =>
+        createCandidacyHelper({
+          candidacyArgs: {
+            cohorteVaeCollectiveId: cohorteVaeCollective.id,
+            categorieCohorteVaeCollectiveId,
+          },
+        });
+
+      const candidacyInA = await createCandidacyInCategorie(categorieA.id);
+      const candidacyInB = await createCandidacyInCategorie(categorieB.id);
+      const candidacyWithoutCategorie = await createCandidacyInCategorie(null);
+
+      return {
+        cohorteVaeCollectiveId: cohorteVaeCollective.id,
+        categorieA,
+        categorieB,
+        candidacyInA,
+        candidacyInB,
+        candidacyWithoutCategorie,
+      };
+    };
+
+    const sortedIds = (candidacies: { id: string }[]) =>
+      candidacies.map((candidacy) => candidacy.id).sort();
+
+    test("should return all candidacies when no categorie filter is given", async () => {
+      const {
+        cohorteVaeCollectiveId,
+        candidacyInA,
+        candidacyInB,
+        candidacyWithoutCategorie,
+      } = await createCohorteWithCategorizedCandidacies();
+
+      const result = await getCandidaciesByCohorteId({
+        cohorteVaeCollectiveId,
+      });
+
+      expect(sortedIds(result.rows)).toEqual(
+        sortedIds([candidacyInA, candidacyInB, candidacyWithoutCategorie]),
+      );
+    });
+
+    test("should return all candidacies when the filter is empty", async () => {
+      const { cohorteVaeCollectiveId } =
+        await createCohorteWithCategorizedCandidacies();
+
+      const result = await getCandidaciesByCohorteId({
+        cohorteVaeCollectiveId,
+        categorieCohorteVaeCollectiveIds: [],
+        includeCandidaciesWithoutCategorie: false,
+      });
+
+      expect(result.info.totalRows).toBe(3);
+    });
+
+    test("should return only the candidacies of the selected categorie", async () => {
+      const { cohorteVaeCollectiveId, categorieA, candidacyInA } =
+        await createCohorteWithCategorizedCandidacies();
+
+      const result = await getCandidaciesByCohorteId({
+        cohorteVaeCollectiveId,
+        categorieCohorteVaeCollectiveIds: [categorieA.id],
+      });
+
+      expect(sortedIds(result.rows)).toEqual([candidacyInA.id]);
+      expect(result.info.totalRows).toBe(1);
+    });
+
+    test("should return the candidacies of several selected categories", async () => {
+      const {
+        cohorteVaeCollectiveId,
+        categorieA,
+        categorieB,
+        candidacyInA,
+        candidacyInB,
+      } = await createCohorteWithCategorizedCandidacies();
+
+      const result = await getCandidaciesByCohorteId({
+        cohorteVaeCollectiveId,
+        categorieCohorteVaeCollectiveIds: [categorieA.id, categorieB.id],
+      });
+
+      expect(sortedIds(result.rows)).toEqual(
+        sortedIds([candidacyInA, candidacyInB]),
+      );
+      expect(result.info.totalRows).toBe(2);
+    });
+
+    test("should return only the candidacies without categorie", async () => {
+      const { cohorteVaeCollectiveId, candidacyWithoutCategorie } =
+        await createCohorteWithCategorizedCandidacies();
+
+      const result = await getCandidaciesByCohorteId({
+        cohorteVaeCollectiveId,
+        includeCandidaciesWithoutCategorie: true,
+      });
+
+      expect(sortedIds(result.rows)).toEqual([candidacyWithoutCategorie.id]);
+      expect(result.info.totalRows).toBe(1);
+    });
+
+    test("should combine selected categories and candidacies without categorie", async () => {
+      const {
+        cohorteVaeCollectiveId,
+        categorieA,
+        candidacyInA,
+        candidacyWithoutCategorie,
+      } = await createCohorteWithCategorizedCandidacies();
+
+      const result = await getCandidaciesByCohorteId({
+        cohorteVaeCollectiveId,
+        categorieCohorteVaeCollectiveIds: [categorieA.id],
+        includeCandidaciesWithoutCategorie: true,
+      });
+
+      expect(sortedIds(result.rows)).toEqual(
+        sortedIds([candidacyInA, candidacyWithoutCategorie]),
+      );
+      expect(result.info.totalRows).toBe(2);
+    });
+
+    test("should not return candidacies of another cohorte when filtering on its categorie", async () => {
+      const { cohorteVaeCollectiveId } =
+        await createCohorteWithCategorizedCandidacies();
+      const { categorieA: otherCohorteCategorie } =
+        await createCohorteWithCategorizedCandidacies();
+
+      const result = await getCandidaciesByCohorteId({
+        cohorteVaeCollectiveId,
+        categorieCohorteVaeCollectiveIds: [otherCohorteCategorie.id],
+      });
+
+      expect(result.rows).toEqual([]);
+      expect(result.info.totalRows).toBe(0);
     });
   });
 });
