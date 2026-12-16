@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -56,20 +56,10 @@ export const getSousCompteVaeCollective = async ({
   const accessToken = await getAccessTokenFromCookie();
 
   const result = throwUrqlErrors(
-    await client.query(
-      getSousCompteVaeCollectiveQuery,
-      {
-        commanditaireVaeCollectiveId,
-        sousCompteVaeCollectiveId,
-      },
-      {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      },
-    ),
+    await getUrqlClient(accessToken).query(getSousCompteVaeCollectiveQuery, {
+      commanditaireVaeCollectiveId,
+      sousCompteVaeCollectiveId,
+    }),
   );
 
   return result.data?.vaeCollective_getSousCompteVaeCollective;
@@ -87,19 +77,12 @@ export const updateSousCompteVaeCollective = async ({
   const accessToken = await getAccessTokenFromCookie();
 
   throwUrqlErrors(
-    await client.mutation(
+    await getUrqlClient(accessToken).mutation(
       updateSousCompteVaeCollectiveMutation,
       {
         commanditaireVaeCollectiveId,
         sousCompteVaeCollectiveId,
         canCreateCohorteVaeCollective,
-      },
-      {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
       },
     ),
   );

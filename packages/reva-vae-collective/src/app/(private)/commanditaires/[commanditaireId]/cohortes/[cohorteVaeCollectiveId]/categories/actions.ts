@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -70,20 +70,10 @@ export const getCohorteById = async (
   const accessToken = await getAccessTokenFromCookie();
 
   const result = throwUrqlErrors(
-    await client.query(
-      getCohorteByIdQuery,
-      {
-        commanditaireVaeCollectiveId,
-        cohorteVaeCollectiveId,
-      },
-      {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      },
-    ),
+    await getUrqlClient(accessToken).query(getCohorteByIdQuery, {
+      commanditaireVaeCollectiveId,
+      cohorteVaeCollectiveId,
+    }),
   );
 
   return result.data?.vaeCollective_getCohorteVaeCollectiveById;
@@ -106,21 +96,11 @@ export const createCategorie = async (
   const accessToken = await getAccessTokenFromCookie();
 
   throwUrqlErrors(
-    await client.mutation(
-      createCategorieMutation,
-      {
-        commanditaireVaeCollectiveId,
-        cohorteVaeCollectiveId,
-        nomCategorie,
-      },
-      {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      },
-    ),
+    await getUrqlClient(accessToken).mutation(createCategorieMutation, {
+      commanditaireVaeCollectiveId,
+      cohorteVaeCollectiveId,
+      nomCategorie,
+    }),
   );
 
   revalidatePath(
@@ -142,21 +122,11 @@ export const deleteCategorie = async ({
   const accessToken = await getAccessTokenFromCookie();
 
   throwUrqlErrors(
-    await client.mutation(
-      deleteCategorieMutation,
-      {
-        commanditaireVaeCollectiveId,
-        cohorteVaeCollectiveId,
-        categorieCohorteVaeCollectiveId,
-      },
-      {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      },
-    ),
+    await getUrqlClient(accessToken).mutation(deleteCategorieMutation, {
+      commanditaireVaeCollectiveId,
+      cohorteVaeCollectiveId,
+      categorieCohorteVaeCollectiveId,
+    }),
   );
 
   revalidatePath(

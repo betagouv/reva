@@ -4,7 +4,7 @@ import { CertificationCard } from "@/components/certification-card/Certification
 import { RoleDependentBreadcrumb } from "@/components/role-dependent-breadcrumb/RoleDependentBreadcrumb";
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -48,18 +48,11 @@ const getCohorteById = async ({
   const accessToken = await getAccessTokenFromCookie();
 
   const result = throwUrqlErrors(
-    await client.query(
+    await getUrqlClient(accessToken).query(
       getCohorteCertificationsSelectionneesQuery,
       {
         commanditaireVaeCollectiveId,
         cohorteVaeCollectiveId,
-      },
-      {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
       },
     ),
   );

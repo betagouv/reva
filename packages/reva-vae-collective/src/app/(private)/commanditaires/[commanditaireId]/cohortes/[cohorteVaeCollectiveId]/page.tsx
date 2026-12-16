@@ -5,7 +5,7 @@ import { RoleDependentBreadcrumb } from "@/components/role-dependent-breadcrumb/
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { getActiveFeatures } from "@/helpers/get-actives-features";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -24,7 +24,7 @@ const getCohorteById = async (
   const accessToken = await getAccessTokenFromCookie();
 
   const result = throwUrqlErrors(
-    await client.query(
+    await getUrqlClient(accessToken).query(
       graphql(`
         query getCohorteByIdForCohortePage(
           $commanditaireVaeCollectiveId: ID!
@@ -66,13 +66,6 @@ const getCohorteById = async (
       {
         commanditaireVaeCollectiveId,
         cohorteVaeCollectiveId,
-      },
-      {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
       },
     ),
   );

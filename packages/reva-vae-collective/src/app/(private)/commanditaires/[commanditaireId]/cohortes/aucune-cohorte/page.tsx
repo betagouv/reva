@@ -6,7 +6,7 @@ import { AapSelectionAdvice } from "@/components/aap-selection-advice/AapSelecti
 import { hasPermission } from "@/components/auth/actions";
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -16,7 +16,7 @@ const getCohortesTotalRows = async (commanditaireVaeCollectiveId: string) => {
   const accessToken = await getAccessTokenFromCookie();
 
   const result = throwUrqlErrors(
-    await client.query(
+    await getUrqlClient(accessToken).query(
       graphql(`
         query commanditaireVaeCollectiveCohortesCountForAucuneCohortePage(
           $commanditaireVaeCollectiveId: ID!
@@ -34,9 +34,6 @@ const getCohortesTotalRows = async (commanditaireVaeCollectiveId: string) => {
         }
       `),
       { commanditaireVaeCollectiveId },
-      {
-        fetchOptions: { headers: { Authorization: `Bearer ${accessToken}` } },
-      },
     ),
   );
 

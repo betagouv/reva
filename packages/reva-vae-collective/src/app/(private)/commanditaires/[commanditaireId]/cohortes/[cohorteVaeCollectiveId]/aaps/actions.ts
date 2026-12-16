@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -79,20 +79,10 @@ export const searchOrganismsAndGetCohorteInfo = async ({
   const accessToken = await getAccessTokenFromCookie();
 
   const getCohorteByIdResult = throwUrqlErrors(
-    await client.query(
-      getCohorteByIdQuery,
-      {
-        commanditaireVaeCollectiveId,
-        cohorteVaeCollectiveId,
-      },
-      {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      },
-    ),
+    await getUrqlClient(accessToken).query(getCohorteByIdQuery, {
+      commanditaireVaeCollectiveId,
+      cohorteVaeCollectiveId,
+    }),
   );
 
   if (!getCohorteByIdResult?.data?.vaeCollective_getCohorteVaeCollectiveById) {
@@ -109,22 +99,12 @@ export const searchOrganismsAndGetCohorteInfo = async ({
   }
 
   const searchOrganismsResult = throwUrqlErrors(
-    await client.query(
-      searchOrganismQuery,
-      {
-        certificationIds,
-        searchText,
-        offset,
-        limit,
-      },
-      {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      },
-    ),
+    await getUrqlClient(accessToken).query(searchOrganismQuery, {
+      certificationIds,
+      searchText,
+      offset,
+      limit,
+    }),
   );
 
   if (!searchOrganismsResult.data?.organism_searchOrganisms) {
@@ -166,19 +146,12 @@ export async function updateCohorteVAECollectiveOrganism({
   const accessToken = await getAccessTokenFromCookie();
 
   throwUrqlErrors(
-    await client.mutation(
+    await getUrqlClient(accessToken).mutation(
       updateCohorteVAECollectiveOrganismQuery,
       {
         commanditaireVaeCollectiveId,
         cohorteVaeCollectiveId,
         organismId,
-      },
-      {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
       },
     ),
   );

@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -155,7 +155,7 @@ export const login = async (
       };
     }
 
-    const result = await client.mutation(verifyOtpChallengeMutation, {
+    const result = await getUrqlClient().mutation(verifyOtpChallengeMutation, {
       challengeToken,
       otp,
     });
@@ -206,7 +206,10 @@ export const login = async (
   // Étape 1 : credentials.
   const password = formData.get("password")?.toString() ?? "";
 
-  const result = await client.mutation(loginMutation, { email, password });
+  const result = await getUrqlClient().mutation(loginMutation, {
+    email,
+    password,
+  });
 
   if (result.error) {
     const isKeycloakUnavailable =
@@ -282,7 +285,9 @@ export const login = async (
 };
 
 export const resendEmailOtp = async (email: string) => {
-  const result = await client.mutation(resendEmailOtpMutation, { email });
+  const result = await getUrqlClient().mutation(resendEmailOtpMutation, {
+    email,
+  });
   if (result.error) {
     throw new Error("Une erreur est survenue, veuillez réessayer.");
   }

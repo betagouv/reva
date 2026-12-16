@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -36,21 +36,11 @@ export const updateCertifications = async ({
   const accessToken = await getAccessTokenFromCookie();
 
   throwUrqlErrors(
-    await client.mutation(
-      updateCertificationsMutation,
-      {
-        commanditaireVaeCollectiveId,
-        cohorteVaeCollectiveId,
-        certificationIds,
-      },
-      {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      },
-    ),
+    await getUrqlClient(accessToken).mutation(updateCertificationsMutation, {
+      commanditaireVaeCollectiveId,
+      cohorteVaeCollectiveId,
+      certificationIds,
+    }),
   );
 
   revalidatePath("./");
@@ -76,18 +66,11 @@ export const isOrganismAttachedToCertifications = async ({
   certificationIds: string[];
 }) => {
   const accessToken = await getAccessTokenFromCookie();
-  const result = await client.query(
+  const result = await getUrqlClient(accessToken).query(
     isOrganismAttachedToCertificationsQuery,
     {
       organismId,
       certificationIds,
-    },
-    {
-      fetchOptions: {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      },
     },
   );
   return result.data?.organism_isOrganismAttachedToCertifications;

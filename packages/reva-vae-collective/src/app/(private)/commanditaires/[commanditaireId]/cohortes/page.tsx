@@ -10,7 +10,7 @@ import { hasPermission } from "@/components/auth/actions";
 import { RoleDependentBreadcrumb } from "@/components/role-dependent-breadcrumb/RoleDependentBreadcrumb";
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -26,7 +26,7 @@ const loadCommanditaireAndCohortes = async ({
   const accessToken = await getAccessTokenFromCookie();
 
   const result = throwUrqlErrors(
-    await client.query(
+    await getUrqlClient(accessToken).query(
       graphql(`
         query commanditaireVaeCollectiveForCohortesPage(
           $commanditaireVaeCollectiveId: ID!
@@ -61,9 +61,6 @@ const loadCommanditaireAndCohortes = async ({
         commanditaireVaeCollectiveId,
         offset: (cohortePage - 1) * RECORDS_PER_PAGE,
         limit: RECORDS_PER_PAGE,
-      },
-      {
-        fetchOptions: { headers: { Authorization: `Bearer ${accessToken}` } },
       },
     ),
   );

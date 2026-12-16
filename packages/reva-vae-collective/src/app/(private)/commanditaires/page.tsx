@@ -4,7 +4,7 @@ import { format } from "date-fns";
 
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -18,7 +18,7 @@ const loadCommanditaires = async ({
   const accessToken = await getAccessTokenFromCookie();
 
   const result = throwUrqlErrors(
-    await client.query(
+    await getUrqlClient(accessToken).query(
       graphql(`
         query commanditaireVaeCollectivesForCommanditairesPage(
           $offset: Int!
@@ -42,9 +42,6 @@ const loadCommanditaires = async ({
       {
         offset: (commanditairesPage - 1) * RECORDS_PER_PAGE,
         limit: RECORDS_PER_PAGE,
-      },
-      {
-        fetchOptions: { headers: { Authorization: `Bearer ${accessToken}` } },
       },
     ),
   );

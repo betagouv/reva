@@ -4,7 +4,7 @@ import { jwtDecode } from "jwt-decode";
 
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 import { PermissionVaeCollective } from "@/graphql/generated/graphql";
@@ -31,15 +31,9 @@ const getUserPermissions = async ({
   }
 
   const result = throwUrqlErrors(
-    await client.query(
-      getUserPermissionsQuery,
-      { cohorteVaeCollectiveId },
-      {
-        fetchOptions: {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        },
-      },
-    ),
+    await getUrqlClient(accessToken).query(getUserPermissionsQuery, {
+      cohorteVaeCollectiveId,
+    }),
   );
 
   return result.data?.vaeCollective_getUserPermissions ?? [];

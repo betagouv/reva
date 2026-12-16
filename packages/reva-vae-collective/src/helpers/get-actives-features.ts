@@ -3,7 +3,7 @@ import { graphql } from "@/graphql/generated";
 
 import { getAccessTokenFromCookie } from "./auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "./graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "./graphql/urql-client/urqlClient";
+import { getUrqlClient } from "./graphql/urql-client/urqlClient";
 
 const activeFeaturesQuery = graphql(`
   query activeFeaturesForConnectedUser {
@@ -27,17 +27,7 @@ export async function getActiveFeatures(): Promise<{
 
   try {
     const result = throwUrqlErrors(
-      await client.query(
-        activeFeaturesQuery,
-        {},
-        {
-          fetchOptions: {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          },
-        },
-      ),
+      await getUrqlClient(accessToken).query(activeFeaturesQuery, {}),
     );
 
     const activeFeatures = result.data?.activeFeaturesForConnectedUser || [];

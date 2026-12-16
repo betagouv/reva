@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -36,21 +36,11 @@ export const updateCertification = async ({
   const accessToken = await getAccessTokenFromCookie();
 
   throwUrqlErrors(
-    await client.mutation(
-      updateCertificationMutation,
-      {
-        commanditaireVaeCollectiveId,
-        cohorteVaeCollectiveId,
-        certificationId,
-      },
-      {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      },
-    ),
+    await getUrqlClient(accessToken).mutation(updateCertificationMutation, {
+      commanditaireVaeCollectiveId,
+      cohorteVaeCollectiveId,
+      certificationId,
+    }),
   );
 
   redirect(

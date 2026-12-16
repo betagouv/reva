@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -61,7 +61,7 @@ export const resetPassword = async (state: FormState, formData: FormData) => {
   }
 
   throwUrqlErrors(
-    await client.mutation(resetPasswordMutation, {
+    await getUrqlClient().mutation(resetPasswordMutation, {
       token: resetPasswordToken,
       password,
     }),

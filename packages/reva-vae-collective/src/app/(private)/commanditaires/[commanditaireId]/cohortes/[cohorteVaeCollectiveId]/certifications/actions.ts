@@ -2,7 +2,7 @@
 
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -67,7 +67,7 @@ export const searchCertificationsAndGetCohorteInfo = async ({
   const accessToken = await getAccessTokenFromCookie();
 
   const result = throwUrqlErrors(
-    await client.query(
+    await getUrqlClient(accessToken).query(
       searchCertificationsAndGetCohorteInfoQuery,
       {
         commanditaireVaeCollectiveId,
@@ -75,13 +75,6 @@ export const searchCertificationsAndGetCohorteInfo = async ({
         searchText,
         offset,
         limit,
-      },
-      {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
       },
     ),
   );

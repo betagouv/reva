@@ -2,7 +2,7 @@
 
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -21,15 +21,7 @@ export const getConnectedUserAccount = async () => {
   const accessToken = await getAccessTokenFromCookie();
 
   const result = throwUrqlErrors(
-    await client.query(
-      getConnectedUserAccountQuery,
-      {},
-      {
-        fetchOptions: {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        },
-      },
-    ),
+    await getUrqlClient(accessToken).query(getConnectedUserAccountQuery, {}),
   );
 
   return result.data?.account_getAccountForConnectedUser;

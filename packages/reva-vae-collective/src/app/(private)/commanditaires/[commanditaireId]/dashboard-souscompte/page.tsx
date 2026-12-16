@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -22,13 +22,7 @@ export default async function DashboardSousComptePage() {
   }
 
   const result = throwUrqlErrors(
-    await client.query(
-      sousCompteGraphQlQuery,
-      {},
-      {
-        fetchOptions: { headers: { Authorization: `Bearer ${accessToken}` } },
-      },
-    ),
+    await getUrqlClient(accessToken).query(sousCompteGraphQlQuery, {}),
   );
 
   const metabaseDashboardIframeUrl =

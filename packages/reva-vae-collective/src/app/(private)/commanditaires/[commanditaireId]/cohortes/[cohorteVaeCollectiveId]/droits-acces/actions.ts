@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 import { RoleVaeCollective } from "@/graphql/generated/graphql";
@@ -75,7 +75,7 @@ export const getCommanditaireVaeCollectiveAndCohorteById = async (
   const accessToken = await getAccessTokenFromCookie();
 
   const result = throwUrqlErrors(
-    await client.query(
+    await getUrqlClient(accessToken).query(
       getCommanditaireVaeCollectiveAndCohorteByIdQuery,
       {
         commanditaireVaeCollectiveId,
@@ -83,13 +83,6 @@ export const getCommanditaireVaeCollectiveAndCohorteById = async (
         offset: (sousComptePage - 1) * RECORDS_PER_PAGE,
         limit: RECORDS_PER_PAGE,
         searchFilter,
-      },
-      {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
       },
     ),
   );
@@ -119,19 +112,12 @@ export const updateRolesSpecificToCohorteOfSousCompteVaeCollective = async ({
   const accessToken = await getAccessTokenFromCookie();
 
   throwUrqlErrors(
-    await client.mutation(
+    await getUrqlClient(accessToken).mutation(
       updateRolesSpecificToCohorteOfSousCompteVaeCollectiveMutation,
       {
         commanditaireVaeCollectiveId,
         cohorteVaeCollectiveId,
         sousComptesIdsAndRoles,
-      },
-      {
-        fetchOptions: {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
       },
     ),
   );

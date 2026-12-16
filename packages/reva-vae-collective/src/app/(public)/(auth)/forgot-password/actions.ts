@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -35,7 +35,7 @@ export const sendForgotPasswordEmail = async (
   }
 
   throwUrqlErrors(
-    await client.mutation(sendForgotPasswordEmailMutation, {
+    await getUrqlClient().mutation(sendForgotPasswordEmailMutation, {
       email,
     }),
   );

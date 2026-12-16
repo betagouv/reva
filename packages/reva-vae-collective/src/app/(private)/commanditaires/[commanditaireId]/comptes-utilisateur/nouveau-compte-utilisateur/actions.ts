@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { getAccessTokenFromCookie } from "@/helpers/auth/get-access-token-from-cookie/getAccessTokenFromCookie";
 import { throwUrqlErrors } from "@/helpers/graphql/throw-urql-errors/throwUrqlErrors";
-import { client } from "@/helpers/graphql/urql-client/urqlClient";
+import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 
 import { graphql } from "@/graphql/generated";
 
@@ -80,7 +80,7 @@ export const createSousCompteVaeCollective = async (
 
   try {
     const result = throwUrqlErrors(
-      await client.mutation(
+      await getUrqlClient(accessToken).mutation(
         createSousCompteVaeCollectiveMutation,
         {
           commanditaireVaeCollectiveId: commanditaireId.toString(),
@@ -89,13 +89,6 @@ export const createSousCompteVaeCollective = async (
           accountEmail: accountEmail.toString(),
           canCreateCohorteVaeCollective: canCreateCohorteVaeCollective === "on",
           isAAPAccount: isAAPAccount === "on",
-        },
-        {
-          fetchOptions: {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          },
         },
       ),
     );
