@@ -194,6 +194,10 @@ SET
   contact_phone = CASE
     WHEN contact_phone IS NOT NULL AND contact_phone != '' THEN '0101010101'
     ELSE contact_phone
+  END,
+  website_url = CASE
+    WHEN website_url IS NOT NULL AND website_url != '' THEN 'https://site-anonymise-' || LEFT(id::text, 8) || '.invalid'
+    ELSE website_url
   END;
 
 -- certification_authority_local_account
