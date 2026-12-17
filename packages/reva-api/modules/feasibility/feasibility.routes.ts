@@ -117,9 +117,16 @@ export const feasibilityFileUploadRoute: FastifyPluginAsync = async (
           throw new Error(FICHIER_NON_TROUVE);
         }
 
+        // Certains dossiers de faisabilité ont été générés sans l'extension .pdf
+        // On ajoute l'extension .pdf si elle n'est pas présente.
+        const calculatedFileName =
+          file.mimeType === "application/pdf" && !file.name.endsWith(".pdf")
+            ? `${file.name}.pdf`
+            : file.name;
+
         const fileLink = await getDownloadLink({
           filePath: file.path,
-          filename: file.name,
+          filename: calculatedFileName,
         });
 
         if (fileLink) {

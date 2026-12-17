@@ -94,7 +94,7 @@ export const generateAndUploadFeasibilityFileByCandidacyId = async (
       feasibilityFile: {
         create: {
           mimeType: feasibilityFileInstance.mimeType,
-          name: "dossier_de_faisabilite",
+          name: "dossier_de_faisabilite.pdf",
           path: feasibilityFileInstance.filePath,
         },
       },
