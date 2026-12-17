@@ -10,6 +10,11 @@ import { getUrqlClient } from "@/helpers/graphql/urql-client/urqlClient";
 import { graphql } from "@/graphql/generated";
 
 import { CandidacyCard } from "./_components/CandidacyCard";
+import { CategoriesFilter } from "./_components/CategoriesFilter";
+import {
+  CATEGORIE_SEARCH_PARAM,
+  WITHOUT_CATEGORIE_SEARCH_PARAM,
+} from "./_components/categoriesFilterSearchParams";
 
 const RECORDS_PER_PAGE = 10;
 
@@ -17,12 +22,14 @@ const getCandidacies = async ({
   commanditaireVaeCollectiveId,
   cohorteVaeCollectiveId,
   offset,
-  searchFilter,
+  categorieCohorteVaeCollectiveIds,
+  includeCandidaciesWithoutCategorie,
 }: {
   commanditaireVaeCollectiveId: string;
   cohorteVaeCollectiveId: string;
   offset: number;
-  searchFilter?: string;
+  categorieCohorteVaeCollectiveIds: string[];
+  includeCandidaciesWithoutCategorie: boolean;
 }) => {
   const accessToken = await getAccessTokenFromCookie();
 
@@ -34,6 +41,8 @@ const getCandidacies = async ({
           $cohorteVaeCollectiveId: ID!
           $offset: Int
           $limit: Int
+          $categorieCohorteVaeCollectiveIds: [ID!]
+          $includeCandidaciesWithoutCategorie: Boolean
         ) {
           vaeCollective_getCohorteVaeCollectiveById(
             commanditaireVaeCollectiveId: $commanditaireVaeCollectiveId
@@ -41,7 +50,16 @@ const getCandidacies = async ({
           ) {
             id
             nom
-            candidacies(offset: $offset, limit: $limit) {
+            categories {
+              id
+              nom
+            }
+            candidacies(
+              offset: $offset
+              limit: $limit
+              categorieCohorteVaeCollectiveIds: $categorieCohorteVaeCollectiveIds
+              includeCandidaciesWithoutCategorie: $includeCandidaciesWithoutCategorie
+            ) {
               rows {
                 id
                 typeAccompagnement
@@ -95,7 +113,8 @@ const getCandidacies = async ({
         cohorteVaeCollectiveId,
         offset,
         limit: RECORDS_PER_PAGE,
-        searchFilter,
+        categorieCohorteVaeCollectiveIds,
+        includeCandidaciesWithoutCategorie,
       },
     ),
   );
@@ -119,27 +138,55 @@ export default async function CandidaturesPage({
   searchParams,
 }: {
   params: Promise<{ commanditaireId: string; cohorteVaeCollectiveId: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{
+    page?: string;
+    [CATEGORIE_SEARCH_PARAM]?: string | string[];
+    [WITHOUT_CATEGORIE_SEARCH_PARAM]?: string;
+  }>;
 }) {
   const { commanditaireId, cohorteVaeCollectiveId } = await params;
-  const { page } = await searchParams;
+  const {
+    page,
+    [CATEGORIE_SEARCH_PARAM]: categorieSearchParam,
+    [WITHOUT_CATEGORIE_SEARCH_PARAM]: withoutCategorieSearchParam,
+  } = await searchParams;
 
   const currentPage = Number(page) > 0 ? Number(page) : 1;
+
+  const { isFeatureActive } = await getActiveFeatures();
+  const isMiddleNamesEnabled = isFeatureActive("MIDDLE_NAMES");
+  const isCategorisationEnabled = isFeatureActive(
+    "VAE_COLLECTIVE_CATEGORISATION",
+  );
+
+  const selectedCategorieIds = isCategorisationEnabled
+    ? [categorieSearchParam ?? []].flat()
+    : [];
+  const includeCandidaciesWithoutCategorie =
+    isCategorisationEnabled && withoutCategorieSearchParam === "true";
 
   const { cohorte, candidacies } = await getCandidacies({
     commanditaireVaeCollectiveId: commanditaireId,
     cohorteVaeCollectiveId,
     offset: (currentPage - 1) * RECORDS_PER_PAGE,
+    categorieCohorteVaeCollectiveIds: selectedCategorieIds,
+    includeCandidaciesWithoutCategorie,
   });
 
-  const { isFeatureActive } = await getActiveFeatures();
-  const isMiddleNamesEnabled = isFeatureActive("MIDDLE_NAMES");
+  const showCategoriesFilter =
+    isCategorisationEnabled && cohorte.categories.length > 0;
 
   const candidaturesPath = `/commanditaires/${commanditaireId}/cohortes/${cohorteVaeCollectiveId}/candidatures`;
 
   const getPageHref = (pageNumber: number) => {
     const queryParams = new URLSearchParams();
 
+    selectedCategorieIds.forEach((categorieId) =>
+      queryParams.append(CATEGORIE_SEARCH_PARAM, categorieId),
+    );
+    if (includeCandidaciesWithoutCategorie) {
+      queryParams.set(WITHOUT_CATEGORIE_SEARCH_PARAM, "true");
+    }
     queryParams.set("page", String(pageNumber));
     return `${candidaturesPath}?${queryParams.toString()}`;
   };
@@ -168,23 +215,39 @@ export default async function CandidaturesPage({
       />
       <h1 className="mb-10">Candidatures</h1>
 
-      {emptyResult ? (
-        <p>Aucune candidature</p>
-      ) : (
-        <ul
-          data-testid="results"
-          className="my-0 flex list-none flex-col gap-5 pl-0"
-        >
-          {candidacies.rows.map((candidacy) => (
-            <li key={candidacy.id}>
-              <CandidacyCard
-                candidacy={candidacy}
-                isMiddleNamesEnabled={isMiddleNamesEnabled}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="flex flex-col gap-6 md:flex-row">
+        {showCategoriesFilter && (
+          <div className="md:w-72 md:shrink-0">
+            <CategoriesFilter
+              categories={cohorte.categories}
+              selectedCategorieIds={selectedCategorieIds}
+              includeCandidaciesWithoutCategorie={
+                includeCandidaciesWithoutCategorie
+              }
+            />
+          </div>
+        )}
+
+        <div className="flex-1">
+          {emptyResult ? (
+            <p>Aucune candidature</p>
+          ) : (
+            <ul
+              data-testid="results"
+              className="my-0 flex list-none flex-col gap-5 pl-0"
+            >
+              {candidacies.rows.map((candidacy) => (
+                <li key={candidacy.id}>
+                  <CandidacyCard
+                    candidacy={candidacy}
+                    isMiddleNamesEnabled={isMiddleNamesEnabled}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
 
       <div className="flex mt-12 items-start">
         <Button

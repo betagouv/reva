@@ -72,6 +72,7 @@ test.describe("candidacy count card", () => {
                 vaeCollective_getCohorteVaeCollectiveById: {
                   id: cohorteVaeCollectiveId,
                   nom: "macohorte",
+                  categories: [],
                   candidacies: {
                     rows: [],
                     info: { totalRows: 0, totalPages: 0, currentPage: 1 },

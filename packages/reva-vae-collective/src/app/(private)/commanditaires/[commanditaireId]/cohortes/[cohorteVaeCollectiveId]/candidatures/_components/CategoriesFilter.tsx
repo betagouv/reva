@@ -3,8 +3,10 @@ import { Accordion } from "@codegouvfr/react-dsfr/Accordion";
 import { Checkbox } from "@codegouvfr/react-dsfr/Checkbox";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-export const CATEGORIE_SEARCH_PARAM = "categorie";
-export const WITHOUT_CATEGORIE_SEARCH_PARAM = "sansCategorie";
+import {
+  CATEGORIE_SEARCH_PARAM,
+  WITHOUT_CATEGORIE_SEARCH_PARAM,
+} from "./categoriesFilterSearchParams";
 
 type CategoriesFilterProps = {
   categories: { id: string; nom: string }[];
