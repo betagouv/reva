@@ -1,1 +1,1 @@
-clamav: gunicorn -w 1 -b $SCALINGO_PRIVATE_HOSTNAME:80 --timeout 1000 clamav_rest:app
+clamav: /app/clamav/bin/start.sh & exec gunicorn -w 1 -b $SCALINGO_PRIVATE_HOSTNAME:80 --timeout 1000 clamav_rest:app
