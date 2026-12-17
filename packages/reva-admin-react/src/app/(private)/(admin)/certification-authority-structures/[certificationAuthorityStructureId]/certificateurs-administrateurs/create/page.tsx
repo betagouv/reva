@@ -92,8 +92,6 @@ const CreateCertificationAuthorityPage = () => {
             className="col-span-2"
             nativeInputProps={{
               ...register("label"),
-              placeholder:
-                "[Nom de l’antenne du gestionnaire des candidatures]",
             }}
             state={errors.label ? "error" : "default"}
             stateRelatedMessage={errors.label?.message}
@@ -102,7 +100,6 @@ const CreateCertificationAuthorityPage = () => {
             label="Nom "
             nativeInputProps={{
               ...register("lastname"),
-              placeholder: "[Nom de la personne physique]",
             }}
             state={errors.lastname ? "error" : "default"}
             stateRelatedMessage={errors.lastname?.message}
@@ -111,7 +108,6 @@ const CreateCertificationAuthorityPage = () => {
             label="Prénom (Optionnel)"
             nativeInputProps={{
               ...register("firstname"),
-              placeholder: "[Prénom de la personne physique]",
             }}
             state={errors.firstname ? "error" : "default"}
             stateRelatedMessage={errors.firstname?.message}
@@ -120,8 +116,6 @@ const CreateCertificationAuthorityPage = () => {
             label="Adresse électronique de connexion"
             nativeInputProps={{
               ...register("email"),
-              placeholder:
-                "[Adresse électronique de la personne qui va se connecter(Administrateur)]",
             }}
             state={errors.email ? "error" : "default"}
             stateRelatedMessage={errors.email?.message}
