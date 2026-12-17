@@ -1,7 +1,7 @@
 import os
 
 
-DEFAULT_MAX_CONTENT_LENGTH = 30 * 1024 * 1024  # 15 Mb
+DEFAULT_MAX_CONTENT_LENGTH = 30 * 1024 * 1024  # 30 Mb
 
 
 class BaseConfig(object):
