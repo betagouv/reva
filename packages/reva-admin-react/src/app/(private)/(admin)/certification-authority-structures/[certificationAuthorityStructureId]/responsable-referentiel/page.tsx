@@ -184,6 +184,7 @@ const CertificationAuthorityStructureInformationsGeneralesPage = () => {
         <FormButtons
           backUrl={`/certification-authority-structures/${certificationAuthorityStructureId}`}
           formState={{ isDirty, isSubmitting }}
+          hideResetButton
         />
       </form>
     </div>
