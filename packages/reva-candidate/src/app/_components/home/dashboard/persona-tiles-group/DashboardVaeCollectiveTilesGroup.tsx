@@ -8,6 +8,7 @@ import { DossierValidationTile } from "../tiles/DossierValidationTile";
 import { ExperiencesTile } from "../tiles/ExperiencesTile";
 import { FeasibilityTile } from "../tiles/FeasibilityTile";
 import { GoalsTile } from "../tiles/GoalsTile";
+import { JuryResultTile } from "../tiles/JuryResultTile";
 import { OrganismTile } from "../tiles/OrganismTile";
 import { SubmitCandidacyTile } from "../tiles/SubmitCandidacyTile";
 import { TrainingTile } from "../tiles/TrainingTile";
@@ -102,6 +103,7 @@ export const DashboardVaeCollectiveTilesGroup = ({
             jury={candidacy.jury}
           />
         </div>
+        <JuryResultTile jury={candidacy.jury} />
       </DashboardTilesSection>
     </div>
   );

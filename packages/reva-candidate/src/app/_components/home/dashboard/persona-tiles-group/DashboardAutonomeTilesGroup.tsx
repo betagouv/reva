@@ -5,6 +5,7 @@ import { ExperiencesTile } from "../tiles/ExperiencesTile";
 import { FeasibilityTile } from "../tiles/FeasibilityTile";
 import { FormationsTile } from "../tiles/FormationsTile";
 import { GoalsTile } from "../tiles/GoalsTile";
+import { JuryResultTile } from "../tiles/JuryResultTile";
 import { TypeAccompagnementTile } from "../tiles/TypeAccompagnementTile";
 
 import { DashboardTilesSection } from "./DashboardTilesSection";
@@ -102,6 +103,7 @@ export const DashboardAutonomeTilesGroup = ({
             jury={candidacy.jury}
           />
         </div>
+        <JuryResultTile jury={candidacy.jury} />
       </DashboardTilesSection>
     </div>
   );
