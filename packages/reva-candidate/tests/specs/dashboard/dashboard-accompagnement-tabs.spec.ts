@@ -21,6 +21,13 @@ const certification = createCertificationEntity({
   codeRncp: "12345",
 });
 
+const candidacyTilesSection = (page: Page) =>
+  page
+    .getByRole("paragraph")
+    .filter({ hasText: "Compléter ma candidature" })
+    .locator("..")
+    .locator("..");
+
 const setupDashboard = async (
   page: Page,
   msw: MswFixture,
@@ -59,6 +66,9 @@ test.describe("Dashboard accompagnement tabs", () => {
     ).toHaveCount(0);
     await expect(page.getByTestId("certification-tile")).toBeVisible();
     await expect(page.getByTestId("dashboard-sidebar")).toBeVisible();
+    await expect(candidacyTilesSection(page)).toHaveClass(
+      /shadow-\[0px_6px_18px_0px_rgba\(0,0,18,0\.16\)\]/,
+    );
   });
 
   test("shows candidature and accompagnement tabs when ACCOMPAGNEMENT_V2 is active", async ({
@@ -79,6 +89,9 @@ test.describe("Dashboard accompagnement tabs", () => {
     ).toBeVisible();
     await expect(page.getByTestId("certification-tile")).toBeVisible();
     await expect(page.getByTestId("dashboard-sidebar")).toBeVisible();
+    await expect(candidacyTilesSection(page)).toHaveClass(
+      /shadow-\[0_2px_6px_0_rgba\(0,0,18,0\.16\)\]/,
+    );
 
     await dashboard.getByRole("tab", { name: "Accompagnement" }).click();
 
