@@ -149,7 +149,13 @@ const Dashboard = () => {
             candidacyDashboard
           )}
         </div>
-        <DashboardSidebar candidacy={candidacy} className="basis-1/3" />
+        <DashboardSidebar
+          candidacy={candidacy}
+          className="basis-1/3"
+          hideAccompagnementCard={
+            isAccompagnementV2Enabled && selectedTabId === "accompagnement"
+          }
+        />
       </div>
     </div>
   );

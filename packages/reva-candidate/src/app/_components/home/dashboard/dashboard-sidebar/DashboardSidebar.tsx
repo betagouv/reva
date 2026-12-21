@@ -10,9 +10,11 @@ import { NextActionTiles } from "./next-actions/NextActionTiles";
 export const DashboardSidebar = ({
   candidacy,
   className,
+  hideAccompagnementCard = false,
 }: {
   candidacy: CandidacyUseCandidateForDashboard;
   className?: string;
+  hideAccompagnementCard?: boolean;
 }) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -30,34 +32,35 @@ export const DashboardSidebar = ({
       data-testid="dashboard-sidebar"
     >
       <NextActionTiles candidacy={candidacy} />
-      <div className="mb-6 flex flex-col px-4 pb-2 pt-6 bg-dsfr-light-decisions-background-background-alt-blue-france shadow-[0_2px_6px_0_rgba(0,0,18,0.16)]">
-        <h6>
-          <span className="fr-icon--xl fr-icon-group-fill mr-2" />
-          Accompagnement
-        </h6>
+      {!hideAccompagnementCard && (
+        <div className="mb-6 flex flex-col px-4 py-6 bg-dsfr-light-decisions-background-background-alt-blue-france shadow-[0_2px_6px_0_rgba(0,0,18,0.16)]">
+          <h6>
+            <span className="fr-icon--xl fr-icon-group-fill mr-2" />
+            Accompagnement
+          </h6>
 
-        <div>
-          <p className="mb-2 font-bold">Besoin d’aide dans vos démarches ?</p>
-          <p className="mb-1">
-            Un expert de la VAE peut vous aider à rédiger vos dossiers, à
-            préparer votre passage devant le jury et vous guider à chaque étape
-            de votre parcours.
-          </p>
+          <div>
+            <p className="mb-2 font-bold">Besoin d’aide dans vos démarches ?</p>
+            <p className="mb-4">
+              Un expert de la VAE peut vous aider à rédiger vos dossiers, à
+              préparer votre passage devant le jury et vous guider à chaque
+              étape de votre parcours.
+            </p>
 
-          <hr />
-          <div className="flex items-center justify-between gap-4">
-            <Button onClick={openAccompagnementTab}>Faire une demande</Button>
+            <div className="flex items-center justify-between gap-4">
+              <Button onClick={openAccompagnementTab}>Faire une demande</Button>
 
-            <a
-              className="fr-link fr-icon-information-fill fr-link--icon-left"
-              href="https://vae.gouv.fr/savoir-plus/articles/qui-accompagne-a-la-vae/"
-              target="_blank"
-            >
-              En savoir plus
-            </a>
+              <a
+                className="fr-link fr-icon-information-fill fr-link--icon-left"
+                href="https://vae.gouv.fr/savoir-plus/articles/qui-accompagne-a-la-vae/"
+                target="_blank"
+              >
+                En savoir plus
+              </a>
+            </div>
           </div>
         </div>
-      </div>
+      )}
       <AppointmentTiles candidacy={candidacy} />
       <ContactTiles candidacy={candidacy} />
     </div>

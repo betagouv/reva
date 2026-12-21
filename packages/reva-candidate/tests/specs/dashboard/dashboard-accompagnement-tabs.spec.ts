@@ -21,6 +21,34 @@ const certification = createCertificationEntity({
   codeRncp: "12345",
 });
 
+const expectAccompagnementContent = async (page: Page) => {
+  const panel = page.getByRole("tabpanel", { name: "Accompagnement" });
+
+  await expect(
+    panel.getByText("Comment obtenir un accompagnement ?"),
+  ).toBeVisible();
+  await expect(
+    panel.getByText("Choisissez un accompagnateur directement sur France VAE."),
+  ).toBeVisible();
+  await expect(
+    panel.getByText(
+      "Définissez avec lui votre parcours, qui peut inclure un accompagnement et des formations.",
+    ),
+  ).toBeVisible();
+  await expect(
+    panel.getByText(
+      "Le financement se fait en dehors de France VAE. Vous pouvez par exemple mobiliser votre Compte Personnel de Formation.",
+    ),
+  ).toBeVisible();
+
+  const learnMoreLink = panel.getByRole("link", { name: "En savoir plus" });
+  await expect(learnMoreLink).toHaveAttribute(
+    "href",
+    "https://vae.gouv.fr/savoir-plus/articles/qui-accompagne-a-la-vae/",
+  );
+  await expect(learnMoreLink).toHaveAttribute("target", "_blank");
+};
+
 const candidacyTilesSection = (page: Page) =>
   page
     .getByRole("paragraph")
@@ -89,15 +117,21 @@ test.describe("Dashboard accompagnement tabs", () => {
     ).toBeVisible();
     await expect(page.getByTestId("certification-tile")).toBeVisible();
     await expect(page.getByTestId("dashboard-sidebar")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Faire une demande" }),
+    ).toBeVisible();
     await expect(candidacyTilesSection(page)).toHaveClass(
       /shadow-\[0_2px_6px_0_rgba\(0,0,18,0\.16\)\]/,
     );
 
     await dashboard.getByRole("tab", { name: "Accompagnement" }).click();
 
-    await expect(page.getByText("work in progress")).toBeVisible();
+    await expectAccompagnementContent(page);
     await expect(page).toHaveURL(/tab=accompagnement/);
     await expect(page.getByTestId("dashboard-sidebar")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Faire une demande" }),
+    ).toHaveCount(0);
   });
 
   test("opens the accompagnement tab from the sidebar request button", async ({
@@ -112,14 +146,6 @@ test.describe("Dashboard accompagnement tabs", () => {
 
     await setupDashboard(page, msw, candidacy, [ACCOMPAGNEMENT_V2]);
 
-    await page.getByRole("button", { name: "Faire une demande" }).click();
-
-    await expect(page).toHaveURL(/tab=accompagnement/);
-    await expect(
-      page.getByRole("tab", { name: "Accompagnement" }),
-    ).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByText("work in progress")).toBeVisible();
-
     const learnMoreLink = page.getByRole("link", { name: "En savoir plus" });
     await expect(learnMoreLink).toBeVisible();
     await expect(learnMoreLink).toHaveAttribute(
@@ -127,6 +153,17 @@ test.describe("Dashboard accompagnement tabs", () => {
       "https://vae.gouv.fr/savoir-plus/articles/qui-accompagne-a-la-vae/",
     );
     await expect(learnMoreLink).toHaveAttribute("target", "_blank");
+
+    await page.getByRole("button", { name: "Faire une demande" }).click();
+
+    await expect(page).toHaveURL(/tab=accompagnement/);
+    await expect(
+      page.getByRole("tab", { name: "Accompagnement" }),
+    ).toHaveAttribute("aria-selected", "true");
+    await expectAccompagnementContent(page);
+    await expect(
+      page.getByRole("button", { name: "Faire une demande" }),
+    ).toHaveCount(0);
   });
 
   test("opens the accompagnement tab from the tab query param", async ({
@@ -148,7 +185,10 @@ test.describe("Dashboard accompagnement tabs", () => {
     await expect(
       page.getByRole("tab", { name: "Accompagnement" }),
     ).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByText("work in progress")).toBeVisible();
+    await expectAccompagnementContent(page);
+    await expect(
+      page.getByRole("button", { name: "Faire une demande" }),
+    ).toHaveCount(0);
 
     await page.getByRole("tab", { name: "Candidature" }).click();
 
@@ -157,6 +197,9 @@ test.describe("Dashboard accompagnement tabs", () => {
       page.getByRole("tab", { name: "Candidature" }),
     ).toHaveAttribute("aria-selected", "true");
     await expect(page.getByTestId("certification-tile")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Faire une demande" }),
+    ).toBeVisible();
   });
 
   test("shows the vae collective dashboard in the candidature tab", async ({
