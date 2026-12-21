@@ -4,7 +4,7 @@ import {
   CandidacyTypeAccompagnement,
   Prisma,
 } from "@prisma/client";
-import { subYears } from "date-fns";
+import { subDays, subHours, subYears } from "date-fns";
 
 import { prismaClient } from "@/prisma/client";
 import { createCandidacyHelper } from "@/test/helpers/entities/create-candidacy-helper";
@@ -16,12 +16,31 @@ import { deleteInactiveCandidatesDraftCandidacies } from "./deleteInactiveCandid
 const FOUR_YEARS_AGO = subYears(new Date(), 4);
 const ONE_YEAR_AGO = subYears(new Date(), 1);
 
-const createInactiveCandidate = (candidateArgs?: Partial<Candidate>) =>
-  createCandidateHelper({
+// By default, the candidate received its 24h deletion warning 2 days ago
+const createInactiveCandidate = async (
+  candidateArgs?: Partial<Candidate>,
+  {
+    oneDayWarningSentAt = subDays(new Date(), 2),
+  }: {
+    oneDayWarningSentAt?: Date | null;
+  } = {},
+) => {
+  const candidate = await createCandidateHelper({
     createdAt: FOUR_YEARS_AGO,
     lastLoginViaPasswordAt: FOUR_YEARS_AGO,
     ...candidateArgs,
   });
+  if (oneDayWarningSentAt) {
+    await prismaClient.candidateDeletionWarning.create({
+      data: {
+        candidateId: candidate.id,
+        timeBeforeDeletion: "ONE_DAY",
+        sentAt: oneDayWarningSentAt,
+      },
+    });
+  }
+  return candidate;
+};
 
 const createCandidacyForCandidate = ({
   candidateId,
@@ -136,6 +155,55 @@ describe("deleteInactiveCandidatesDraftCandidacies", () => {
 
     test("only deletes the draft candidacies of an inactive candidate", async () => {
       const candidate = await createInactiveCandidate();
+      const draftCandidacy = await createCandidacyForCandidate({
+        candidateId: candidate.id,
+      });
+      const sentCandidacy = await createCandidacyForCandidate({
+        candidateId: candidate.id,
+        status: "VALIDATION",
+        sentAt: FOUR_YEARS_AGO,
+      });
+
+      const { deletedCandidacyIds } =
+        await deleteInactiveCandidatesDraftCandidacies();
+
+      expect(deletedCandidacyIds).toEqual([draftCandidacy.id]);
+      expect(await candidacyExists(sentCandidacy.id)).toBe(true);
+    });
+  });
+
+  describe("deletion warning", () => {
+    test.each<[string, Date | null]>([
+      ["was not warned", null],
+      ["was warned less than 24h ago", subHours(new Date(), 12)],
+      [
+        "was only warned during a previous inactivity cycle",
+        subYears(new Date(), 5),
+      ],
+    ])(
+      "keeps the draft candidacy of a candidate whose account is to be deleted and who %s",
+      async (_: string, oneDayWarningSentAt: Date | null) => {
+        const candidate = await createInactiveCandidate(
+          {},
+          { oneDayWarningSentAt },
+        );
+        const candidacy = await createCandidacyForCandidate({
+          candidateId: candidate.id,
+        });
+
+        const { deletedCandidacyIds } =
+          await deleteInactiveCandidatesDraftCandidacies();
+
+        expect(deletedCandidacyIds).toEqual([]);
+        expect(await candidacyExists(candidacy.id)).toBe(true);
+      },
+    );
+
+    test("deletes the draft candidacy of an unwarned candidate who keeps its account thanks to a sent candidacy", async () => {
+      const candidate = await createInactiveCandidate(
+        {},
+        { oneDayWarningSentAt: null },
+      );
       const draftCandidacy = await createCandidacyForCandidate({
         candidateId: candidate.id,
       });

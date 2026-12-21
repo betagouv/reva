@@ -1,7 +1,8 @@
-import { subYears } from "date-fns";
+import { subDays, subYears } from "date-fns";
 
 import {
   CANDIDATE_INACTIVITY_PERIOD_IN_YEARS,
+  getCurrentInactivityCycleDeletionWarnings,
   inactiveCandidateSinceWhereClause,
 } from "@/modules/candidate/utils/inactiveCandidates";
 import { logger } from "@/modules/shared/logger/logger";
@@ -20,27 +21,55 @@ const chunk = <T>(items: T[], size: number): T[][] =>
 
 /**
  * Hard deletes the draft candidacies of candidates inactive for CANDIDATE_INACTIVITY_PERIOD_IN_YEARS years.
+ * When all the candidacies of a candidate are drafts, its whole account is to be deleted:
+ * its drafts are only deleted once its 24h deletion warning email was sent at least 24h ago
+ * during the current inactivity cycle.
  * Deletion runs by chunks: a failing chunk is logged and does not stop the others.
  */
 export const deleteInactiveCandidatesDraftCandidacies = async () => {
-  const inactivityThreshold = subYears(
-    new Date(),
-    CANDIDATE_INACTIVITY_PERIOD_IN_YEARS,
-  );
+  const now = new Date();
+  const oneDayAgo = subDays(now, 1);
 
   const draftCandidacies = await prismaClient.candidacy.findMany({
     where: {
       ...draftCandidacyWhereClause,
-      candidate: inactiveCandidateSinceWhereClause(inactivityThreshold),
+      candidate: inactiveCandidateSinceWhereClause(
+        subYears(now, CANDIDATE_INACTIVITY_PERIOD_IN_YEARS),
+      ),
     },
-    select: { id: true },
+    select: {
+      id: true,
+      candidate: {
+        select: {
+          createdAt: true,
+          lastLoginViaPasswordAt: true,
+          lastLoginViaMagicLinkAt: true,
+          lastLoginViaFranceConnectAt: true,
+          deletionWarnings: { where: { timeBeforeDeletion: "ONE_DAY" } },
+          candidacies: {
+            where: { NOT: draftCandidacyWhereClause },
+            select: { id: true },
+            take: 1,
+          },
+        },
+      },
+    },
   });
+
+  const deletableDraftCandidacies = draftCandidacies.filter(
+    ({ candidate }) =>
+      // The candidate keeps its account: it is not warned
+      candidate.candidacies.length > 0 ||
+      getCurrentInactivityCycleDeletionWarnings(candidate).some(
+        (warning) => warning.sentAt <= oneDayAgo,
+      ),
+  );
 
   const deletedCandidacyIds: string[] = [];
   const failedCandidacyIds: string[] = [];
 
   for (const candidacyIds of chunk(
-    draftCandidacies.map((candidacy) => candidacy.id),
+    deletableDraftCandidacies.map((candidacy) => candidacy.id),
     DELETION_CHUNK_SIZE,
   )) {
     try {
@@ -57,6 +86,8 @@ export const deleteInactiveCandidatesDraftCandidacies = async () => {
 
   logger.info(
     {
+      notYetWarnedCandidatesDraftCandidaciesCount:
+        draftCandidacies.length - deletableDraftCandidacies.length,
       deletedCandidaciesCount: deletedCandidacyIds.length,
       failedCandidaciesCount: failedCandidacyIds.length,
       deletedCandidacyIds,
