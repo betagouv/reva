@@ -57,6 +57,11 @@ export const CategoriesList = ({
           },
         ]}
       >
+        <p>Des candidats ont déjà choisis cette catégorie.</p>
+        <p>
+          Il leur sera demandé de sélectionner une nouvelle catégorie à la
+          prochaine ouverture de leur candidature depuis leur espace.
+        </p>
         <p>Souhaitez-vous supprimer cette catégorie ?</p>
       </modal.Component>
       <ul className="fr-raw-list" data-testid="categories-list">
