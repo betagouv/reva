@@ -191,6 +191,9 @@ export default async function CohortePage({
         readonly={organismCardreadonly}
         certificationSelected={certificationSelected}
       />
+
+      <hr className="mt-8 pb-1" />
+
       {showAccessRightsCard && (
         <AccessRightsCard
           className="mt-8"
@@ -204,8 +207,8 @@ export default async function CohortePage({
           hasCategories={!!cohorte.categories.length}
         />
       )}
-      <hr className="mt-8 mb-2" />
       <RegistrationCodeCard
+        className="mt-8"
         codeInscription={cohorte.codeInscription}
         commanditaireId={commanditaireId}
         cohorteVaeCollectiveId={cohorteVaeCollectiveId}
