@@ -462,6 +462,7 @@ model Candidate {
   vulnerabilityIndicator               VulnerabilityIndicator?        @relation(fields: [vulnerabilityIndicatorId], references: [id])
   vulnerabilityIndicatorId             String?                        @map("vulnerability_indicator_id") @db.Uuid
   candidacies                          Candidacy[]
+  deletionWarnings                     CandidateDeletionWarning[]
   createdAt                            DateTime                       @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                            DateTime?                      @map("updated_at") @db.Timestamptz(6)
   passwordUpdatedAt                    DateTime?                      @map("password_updated_at") @db.Timestamptz(6)
@@ -2315,6 +2316,23 @@ model AccountAnonymizationWarning {
 
   @@index([accountId])
   @@map("account_anonymization_warning")
+}
+
+enum TimeBeforeCandidateDeletion {
+  SIX_WEEKS
+  TWO_WEEKS
+  ONE_DAY
+}
+
+model CandidateDeletionWarning {
+  id                 String                      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  candidateId        String                      @map("candidate_id") @db.Uuid
+  candidate          Candidate                   @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  timeBeforeDeletion TimeBeforeCandidateDeletion @map("time_before_deletion")
+  sentAt             DateTime                    @default(now()) @map("sent_at") @db.Timestamptz(6)
+
+  @@index([candidateId])
+  @@map("candidate_deletion_warning")
 }
 
 enum PermissionVaeCollective {
