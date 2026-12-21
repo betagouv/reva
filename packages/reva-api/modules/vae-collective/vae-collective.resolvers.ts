@@ -1,6 +1,7 @@
 import { RoleVaeCollective } from "@prisma/client";
 
 import {
+  hasAdminOrGestionnaireOrSousCompteVaeCollectiveRole,
   isAdmin,
   isAdminOrGestionnaireOrSousCompteOfCommanditaireVaeCollective,
   isAdminOrGestionnaireOrSousCompteOfCommanditaireVaeCollectiveOrCandidate,
@@ -10,6 +11,7 @@ import { withPolicies } from "@/modules/shared/security/withPolicies";
 
 import { getAccountById } from "../account/features/getAccount";
 import { getCandidaciesByCohorteId } from "../candidacy/features/getCandidaciesByCohorteId";
+import { getCandidacyCountByCategorieCohorteVaeCollectiveId } from "../candidacy/features/getCandidacyCountByCategorieCohorteVaeCollectiveId";
 import { getCandidacyCountByCohorteId } from "../candidacy/features/getCandidacyCountByCohorteId";
 import { getOrganismById } from "../organism/features/getOrganism";
 import { getCertificationById } from "../referential/features/getCertificationById";
@@ -83,6 +85,16 @@ const unsafeResolvers = {
     ) => getCandidaciesByCohorteId({ cohorteVaeCollectiveId, ...params }),
     categories: async ({ id: cohorteVaeCollectiveId }: { id: string }) =>
       getCategoriesByCohorteId({ cohorteVaeCollectiveId }),
+  },
+  CategorieCohorteVaeCollective: {
+    candidacyCount: async ({
+      id: categorieCohorteVaeCollectiveId,
+    }: {
+      id: string;
+    }) =>
+      getCandidacyCountByCategorieCohorteVaeCollectiveId({
+        categorieCohorteVaeCollectiveId,
+      }),
   },
   CertificationCohorteVaeCollective: {
     certification: async ({ certificationId }: { certificationId: string }) =>
@@ -443,6 +455,11 @@ export const vaeCollectiveResolvers = withPolicies(unsafeResolvers, {
     candidacies: isAdminOrGestionnaireOrSousCompteOfCommanditaireVaeCollective,
     categories:
       isAdminOrGestionnaireOrSousCompteOfCommanditaireVaeCollectiveOrCandidate,
+  },
+  CategorieCohorteVaeCollective: {
+    // Uniquement accessible via CohorteVaeCollective.categories, déjà protégé ci-dessus.
+    // Le rôle candidat est exclu : un candidat n'a pas à connaître le nombre de candidatures.
+    candidacyCount: hasAdminOrGestionnaireOrSousCompteVaeCollectiveRole,
   },
   CertificationCohorteVaeCollective: {
     // Uniquement accessible via certificationCohorteVaeCollectives, déjà protégé ci-dessus.

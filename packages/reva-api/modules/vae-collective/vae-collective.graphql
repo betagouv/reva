@@ -21,6 +21,7 @@ type CohorteVaeCollective {
 type CategorieCohorteVaeCollective {
   id: ID!
   nom: String!
+  candidacyCount: Int!
 }
 
 enum CohorteVaeCollectiveStatus {
