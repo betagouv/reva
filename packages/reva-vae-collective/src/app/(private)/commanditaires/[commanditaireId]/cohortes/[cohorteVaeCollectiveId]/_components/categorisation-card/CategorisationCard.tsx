@@ -13,6 +13,7 @@ export const CategorisationCard = ({
   <Card
     data-testid="categorisation-card"
     className={className}
+    classes={{ desc: "max-w-[800px]" }}
     title={
       <span className="flex gap-2 items-center">
         <span className="fr-icon-filter-fill" />

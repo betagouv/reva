@@ -69,6 +69,7 @@ export const GenerateCohorteCodeInscriptionButton = ({
       <Tile
         title="Générez le code d’accès à la cohorte"
         small
+        classes={{ desc: "max-w-[800px]" }}
         pictogram={
           <Image
             src="/vae-collective/images/pictograms/internet.svg"
