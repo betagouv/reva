@@ -167,6 +167,11 @@ export const isAdminOrGestionnaireOrSousCompteOfCommanditaireVaeCollective = [
   ),
 ];
 
+// Role-only check: use it only on fields whose parent already checked the commanditaire ownership.
+export const hasAdminOrGestionnaireOrSousCompteVaeCollectiveRole = [
+  hasRole(["admin", "manage_vae_collective", "sous_compte_vae_collective"]),
+];
+
 export const isAdminOrGestionnaireOrSousCompteOfCommanditaireVaeCollectiveOrCandidate =
   [
     hasRole([
