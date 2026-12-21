@@ -8,6 +8,7 @@ export const RegistrationCodeCard = ({
   cohorteVaeCollectiveId,
   nomCohorte,
   aapLabel,
+  className = "",
   disabled,
   readonly,
 }: {
@@ -16,12 +17,13 @@ export const RegistrationCodeCard = ({
   cohorteVaeCollectiveId: string;
   nomCohorte: string;
   aapLabel: string;
+  className?: string;
   disabled?: boolean;
   readonly?: boolean;
 }) => {
   if (codeInscription || readonly) {
     return (
-      <div className="flex flex-col gap-4">
+      <div className={`flex flex-col gap-4 ${className}`}>
         <p className="text-lg mb-0">
           Afin de permettre à vos candidats de s’inscrire à cette cohorte, nous
           vous invitons à leur transmettre ce code. Ils pourront le renseigner
@@ -59,6 +61,7 @@ export const RegistrationCodeCard = ({
   } else {
     return (
       <GenerateCohorteCodeInscriptionButton
+        className={className}
         commanditaireId={commanditaireId}
         cohorteVaeCollectiveId={cohorteVaeCollectiveId}
         nomCohorte={nomCohorte}

@@ -15,12 +15,14 @@ export const GenerateCohorteCodeInscriptionButton = ({
   cohorteVaeCollectiveId,
   nomCohorte,
   aapLabel,
+  className = "",
   disabled,
 }: {
   commanditaireId: string;
   cohorteVaeCollectiveId: string;
   nomCohorte: string;
   aapLabel: string;
+  className?: string;
   disabled?: boolean;
 }) => {
   const onConfirmButtonClick = () =>
@@ -67,6 +69,7 @@ export const GenerateCohorteCodeInscriptionButton = ({
         </div>
       </modal.Component>
       <Tile
+        className={className}
         title="Générez le code d’accès à la cohorte"
         small
         classes={{ desc: "max-w-[800px]" }}
