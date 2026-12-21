@@ -1,5 +1,7 @@
-import { Prisma } from "@prisma/client";
-import { max } from "date-fns";
+import { CandidateDeletionWarning, Prisma } from "@prisma/client";
+import { addYears, max } from "date-fns";
+
+import { draftCandidacyWhereClause } from "@/modules/candidacy/utils/draftCandidacy";
 
 export const CANDIDATE_INACTIVITY_PERIOD_IN_YEARS = 3;
 
@@ -26,6 +28,37 @@ export const getCandidateLastActivityDate = ({
     lastLoginViaMagicLinkAt ?? 0,
     lastLoginViaFranceConnectAt ?? 0,
   ]);
+
+export const getCandidateScheduledDeletionDate = (
+  candidate: CandidateActivityDates,
+) =>
+  addYears(
+    getCandidateLastActivityDate(candidate),
+    CANDIDATE_INACTIVITY_PERIOD_IN_YEARS,
+  );
+
+/**
+ * Deletion warnings sent during the current inactivity cycle.
+ * A warning sent before the last activity belongs to a previous cycle and is ignored.
+ */
+export const getCurrentInactivityCycleDeletionWarnings = (
+  candidate: CandidateActivityDates & {
+    deletionWarnings: CandidateDeletionWarning[];
+  },
+) => {
+  const lastActivityDate = getCandidateLastActivityDate(candidate);
+  return candidate.deletionWarnings.filter(
+    (warning) => warning.sentAt >= lastActivityDate,
+  );
+};
+
+/**
+ * Prisma filter for candidates whose whole account is deleted once inactive:
+ * all their candidacies are drafts, or they have none.
+ */
+export const fullyDeletableCandidateWhereClause: Prisma.CandidateWhereInput = {
+  candidacies: { every: draftCandidacyWhereClause },
+};
 
 /**
  * Prisma filter for candidates whose creation and last logins are all before the given date.

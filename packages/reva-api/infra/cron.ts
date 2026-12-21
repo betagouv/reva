@@ -11,6 +11,7 @@ import { deleteExpiredAccountEmailOtps } from "@/modules/account/features/delete
 import { disableInactiveAccounts } from "@/modules/account/features/disableInactiveAccounts";
 import { sendDisabledAccountsAnonymizationWarningEmails } from "@/modules/account/features/sendDisabledAccountsAnonymizationWarningEmails";
 import { sendInactiveAccountsDisablingWarningEmails } from "@/modules/account/features/sendInactiveAccountsDisablingWarningEmails";
+import { sendInactiveCandidatesDeletionWarningEmails } from "@/modules/candidate/features/sendInactiveCandidatesDeletionWarningEmails";
 import { sendReminderToAAPForMissingSwornStatement } from "@/modules/feasibility/dematerialized-feasibility-file/features/sendReminderToAAPForMissingSwornStatement";
 import { deleteExpiredPendingSubscriptionRequests } from "@/modules/subscription/features/deleteExpiredPendingSubscriptionRequests";
 import { detectAndFlagDeadLinks } from "@/scripts/detectAndFlagDeadLinks";
@@ -387,6 +388,28 @@ CronJob.from({
         logger.info("Running ANONYMIZE_DISABLED_ACCOUNTS batch");
         await anonymizeDisabledAccounts();
         await deleteExpiredPendingSubscriptionRequests();
+      },
+    }),
+  start: true,
+  timeZone: "Europe/Paris",
+});
+
+// Mails d'avertissement 6 semaines, 2 semaines et 24h avant la suppression des comptes candidats
+// inactifs depuis 3 ans dont toutes les candidatures sont en brouillon.
+// Exécuté avant la suppression pour que les mails 24h de la veille aient plus de 24h
+CronJob.from({
+  cronTime:
+    process.env
+      .BATCH_SEND_INACTIVE_CANDIDATES_DELETION_WARNING_EMAILS_CRONTIME ||
+    EVERY_DAY_AT_1_AM,
+  onTick: () =>
+    runBatchIfActive({
+      batchKey: "SEND_INACTIVE_CANDIDATES_DELETION_WARNING_EMAILS",
+      batchCallback: async () => {
+        logger.info(
+          "Running SEND_INACTIVE_CANDIDATES_DELETION_WARNING_EMAILS batch",
+        );
+        await sendInactiveCandidatesDeletionWarningEmails();
       },
     }),
   start: true,
