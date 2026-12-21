@@ -1,3 +1,4 @@
+import { deleteCandidacyNonCascadingRelations } from "@/modules/candidacy/utils/deleteCandidacyNonCascadingRelations";
 import { getKeycloakAdmin } from "@/modules/shared/auth/getKeycloakAdmin";
 import { logger } from "@/modules/shared/logger/logger";
 import { prismaClient } from "@/prisma/client";
@@ -66,42 +67,8 @@ export const deleteFranceConnectSandboxCandidates = async ({
       // relations de Candidacy qui n'ont pas de onDelete: Cascade afin que le
       // delete du Candidate cascade sans erreur de contrainte.
       await prismaClient.$transaction([
-        prismaClient.fundingRequestBatch.deleteMany({
-          where: {
-            fundingRequest: { candidacy: { candidateId: candidate.id } },
-          },
-        }),
-        prismaClient.fundingRequestBatchUnifvae.deleteMany({
-          where: {
-            fundingRequest: { candidacy: { candidateId: candidate.id } },
-          },
-        }),
-        prismaClient.fundingRequest.deleteMany({
-          where: { candidacy: { candidateId: candidate.id } },
-        }),
-        prismaClient.fundingRequestUnifvae.deleteMany({
-          where: { candidacy: { candidateId: candidate.id } },
-        }),
-        prismaClient.paymentRequestBatch.deleteMany({
-          where: {
-            paymentRequest: { candidacy: { candidateId: candidate.id } },
-          },
-        }),
-        prismaClient.paymentRequestBatchUnifvae.deleteMany({
-          where: {
-            paymentRequestUnifvae: {
-              candidacy: { candidateId: candidate.id },
-            },
-          },
-        }),
-        prismaClient.paymentRequest.deleteMany({
-          where: { candidacy: { candidateId: candidate.id } },
-        }),
-        prismaClient.paymentRequestUnifvae.deleteMany({
-          where: { candidacy: { candidateId: candidate.id } },
-        }),
-        prismaClient.candidacyCandidateInfo.deleteMany({
-          where: { candidacy: { candidateId: candidate.id } },
+        ...deleteCandidacyNonCascadingRelations({
+          candidateId: candidate.id,
         }),
         prismaClient.candidate.delete({ where: { id: candidate.id } }),
       ]);
