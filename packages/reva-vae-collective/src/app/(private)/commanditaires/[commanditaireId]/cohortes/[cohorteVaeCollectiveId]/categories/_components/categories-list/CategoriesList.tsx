@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { deleteCategorie } from "../../actions";
 
-type Categorie = { id: string; nom: string };
+type Categorie = { id: string; nom: string; candidacyCount: number };
 
 const modal = createModal({
   id: "confirm-categorie-deletion",
@@ -26,18 +26,25 @@ export const CategoriesList = ({
     null,
   );
 
-  const handleDeleteButtonClick = (categorie: Categorie) => {
-    setCategorieToDelete(categorie);
-    modal.open();
+  const deleteCategorieById = (categorieCohorteVaeCollectiveId: string) =>
+    deleteCategorie({
+      commanditaireVaeCollectiveId: commanditaireId,
+      cohorteVaeCollectiveId,
+      categorieCohorteVaeCollectiveId,
+    });
+
+  const handleDeleteButtonClick = async (categorie: Categorie) => {
+    if (categorie.candidacyCount > 0) {
+      setCategorieToDelete(categorie);
+      modal.open();
+      return;
+    }
+    await deleteCategorieById(categorie.id);
   };
 
   const handleConfirmButtonClick = async () => {
     if (categorieToDelete) {
-      await deleteCategorie({
-        commanditaireVaeCollectiveId: commanditaireId,
-        cohorteVaeCollectiveId,
-        categorieCohorteVaeCollectiveId: categorieToDelete.id,
-      });
+      await deleteCategorieById(categorieToDelete.id);
     }
   };
 

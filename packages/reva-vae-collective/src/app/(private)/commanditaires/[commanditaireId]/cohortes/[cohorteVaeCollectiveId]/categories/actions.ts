@@ -22,6 +22,7 @@ const getCohorteByIdQuery = graphql(`
       categories {
         id
         nom
+        candidacyCount
       }
     }
   }

@@ -14,15 +14,17 @@ const cohorteVaeCollectiveId = "0eda2cbf-78ae-47af-9f28-34d05f972712";
 const cohortePageUrl = `/vae-collective/commanditaires/${commanditaireId}/cohortes/${cohorteVaeCollectiveId}`;
 const pageUrl = `${cohortePageUrl}/categories`;
 
-type Categorie = { id: string; nom: string };
+type Categorie = { id: string; nom: string; candidacyCount: number };
 
 const categorieA = {
   id: "c2f8a8f4-1d2e-4b5a-9c3d-7e6f5a4b3c2d",
   nom: "Filiale A",
+  candidacyCount: 2,
 };
 const categorieB = {
   id: "d3a9b9a5-2e3f-4c6b-8d4e-8f7a6b5c4d3e",
   nom: "Filiale B",
+  candidacyCount: 0,
 };
 
 // Stateful handlers, so that the page reflects the mutations when it is revalidated.
@@ -45,6 +47,7 @@ const statefulCategoriesHandlers = (initialCategories: Categorie[]) => {
       const categorie = {
         id: `new-categorie-${categories.length}`,
         nom: variables.nomCategorie,
+        candidacyCount: 0,
       };
       categories = [...categories, categorie];
       return HttpResponse.json({
@@ -198,7 +201,23 @@ test.describe("systeme categorisation page", () => {
       ],
     });
 
-    test("it should delete the category once confirmed in the modal", async ({
+    test("it should delete a category without candidacies without displaying the modal", async ({
+      page,
+    }) => {
+      await login({ page, role: "gestionnaireVaeCollective" });
+      await page.goto(pageUrl);
+
+      await page.getByRole("button", { name: "Supprimer Filiale B" }).click();
+
+      await expect(
+        page.getByTestId("categories-list").getByRole("listitem"),
+      ).toHaveText(["Filiale A"]);
+      await expect(
+        page.getByRole("heading", { name: "Supprimer “Filiale B”" }),
+      ).toBeHidden();
+    });
+
+    test("it should delete a category with candidacies once confirmed in the modal", async ({
       page,
     }) => {
       await login({ page, role: "gestionnaireVaeCollective" });
