@@ -4,6 +4,7 @@ import { isCandidacyStatusEqualOrAbove } from "@/utils/isCandidacyStatusEqualOrA
 
 import { CandidacyUseCandidateForDashboard } from "../dashboard.hooks";
 import { CertificationTile } from "../tiles/CertificationTile";
+import { CertificationTileV2 } from "../tiles/CertificationTileV2";
 import { DossierValidationTile } from "../tiles/DossierValidationTile";
 import { ExperiencesTile } from "../tiles/ExperiencesTile";
 import { FeasibilityTile } from "../tiles/FeasibilityTile";
@@ -43,6 +44,7 @@ export const DashboardVaeCollectiveTilesGroup = ({
 
   return (
     <div className={`flex flex-col gap-y-8 ${className || ""}`}>
+      <CertificationTileV2 candidacy={candidacy} />
       <DashboardTilesSection
         title="Compléter ma candidature"
         icon="fr-icon-ball-pen-line"

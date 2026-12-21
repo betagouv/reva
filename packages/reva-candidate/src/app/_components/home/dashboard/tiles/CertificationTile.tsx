@@ -1,5 +1,7 @@
 import Tile from "@codegouvfr/react-dsfr/Tile";
 
+import { useFeatureFlipping } from "@/components/feature-flipping/featureFlipping";
+
 import { IncompleteBadge } from "./IncompleteBadge";
 
 export const CertificationTile = ({
@@ -9,6 +11,13 @@ export const CertificationTile = ({
   selectedCertificationId?: string | null;
   readOnly?: boolean;
 }) => {
+  const { isFeatureActive } = useFeatureFlipping();
+  const isAccompagnementV2Enabled = isFeatureActive("ACCOMPAGNEMENT_V2");
+
+  if (isAccompagnementV2Enabled) {
+    return null;
+  }
+
   const hasCertification = !!selectedCertificationId;
   const href = hasCertification
     ? `./certification/${selectedCertificationId}`

@@ -93,6 +93,7 @@ test.describe("Dashboard accompagnement tabs", () => {
       dashboard.getByRole("tab", { name: "Accompagnement" }),
     ).toHaveCount(0);
     await expect(page.getByTestId("certification-tile")).toBeVisible();
+    await expect(page.getByTestId("certification-tile-v2")).toHaveCount(0);
     await expect(page.getByTestId("dashboard-sidebar")).toBeVisible();
     await expect(candidacyTilesSection(page)).toHaveClass(
       /shadow-\[0px_6px_18px_0px_rgba\(0,0,18,0\.16\)\]/,
@@ -115,7 +116,13 @@ test.describe("Dashboard accompagnement tabs", () => {
     await expect(
       dashboard.getByRole("tab", { name: "Candidature" }),
     ).toBeVisible();
-    await expect(page.getByTestId("certification-tile")).toBeVisible();
+    await expect(page.getByTestId("certification-tile")).toHaveCount(0);
+    await expect(page.getByTestId("certification-tile-v2")).toBeVisible();
+    await expect(
+      page
+        .getByTestId("certification-tile-v2")
+        .getByText("Consulter ou modifier la certification sélectionnée"),
+    ).toBeVisible();
     await expect(page.getByTestId("dashboard-sidebar")).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Faire une demande" }),
@@ -196,7 +203,8 @@ test.describe("Dashboard accompagnement tabs", () => {
     await expect(
       page.getByRole("tab", { name: "Candidature" }),
     ).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByTestId("certification-tile")).toBeVisible();
+    await expect(page.getByTestId("certification-tile")).toHaveCount(0);
+    await expect(page.getByTestId("certification-tile-v2")).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Faire une demande" }),
     ).toBeVisible();

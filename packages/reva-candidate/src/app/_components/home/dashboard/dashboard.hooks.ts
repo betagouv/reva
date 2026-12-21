@@ -44,6 +44,10 @@ const GET_CANDIDACY_BY_ID_FOR_DASHBOARD = graphql(`
         id
         label
         codeRncp
+        certificationAuthorityStructure {
+          id
+          label
+        }
       }
       goals {
         id
