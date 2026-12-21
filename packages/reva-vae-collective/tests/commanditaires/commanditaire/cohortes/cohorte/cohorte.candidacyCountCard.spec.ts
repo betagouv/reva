@@ -15,14 +15,17 @@ const commanditaireId = "115c2693-b625-491b-8b91-c7b3875d86a0";
 const cohorteVaeCollectiveId = "0eda2cbf-78ae-47af-9f28-34d05f972712";
 const cohortePageUrl = `/vae-collective/commanditaires/${commanditaireId}/cohortes/${cohorteVaeCollectiveId}`;
 
-const mockGetCohorteByIdForCohortePage = (candidacyCount: number) =>
+const mockGetCohorteByIdForCohortePage = (
+  candidacyCount: number,
+  status: "BROUILLON" | "PUBLIE" = "PUBLIE",
+) =>
   fvae.query("getCohorteByIdForCohortePage", () => {
     return HttpResponse.json({
       data: {
         vaeCollective_getCohorteVaeCollectiveById: {
           id: cohorteVaeCollectiveId,
           nom: "macohorte",
-          status: "BROUILLON",
+          status,
           categories: [],
           certificationCohorteVaeCollectives: [],
           candidacyCount,
@@ -115,6 +118,30 @@ test.describe("candidacy count card", () => {
         .click();
 
       await expect(page).toHaveURL(`${cohortePageUrl}/candidatures`);
+    });
+  });
+
+  test.describe("when the cohorte is not published", () => {
+    test.use({
+      mswHandlers: [
+        [
+          mockGetCohorteByIdForCohortePage(3, "BROUILLON"),
+          mockQueryActiveFeatures(),
+          mockQueryGetUserPermissions(["MODIFIER_COHORTE"]),
+        ],
+        { scope: "test" },
+      ],
+    });
+
+    test("the card should not be displayed", async ({ page }) => {
+      await login({ page, role: "gestionnaireVaeCollective" });
+
+      await page.goto(cohortePageUrl);
+
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "macohorte",
+      );
+      await expect(page.getByTestId("candidacy-count-card")).toHaveCount(0);
     });
   });
 });

@@ -217,10 +217,12 @@ export default async function CohortePage({
         disabled={!organismSelected}
         readonly={registrationCodeCardreadonly}
       />
-      <CandidacyCountCard
-        candidacyCount={cohorte.candidacyCount}
-        candidaturesHref={`/commanditaires/${commanditaireId}/cohortes/${cohorteVaeCollectiveId}/candidatures`}
-      />
+      {cohorte.status === "PUBLIE" && (
+        <CandidacyCountCard
+          candidacyCount={cohorte.candidacyCount}
+          candidaturesHref={`/commanditaires/${commanditaireId}/cohortes/${cohorteVaeCollectiveId}/candidatures`}
+        />
+      )}
       {cohorte.status === "BROUILLON" && canDeleteCohorte && (
         <DeleteCohorteButton
           commanditaireId={commanditaireId}
