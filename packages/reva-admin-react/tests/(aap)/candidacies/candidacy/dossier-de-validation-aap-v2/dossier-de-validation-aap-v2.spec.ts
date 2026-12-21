@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { addDays, format } from "date-fns";
 import {
   expect,
   graphql,
@@ -19,8 +19,9 @@ const V2_PATH = `/admin2/candidacies/${CANDIDACY_ID}/dossier-de-validation-aap-v
 const LEGACY_PATH = `/admin2/candidacies/${CANDIDACY_ID}/dossier-de-validation-aap/`;
 const MENU_URL = `https://vae.gouv.fr/admin2/candidacies/${CANDIDACY_ID}/dossier-de-validation-aap`;
 
-const ESTIMATED_DATE = "2026-12-15";
-const UPDATED_ESTIMATED_DATE = "2026-12-20";
+// Relative to today: the date input rejects past dates (min = today)
+const ESTIMATED_DATE = format(addDays(new Date(), 30), "yyyy-MM-dd");
+const UPDATED_ESTIMATED_DATE = format(addDays(new Date(), 60), "yyyy-MM-dd");
 const SIGNALED_AT = new Date(2026, 3, 2, 12).getTime();
 const PREVIOUS_SIGNALED_AT = new Date(2026, 0, 15, 12).getTime();
 const SESSION_AT = new Date(2026, 3, 20, 12).getTime();
