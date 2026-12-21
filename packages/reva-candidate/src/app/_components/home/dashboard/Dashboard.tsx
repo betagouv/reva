@@ -1,4 +1,5 @@
 import { Tabs } from "@codegouvfr/react-dsfr/Tabs";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 
 import { useFeatureFlipping } from "@/components/feature-flipping/featureFlipping";
@@ -15,6 +16,11 @@ const Dashboard = () => {
   const { isFeatureActive } = useFeatureFlipping();
   const isCandidateDropOutV2Enabled = isFeatureActive("CANDIDATE_DROP_OUT_V2");
   const isAccompagnementV2Enabled = isFeatureActive("ACCOMPAGNEMENT_V2");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const selectedTabId =
+    searchParams.get("tab") === "accompagnement" ? "accompagnement" : "defaut";
 
   const { candidacy, candidacyAlreadySubmitted, archiveCandidacy } =
     useCandidacyForDashboard();
@@ -114,20 +120,31 @@ const Dashboard = () => {
         <div className="basis-2/3 flex flex-col gap-8">
           {isAccompagnementV2Enabled ? (
             <Tabs
+              selectedTabId={selectedTabId}
+              onTabChange={(tabId) => {
+                const params = new URLSearchParams(searchParams.toString());
+                params.set("tab", tabId);
+                router.push(`${pathname}?${params.toString()}`);
+              }}
               tabs={[
                 {
+                  tabId: "defaut",
                   label: "Candidature",
                   iconId: "fr-icon-draft-fill",
-                  isDefault: true,
-                  content: candidacyDashboard,
                 },
                 {
+                  tabId: "accompagnement",
                   label: "Accompagnement",
                   iconId: "fr-icon-group-fill",
-                  content: <Accompagnement />,
                 },
               ]}
-            />
+            >
+              {selectedTabId === "accompagnement" ? (
+                <Accompagnement />
+              ) : (
+                candidacyDashboard
+              )}
+            </Tabs>
           ) : (
             candidacyDashboard
           )}
