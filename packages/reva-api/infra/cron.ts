@@ -17,6 +17,7 @@ import { detectAndFlagDeadLinks } from "@/scripts/detectAndFlagDeadLinks";
 import { overwriteOutscaleBackupBucket } from "@/scripts/overwriteOutscaleBackupBucket";
 import { syncOutscaleBucketToBackup } from "@/scripts/syncOutcsaleBucketToBackup";
 
+import { deleteInactiveCandidatesDraftCandidacies } from "../modules/candidacy/features/deleteInactiveCandidatesDraftCandidacies";
 import { sendAutoCandidacyDropOutConfirmationEmails } from "../modules/candidacy/features/sendAutoCandidacyDropOutConfirmationEmails";
 import { sendEmailsForCertificationExpiration } from "../modules/certification-authority/features/sendEmailsForCertificationExpiration";
 import { batchAapListUnifvae } from "../modules/finance/unifvae/batches/aapListUnifvae.batch";
@@ -386,6 +387,24 @@ CronJob.from({
         logger.info("Running ANONYMIZE_DISABLED_ACCOUNTS batch");
         await anonymizeDisabledAccounts();
         await deleteExpiredPendingSubscriptionRequests();
+      },
+    }),
+  start: true,
+  timeZone: "Europe/Paris",
+});
+
+CronJob.from({
+  cronTime:
+    process.env.BATCH_DELETE_INACTIVE_CANDIDATES_DRAFT_CANDIDACIES_CRONTIME ||
+    EVERY_DAY_AT_3_AM,
+  onTick: () =>
+    runBatchIfActive({
+      batchKey: "DELETE_INACTIVE_CANDIDATES_DRAFT_CANDIDACIES",
+      batchCallback: async () => {
+        logger.info(
+          "Running DELETE_INACTIVE_CANDIDATES_DRAFT_CANDIDACIES batch",
+        );
+        await deleteInactiveCandidatesDraftCandidacies();
       },
     }),
   start: true,
