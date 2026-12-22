@@ -72,7 +72,6 @@ type ParcoursCertificationPage {
 type ParcoursCertification {
   id: ID!
   label: String!
-  uai: String!
   nomEtablissement: String!
 }
 

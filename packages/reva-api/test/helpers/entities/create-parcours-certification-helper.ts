@@ -17,7 +17,6 @@ export const createParcoursCertificationHelper = async (
   return prismaClient.parcoursCertification.create({
     data: {
       label: faker.lorem.sentence(),
-      uai: faker.string.uuid(),
       nomEtablissement: faker.lorem.sentence(),
       certificationId,
       ...parcoursCertificationArgs,
