@@ -171,6 +171,28 @@ test.describe("AapContactTile", () => {
     await expect(aapContactTile).toContainText("admin@organism.test");
     await expect(aapContactTile).toContainText("9876543210");
   });
+
+  test("should not display when ACCOMPAGNEMENT_V2 is active", async ({
+    page,
+    msw,
+  }) => {
+    const candidacy = createDashboardCandidacy({
+      organism: createOrganismEntity({
+        emailContact: "contact@organism.test",
+        telephone: "0123456789",
+        nomPublic: null,
+        adresseNumeroEtNomDeRue: null,
+        adresseInformationsComplementaires: null,
+        adresseCodePostal: null,
+        adresseVille: null,
+      }),
+    });
+
+    await setupDashboard(page, msw, candidacy, [], ["ACCOMPAGNEMENT_V2"]);
+
+    await expect(page.getByTestId("aap-contact-tile")).toHaveCount(0);
+    await expect(page.getByTestId("no-contact-tile")).toBeVisible();
+  });
 });
 
 test.describe("CertificationAuthorityContactTile", () => {
@@ -601,6 +623,38 @@ test.describe("Multiple Contact Tiles", () => {
     await setupDashboard(page, msw, candidacy);
 
     await expect(page.getByTestId("aap-contact-tile")).toBeVisible();
+    await expect(
+      page.getByTestId("certification-authority-contact-tile"),
+    ).toBeVisible();
+    await expect(page.getByTestId("no-contact-tile")).toHaveCount(0);
+  });
+
+  test("should hide the AAP contact tile and keep the certification authority tile when ACCOMPAGNEMENT_V2 is active", async ({
+    page,
+    msw,
+  }) => {
+    const candidacy = createDashboardCandidacy({
+      organism: createOrganismEntity({
+        emailContact: "contact@organism.test",
+        telephone: "0123456789",
+        nomPublic: null,
+        adresseNumeroEtNomDeRue: null,
+        adresseInformationsComplementaires: null,
+        adresseCodePostal: null,
+        adresseVille: null,
+      }),
+      feasibility: createFeasibilityEntity({
+        certificationAuthority: createCertificationAuthorityEntity({
+          label: "Test Certification Authority",
+          contactFullName: "John Doe",
+          contactEmail: "john.doe@authority.test",
+        }),
+      }),
+    });
+
+    await setupDashboard(page, msw, candidacy, [], ["ACCOMPAGNEMENT_V2"]);
+
+    await expect(page.getByTestId("aap-contact-tile")).toHaveCount(0);
     await expect(
       page.getByTestId("certification-authority-contact-tile"),
     ).toBeVisible();

@@ -140,7 +140,7 @@ const Dashboard = () => {
               ]}
             >
               {selectedTabId === "accompagnement" ? (
-                <Accompagnement />
+                <Accompagnement candidacy={candidacy} />
               ) : (
                 candidacyDashboard
               )}

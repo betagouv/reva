@@ -47,6 +47,22 @@ const expectAccompagnementContent = async (page: Page) => {
     "https://vae.gouv.fr/savoir-plus/articles/qui-accompagne-a-la-vae/",
   );
   await expect(learnMoreLink).toHaveAttribute("target", "_blank");
+
+  const organismTile = panel.getByTestId("select-organism-tile");
+  await expect(organismTile).toBeVisible();
+  await expect(
+    organismTile.getByRole("button", { name: "Choisir un accompagnateur" }),
+  ).toBeVisible();
+  await expect(organismTile.getByText("Consulter et modifier")).toBeVisible();
+  await expect(organismTile.getByRole("button")).toBeEnabled();
+
+  const contentBox = await panel
+    .getByText("Comment obtenir un accompagnement ?")
+    .boundingBox();
+  const tileBox = await organismTile.boundingBox();
+  expect(contentBox).not.toBeNull();
+  expect(tileBox).not.toBeNull();
+  expect(tileBox!.y).toBeGreaterThan(contentBox!.y);
 };
 
 const candidacyTilesSection = (page: Page) =>

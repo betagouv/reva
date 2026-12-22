@@ -21,9 +21,11 @@ export const ContactTiles = ({
 
   const { isFeatureActive } = useFeatureFlipping();
 
+  const isAccompagnementV2Enabled = isFeatureActive("ACCOMPAGNEMENT_V2");
   const isNewCertificationAuthorityCardFeatureActive = isFeatureActive(
     "NEW_CANDIDACY_CERTIFICATION_AUTHORITY_CARD",
   );
+  const showAapContactTile = !!candidacy.organism && !isAccompagnementV2Enabled;
 
   const availableCertificationAuthorities = candidacy.certificationAuthorities;
 
@@ -51,8 +53,8 @@ export const ContactTiles = ({
 
   return (
     <TileGroup icon="fr-icon-team-line" title="Mes contacts">
-      {!candidacy.organism && !certificationAuthority && <NoContactTile />}
-      {candidacy.organism && (
+      {!showAapContactTile && !certificationAuthority && <NoContactTile />}
+      {showAapContactTile && candidacy.organism && (
         <AapContactTile
           organism={candidacy.organism}
           endAccompagnementConfirmed={endAccompagnementConfirmed}
