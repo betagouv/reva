@@ -11,6 +11,7 @@ import { deleteExpiredAccountEmailOtps } from "@/modules/account/features/delete
 import { disableInactiveAccounts } from "@/modules/account/features/disableInactiveAccounts";
 import { sendDisabledAccountsAnonymizationWarningEmails } from "@/modules/account/features/sendDisabledAccountsAnonymizationWarningEmails";
 import { sendInactiveAccountsDisablingWarningEmails } from "@/modules/account/features/sendInactiveAccountsDisablingWarningEmails";
+import { deleteInactiveEmptyCandidates } from "@/modules/candidate/features/deleteInactiveEmptyCandidates";
 import { sendInactiveCandidatesDeletionWarningEmails } from "@/modules/candidate/features/sendInactiveCandidatesDeletionWarningEmails";
 import { sendReminderToAAPForMissingSwornStatement } from "@/modules/feasibility/dematerialized-feasibility-file/features/sendReminderToAAPForMissingSwornStatement";
 import { deleteExpiredPendingSubscriptionRequests } from "@/modules/subscription/features/deleteExpiredPendingSubscriptionRequests";
@@ -428,6 +429,24 @@ CronJob.from({
           "Running DELETE_INACTIVE_CANDIDATES_DRAFT_CANDIDACIES batch",
         );
         await deleteInactiveCandidatesDraftCandidacies();
+      },
+    }),
+  start: true,
+  timeZone: "Europe/Paris",
+});
+
+// Exécuté après la suppression des candidatures en brouillon pour que les comptes
+// vidés de leurs brouillons soient supprimés dans la foulée
+CronJob.from({
+  cronTime:
+    process.env.BATCH_DELETE_INACTIVE_EMPTY_CANDIDATES_CRONTIME ||
+    EVERY_DAY_AT_4_AM,
+  onTick: () =>
+    runBatchIfActive({
+      batchKey: "DELETE_INACTIVE_EMPTY_CANDIDATES",
+      batchCallback: async () => {
+        logger.info("Running DELETE_INACTIVE_EMPTY_CANDIDATES batch");
+        await deleteInactiveEmptyCandidates();
       },
     }),
   start: true,
