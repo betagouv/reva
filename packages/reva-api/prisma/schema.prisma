@@ -2259,7 +2259,6 @@ model Appointment {
 model ParcoursCertification {
   id                                                            String                                                         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
   label                                                         String                                                         @map("label") @db.VarChar(255)
-  uai                                                           String                                                         @map("uai") @db.VarChar(255)
   nomEtablissement                                              String?                                                        @map("nom_etablissement") @db.VarChar(255)
   certificationId                                               String                                                         @map("certification_id") @db.Uuid
   certification                                                 Certification                                                  @relation(fields: [certificationId], references: [id], onDelete: Cascade)
