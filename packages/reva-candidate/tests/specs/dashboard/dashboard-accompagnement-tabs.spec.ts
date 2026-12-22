@@ -96,6 +96,12 @@ test.describe("Dashboard accompagnement tabs", () => {
     await expect(page.getByTestId("certification-tile-v2")).toHaveCount(0);
     await expect(page.getByTestId("type-accompagnement-tile")).toBeVisible();
     await expect(page.getByTestId("dashboard-sidebar")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Faire une demande" }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByText("Besoin d’aide dans vos démarches ?"),
+    ).toHaveCount(0);
     await expect(candidacyTilesSection(page)).toHaveClass(
       /shadow-\[0px_6px_18px_0px_rgba\(0,0,18,0\.16\)\]/,
     );

@@ -153,7 +153,7 @@ const Dashboard = () => {
           candidacy={candidacy}
           className="basis-1/3"
           hideAccompagnementCard={
-            isAccompagnementV2Enabled && selectedTabId === "accompagnement"
+            !isAccompagnementV2Enabled || selectedTabId === "accompagnement"
           }
         />
       </div>
