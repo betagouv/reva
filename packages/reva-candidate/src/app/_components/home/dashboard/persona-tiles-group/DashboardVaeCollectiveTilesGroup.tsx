@@ -1,5 +1,6 @@
 import Badge from "@codegouvfr/react-dsfr/Badge";
 
+import { useFeatureFlipping } from "@/components/feature-flipping/featureFlipping";
 import { isCandidacyStatusEqualOrAbove } from "@/utils/isCandidacyStatusEqualOrAbove.util";
 
 import { CandidacyUseCandidateForDashboard } from "../dashboard.hooks";
@@ -8,6 +9,7 @@ import { CertificationTileV2 } from "../tiles/CertificationTileV2";
 import { DossierValidationTile } from "../tiles/DossierValidationTile";
 import { ExperiencesTile } from "../tiles/ExperiencesTile";
 import { FeasibilityTile } from "../tiles/FeasibilityTile";
+import { FormationsTile } from "../tiles/FormationsTile";
 import { GoalsTile } from "../tiles/GoalsTile";
 import { JuryResultTile } from "../tiles/JuryResultTile";
 import { OrganismTile } from "../tiles/OrganismTile";
@@ -41,6 +43,11 @@ export const DashboardVaeCollectiveTilesGroup = ({
     candidacy.status,
     "PARCOURS_CONFIRME",
   );
+  const { isFeatureActive } = useFeatureFlipping();
+  const isAccompagnementV2Enabled = isFeatureActive("ACCOMPAGNEMENT_V2");
+  const hasCompletedFormations =
+    !!candidacy.candidate.highestDegree &&
+    !!candidacy.candidate.niveauDeFormationLePlusEleve;
 
   return (
     <div className={`flex flex-col gap-y-8 ${className || ""}`}>
@@ -63,6 +70,12 @@ export const DashboardVaeCollectiveTilesGroup = ({
             hasCompletedGoals={hasCompletedGoals}
             readOnly={candidacyAlreadySubmitted}
           />
+          {isAccompagnementV2Enabled && (
+            <FormationsTile
+              hasCompletedFormations={hasCompletedFormations}
+              readOnly={candidacyAlreadySubmitted}
+            />
+          )}
           <ExperiencesTile
             experiences={candidacy.experiences}
             readOnly={candidacyAlreadySubmitted}
