@@ -171,6 +171,7 @@ test.describe("Dashboard accompagnement tabs", () => {
     await expect(page.getByTestId("certification-tile-v2")).toBeVisible();
     await expect(page.getByTestId("type-accompagnement-tile")).toHaveCount(0);
     await expect(page.getByTestId("submit-candidacy-tile")).toHaveCount(0);
+    await expect(page.getByTestId("organism-tile")).toHaveCount(0);
     await expect(
       page
         .getByTestId("certification-tile-v2")

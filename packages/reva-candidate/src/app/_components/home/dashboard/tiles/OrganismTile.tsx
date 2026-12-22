@@ -2,6 +2,8 @@ import Tag from "@codegouvfr/react-dsfr/Tag";
 import Tile from "@codegouvfr/react-dsfr/Tile";
 import { useRouter } from "next/navigation";
 
+import { useFeatureFlipping } from "@/components/feature-flipping/featureFlipping";
+
 import { CandidacyStatusStep } from "@/graphql/generated/graphql";
 
 import { IncompleteBadge } from "./IncompleteBadge";
@@ -20,6 +22,12 @@ export const OrganismTile = ({
   endAccompagnementConfirmed: boolean;
 }) => {
   const router = useRouter();
+  const { isFeatureActive } = useFeatureFlipping();
+  const isAccompagnementV2Enabled = isFeatureActive("ACCOMPAGNEMENT_V2");
+
+  if (isAccompagnementV2Enabled) {
+    return null;
+  }
 
   const isParcoursConfirme = candidacyStatus === "PARCOURS_CONFIRME";
 

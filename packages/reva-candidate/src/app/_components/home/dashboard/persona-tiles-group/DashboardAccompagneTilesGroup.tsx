@@ -59,7 +59,11 @@ export const DashboardAccompagneTilesGroup = ({
         title="Compléter ma candidature"
         icon="fr-icon-ball-pen-line"
       >
-        <div className="grid md:grid-cols-3 grid-rows-2">
+        <div
+          className={`grid md:grid-cols-3 ${
+            isAccompagnementV2Enabled ? "grid-rows-1" : "grid-rows-2"
+          }`}
+        >
           <CertificationTile
             selectedCertificationId={candidacy?.certification?.id}
             readOnly={isParcoursConfirme}

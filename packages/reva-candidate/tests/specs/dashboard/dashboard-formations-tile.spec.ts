@@ -73,6 +73,15 @@ const setVaeCollective = (candidacy: CandidacyEntity) => {
   } as CandidacyEntity["cohorteVaeCollective"];
 };
 
+const candidacyTilesGrid = (page: Page) =>
+  page
+    .getByRole("paragraph")
+    .filter({ hasText: "Compléter ma candidature" })
+    .locator("..")
+    .locator("..")
+    .locator(".grid")
+    .first();
+
 test.describe("Formations tile", () => {
   test("stays hidden on the accompagne dashboard when ACCOMPAGNEMENT_V2 is inactive", async ({
     page,
@@ -81,6 +90,7 @@ test.describe("Formations tile", () => {
     await setupDashboard(page, msw, { typeAccompagnement: "ACCOMPAGNE" });
 
     await expect(page.getByTestId("formations-tile")).toHaveCount(0);
+    await expect(candidacyTilesGrid(page)).toHaveClass(/grid-rows-2/);
   });
 
   test("stays hidden on the vae collective dashboard when ACCOMPAGNEMENT_V2 is inactive", async ({
@@ -96,6 +106,7 @@ test.describe("Formations tile", () => {
     );
 
     await expect(page.getByTestId("formations-tile")).toHaveCount(0);
+    await expect(candidacyTilesGrid(page)).toHaveClass(/grid-rows-2/);
   });
 
   test("is shown as incomplete on the accompagne dashboard when ACCOMPAGNEMENT_V2 is active", async ({
@@ -113,6 +124,7 @@ test.describe("Formations tile", () => {
       "href",
       /\/set-formations\/?$/,
     );
+    await expect(candidacyTilesGrid(page)).toHaveClass(/grid-rows-1/);
   });
 
   test("is shown as incomplete on the vae collective dashboard when ACCOMPAGNEMENT_V2 is active", async ({
@@ -134,6 +146,7 @@ test.describe("Formations tile", () => {
       "href",
       /\/set-formations\/?$/,
     );
+    await expect(candidacyTilesGrid(page)).toHaveClass(/grid-rows-1/);
   });
 
   test("shows Modifier on the accompagne dashboard when formations are filled", async ({

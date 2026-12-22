@@ -66,6 +66,47 @@ test.describe("Select organism tile", () => {
     await setupDashboard(page, msw, { typeAccompagnement: "ACCOMPAGNE" });
 
     await expect(page.getByTestId("select-organism-tile")).toHaveCount(0);
+    await expect(page.getByTestId("organism-tile")).toBeVisible();
+  });
+
+  test("hides the original organism tile on the accompagne dashboard when ACCOMPAGNEMENT_V2 is active", async ({
+    page,
+    msw,
+  }) => {
+    await setupDashboard(page, msw, { typeAccompagnement: "ACCOMPAGNE" }, [
+      ACCOMPAGNEMENT_V2,
+    ]);
+
+    await expect(page.getByTestId("organism-tile")).toHaveCount(0);
+  });
+
+  test("hides the original organism tile on the vae collective dashboard when ACCOMPAGNEMENT_V2 is active", async ({
+    page,
+    msw,
+  }) => {
+    const candidacy = createCandidacyEntity({
+      candidate,
+      certification,
+      typeAccompagnement: "ACCOMPAGNE",
+    });
+    candidacy.cohorteVaeCollective = {
+      id: "cohorte-1",
+      nom: "Cohorte test",
+      commanditaireVaeCollective: {
+        raisonSociale: "Commanditaire test",
+      },
+    } as typeof candidacy.cohorteVaeCollective;
+
+    const { handlers, dashboardWait } = dashboardHandlers({
+      candidacy,
+      activeFeaturesForConnectedUser: [ACCOMPAGNEMENT_V2],
+    });
+    msw.use(...handlers);
+
+    await login(page);
+    await dashboardWait(page);
+
+    await expect(page.getByTestId("organism-tile")).toHaveCount(0);
   });
 
   test("invites to choose an organism when none is selected", async ({
