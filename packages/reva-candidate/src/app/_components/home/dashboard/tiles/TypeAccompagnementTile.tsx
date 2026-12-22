@@ -2,6 +2,8 @@ import { Tag } from "@codegouvfr/react-dsfr/Tag";
 import Tile from "@codegouvfr/react-dsfr/Tile";
 import { useRouter } from "next/navigation";
 
+import { useFeatureFlipping } from "@/components/feature-flipping/featureFlipping";
+
 import { TypeAccompagnement } from "@/graphql/generated/graphql";
 
 export const TypeAccompagnementTile = ({
@@ -14,6 +16,13 @@ export const TypeAccompagnementTile = ({
   isVaeCollective?: boolean;
 }) => {
   const router = useRouter();
+  const { isFeatureActive } = useFeatureFlipping();
+  const isAccompagnementV2Enabled = isFeatureActive("ACCOMPAGNEMENT_V2");
+
+  if (isAccompagnementV2Enabled) {
+    return null;
+  }
+
   const getDesc = () => {
     if (disabled) return undefined;
     return "Modifier";

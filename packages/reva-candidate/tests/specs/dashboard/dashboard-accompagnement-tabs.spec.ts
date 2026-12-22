@@ -94,6 +94,7 @@ test.describe("Dashboard accompagnement tabs", () => {
     ).toHaveCount(0);
     await expect(page.getByTestId("certification-tile")).toBeVisible();
     await expect(page.getByTestId("certification-tile-v2")).toHaveCount(0);
+    await expect(page.getByTestId("type-accompagnement-tile")).toBeVisible();
     await expect(page.getByTestId("dashboard-sidebar")).toBeVisible();
     await expect(candidacyTilesSection(page)).toHaveClass(
       /shadow-\[0px_6px_18px_0px_rgba\(0,0,18,0\.16\)\]/,
@@ -118,6 +119,7 @@ test.describe("Dashboard accompagnement tabs", () => {
     ).toBeVisible();
     await expect(page.getByTestId("certification-tile")).toHaveCount(0);
     await expect(page.getByTestId("certification-tile-v2")).toBeVisible();
+    await expect(page.getByTestId("type-accompagnement-tile")).toHaveCount(0);
     await expect(
       page
         .getByTestId("certification-tile-v2")
@@ -205,6 +207,7 @@ test.describe("Dashboard accompagnement tabs", () => {
     ).toHaveAttribute("aria-selected", "true");
     await expect(page.getByTestId("certification-tile")).toHaveCount(0);
     await expect(page.getByTestId("certification-tile-v2")).toBeVisible();
+    await expect(page.getByTestId("type-accompagnement-tile")).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "Faire une demande" }),
     ).toBeVisible();

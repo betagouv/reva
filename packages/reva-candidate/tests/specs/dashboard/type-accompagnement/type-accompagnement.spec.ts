@@ -1,7 +1,10 @@
 import { expect, test } from "next/experimental/testmode/playwright/msw";
 
 import { login } from "@tests/helpers/auth/auth";
-import { createCandidacyEntity } from "@tests/helpers/entities/create-candidacy.entity";
+import {
+  createCandidacyEntity,
+  type CandidacyEntity,
+} from "@tests/helpers/entities/create-candidacy.entity";
 import { createCandidateEntity } from "@tests/helpers/entities/create-candidate.entity";
 import { createCertificationEntity } from "@tests/helpers/entities/create-certification.entity";
 import { createFeasibilityEntity } from "@tests/helpers/entities/create-feasibility.entity";
@@ -153,6 +156,63 @@ test("should navigate to type-accompagnement page when clicking tile", async ({
   await expect(page).toHaveURL(
     `/candidat/candidates/${candidate.id}/candidacies/${candidacy.id}/type-accompagnement/`,
   );
+});
+
+test.describe("type-accompagnement tile when ACCOMPAGNEMENT_V2 is active", () => {
+  const setupDashboard = async (
+    page: Page,
+    msw: MswFixture,
+    typeAccompagnement: "AUTONOME" | "ACCOMPAGNE",
+    customizeCandidacy?: (candidacy: CandidacyEntity) => void,
+  ) => {
+    const candidacy = createCandidacyEntity({
+      candidate,
+      typeAccompagnement,
+      status: "PROJET",
+      certification: createCertificationEntity(),
+    });
+    customizeCandidacy?.(candidacy);
+    const { handlers, dashboardWait } = dashboardHandlers({
+      candidacy,
+      activeFeaturesForConnectedUser: ["ACCOMPAGNEMENT_V2"],
+    });
+
+    msw.use(...handlers);
+    await login(page);
+    await dashboardWait(page);
+  };
+
+  test("is hidden on the autonome dashboard", async ({ page, msw }) => {
+    await setupDashboard(page, msw, "AUTONOME");
+
+    await expect(
+      page.locator('[data-testid="type-accompagnement-tile"]'),
+    ).toHaveCount(0);
+  });
+
+  test("is hidden on the accompagne dashboard", async ({ page, msw }) => {
+    await setupDashboard(page, msw, "ACCOMPAGNE");
+
+    await expect(
+      page.locator('[data-testid="type-accompagnement-tile"]'),
+    ).toHaveCount(0);
+  });
+
+  test("is hidden on the vae collective dashboard", async ({ page, msw }) => {
+    await setupDashboard(page, msw, "ACCOMPAGNE", (candidacy) => {
+      candidacy.cohorteVaeCollective = {
+        id: "cohorte-1",
+        nom: "Cohorte test",
+        commanditaireVaeCollective: {
+          raisonSociale: "Commanditaire test",
+        },
+      } as CandidacyEntity["cohorteVaeCollective"];
+    });
+
+    await expect(
+      page.locator('[data-testid="type-accompagnement-tile"]'),
+    ).toHaveCount(0);
+  });
 });
 
 test.describe("type-accompagnement page", () => {
