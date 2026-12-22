@@ -2267,6 +2267,7 @@ model ParcoursCertification {
   updatedAt                                                     DateTime?                                                      @map("updated_at") @db.Timestamptz(6)
   certificationAuthorityOnCertificationOnParcoursCertifications CertificationAuthorityOnCertificationOnParcoursCertification[]
 
+  @@unique([certificationId, label, nomEtablissement])
   @@map("parcours_certification")
 }
 
