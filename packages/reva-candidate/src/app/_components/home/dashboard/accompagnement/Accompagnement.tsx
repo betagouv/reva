@@ -1,14 +1,20 @@
 import { CandidacyUseCandidateForDashboard } from "../dashboard.hooks";
 import { SelectOrganismTile } from "../tiles/SelectOrganismTile";
+import { SubmitCandidacyTileV2 } from "../tiles/SubmitCandidacyTileV2";
+import { TrainingTileV2 } from "../tiles/TrainingTileV2";
 
 export const Accompagnement = ({
   candidacy,
+  candidacyAlreadySubmitted,
+  canSubmitCandidacy,
 }: {
   candidacy: CandidacyUseCandidateForDashboard;
+  candidacyAlreadySubmitted: boolean;
+  canSubmitCandidacy: boolean;
 }) => {
   return (
-    <div className="flex flex-col gap-8">
-      <div className="mb-6 flex flex-col px-4 py-6 bg-dsfr-light-decisions-background-background-alt-blue-france shadow-[0_2px_6px_0_rgba(0,0,18,0.16)]">
+    <div className="flex flex-col gap-6">
+      <div className="mb-4 flex flex-col px-4 py-6 bg-dsfr-light-decisions-background-background-alt-blue-france shadow-[0_2px_6px_0_rgba(0,0,18,0.16)]">
         <div>
           <p className="mb-4">
             Un expert de la VAE peut vous aider à rédiger vos dossiers, à
@@ -45,6 +51,14 @@ export const Accompagnement = ({
         </div>
       </div>
       <SelectOrganismTile organism={candidacy.organism} />
+      <SubmitCandidacyTileV2
+        candidacyAlreadySubmitted={candidacyAlreadySubmitted}
+        canSubmitCandidacy={canSubmitCandidacy}
+      />
+      <TrainingTileV2
+        candidacyStatus={candidacy.status}
+        firstAppointmentOccuredAt={candidacy.firstAppointmentOccuredAt}
+      />
     </div>
   );
 };

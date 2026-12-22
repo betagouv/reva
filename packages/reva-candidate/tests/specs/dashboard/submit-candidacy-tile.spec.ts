@@ -123,3 +123,32 @@ test.describe("Tile is disabled", () => {
     await expect(tile.getByRole("button")).toBeDisabled();
   });
 });
+
+test.describe("Tile when ACCOMPAGNEMENT_V2 is active", () => {
+  test("is hidden on the accompagne dashboard", async ({ page, msw }) => {
+    await setupDashboard(page, msw, {
+      candidacy: createCandidacy({ typeAccompagnement: "ACCOMPAGNE" }),
+      activeFeaturesForConnectedUser: ["ACCOMPAGNEMENT_V2"],
+    });
+
+    await expect(page.getByTestId("submit-candidacy-tile")).toHaveCount(0);
+  });
+
+  test("is hidden on the vae collective dashboard", async ({ page, msw }) => {
+    const candidacy = createCandidacy({ typeAccompagnement: "ACCOMPAGNE" });
+    candidacy.cohorteVaeCollective = {
+      id: "cohorte-1",
+      nom: "Cohorte test",
+      commanditaireVaeCollective: {
+        raisonSociale: "Commanditaire test",
+      },
+    } as typeof candidacy.cohorteVaeCollective;
+
+    await setupDashboard(page, msw, {
+      candidacy,
+      activeFeaturesForConnectedUser: ["ACCOMPAGNEMENT_V2"],
+    });
+
+    await expect(page.getByTestId("submit-candidacy-tile")).toHaveCount(0);
+  });
+});

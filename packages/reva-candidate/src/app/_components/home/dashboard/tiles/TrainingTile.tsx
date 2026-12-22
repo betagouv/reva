@@ -3,6 +3,8 @@ import Tile from "@codegouvfr/react-dsfr/Tile";
 import { isBefore, parseISO } from "date-fns";
 import { useRouter } from "next/navigation";
 
+import { useFeatureFlipping } from "@/components/feature-flipping/featureFlipping";
+
 import { CandidacyStatusStep } from "@/graphql/generated/graphql";
 
 const TrainingStatusBadge = ({
@@ -50,6 +52,12 @@ export const TrainingTile = ({
   firstAppointmentOccuredAt?: string | null;
 }) => {
   const router = useRouter();
+  const { isFeatureActive } = useFeatureFlipping();
+  const isAccompagnementV2Enabled = isFeatureActive("ACCOMPAGNEMENT_V2");
+
+  if (isAccompagnementV2Enabled) {
+    return null;
+  }
 
   const shouldDisableTile =
     candidacyStatus == "PROJET" ||

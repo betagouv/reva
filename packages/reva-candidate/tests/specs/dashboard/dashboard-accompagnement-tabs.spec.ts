@@ -56,13 +56,39 @@ const expectAccompagnementContent = async (page: Page) => {
   await expect(organismTile.getByText("Consulter et modifier")).toBeVisible();
   await expect(organismTile.getByRole("button")).toBeEnabled();
 
+  const submitTile = panel.getByTestId("submit-candidacy-tile-v2");
+  await expect(submitTile).toBeVisible();
+  await expect(
+    submitTile.getByRole("button", {
+      name: "Vérification et envoi de la candidature",
+    }),
+  ).toBeVisible();
+  await expect(
+    submitTile.getByText(
+      'Pour envoyer une candidature à un accompagnateur, il faut avoir compléter les premières sections de la candidature. Vous pouvez les retrouver dans "Mes prochaines actions".',
+    ),
+  ).toBeVisible();
+
   const contentBox = await panel
     .getByText("Comment obtenir un accompagnement ?")
     .boundingBox();
-  const tileBox = await organismTile.boundingBox();
+  const organismTileBox = await organismTile.boundingBox();
+  const submitTileBox = await submitTile.boundingBox();
   expect(contentBox).not.toBeNull();
-  expect(tileBox).not.toBeNull();
-  expect(tileBox!.y).toBeGreaterThan(contentBox!.y);
+  expect(organismTileBox).not.toBeNull();
+  expect(submitTileBox).not.toBeNull();
+  expect(organismTileBox!.y).toBeGreaterThan(contentBox!.y);
+  expect(submitTileBox!.y).toBeGreaterThan(organismTileBox!.y);
+
+  const trainingTile = panel.getByTestId("training-tile-v2");
+  await expect(trainingTile).toBeVisible();
+  await expect(
+    trainingTile.getByRole("button", { name: "Parcours et financement" }),
+  ).toBeVisible();
+
+  const trainingTileBox = await trainingTile.boundingBox();
+  expect(trainingTileBox).not.toBeNull();
+  expect(trainingTileBox!.y).toBeGreaterThan(submitTileBox!.y);
 };
 
 const candidacyTilesSection = (page: Page) =>
@@ -112,6 +138,8 @@ test.describe("Dashboard accompagnement tabs", () => {
     await expect(page.getByTestId("certification-tile-v2")).toHaveCount(0);
     await expect(page.getByTestId("type-accompagnement-tile")).toBeVisible();
     await expect(page.getByTestId("dashboard-sidebar")).toBeVisible();
+    await expect(page.getByTestId("submit-candidacy-tile-v2")).toHaveCount(0);
+    await expect(page.getByTestId("training-tile-v2")).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "Faire une demande" }),
     ).toHaveCount(0);
@@ -142,6 +170,7 @@ test.describe("Dashboard accompagnement tabs", () => {
     await expect(page.getByTestId("certification-tile")).toHaveCount(0);
     await expect(page.getByTestId("certification-tile-v2")).toBeVisible();
     await expect(page.getByTestId("type-accompagnement-tile")).toHaveCount(0);
+    await expect(page.getByTestId("submit-candidacy-tile")).toHaveCount(0);
     await expect(
       page
         .getByTestId("certification-tile-v2")

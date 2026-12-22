@@ -2,6 +2,8 @@ import Badge from "@codegouvfr/react-dsfr/Badge";
 import Tile from "@codegouvfr/react-dsfr/Tile";
 import { useRouter } from "next/navigation";
 
+import { useFeatureFlipping } from "@/components/feature-flipping/featureFlipping";
+
 const ToSendBadge = () => (
   <Badge severity="warning" data-testid="to-send-badge">
     à envoyer
@@ -16,6 +18,12 @@ export const SubmitCandidacyTile = ({
   canSubmitCandidacy: boolean;
 }) => {
   const router = useRouter();
+  const { isFeatureActive } = useFeatureFlipping();
+  const isAccompagnementV2Enabled = isFeatureActive("ACCOMPAGNEMENT_V2");
+
+  if (isAccompagnementV2Enabled) {
+    return null;
+  }
 
   const getDesc = () => {
     if (candidacyAlreadySubmitted) {
