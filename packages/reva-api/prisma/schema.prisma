@@ -282,6 +282,7 @@ model Candidacy {
   feasibilityFileDematAutonomeFirstOpeningAt    DateTime?                                       @map("feasibility_file_demat_autonome_first_opening_at") @db.Timestamptz(6)
   accompagnements                               Accompagnement[]
   financementPrisEnChargeParTransitionsPro      Boolean                                         @default(false) @map("financement_pris_en_charge_par_transitions_pro")
+  anonymizedAt                                  DateTime?                                       @map("anonymized_at") @db.Timestamptz(6)
 
   @@index([organismId])
   @@index([candidateId])
