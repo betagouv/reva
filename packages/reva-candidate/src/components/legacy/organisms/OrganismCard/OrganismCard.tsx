@@ -1,6 +1,7 @@
 import Button from "@codegouvfr/react-dsfr/Button";
 import { Card } from "@codegouvfr/react-dsfr/Card";
 import { Tag } from "@codegouvfr/react-dsfr/Tag";
+import { ReactNode } from "react";
 
 import {
   ConformiteNormeAccessibilite,
@@ -45,15 +46,12 @@ const getMandatoryInfo = (organism: Organism) => {
 
 export const OrganismCard = ({
   organism,
-  onClick,
-  isSelected,
+  children,
 }: {
   organism: Organism;
-  onClick: () => void;
-  isSelected?: boolean;
+  children?: ReactNode;
 }) => {
   const mandatoryInfo = getMandatoryInfo(organism);
-  const fermePourAbsenceOuConges = organism.fermePourAbsenceOuConges;
 
   const tags = [];
   if (organism.isMaisonMereMCFCompatible) {
@@ -96,17 +94,9 @@ export const OrganismCard = ({
         />
       }
       end={
-        <div className="flex gap-4">
-          {fermePourAbsenceOuConges ? (
-            <NotAvailableText />
-          ) : (
-            <SelectButton
-              organismId={organism.id}
-              isSelected={isSelected}
-              onClick={onClick}
-            />
-          )}
+        <div className="flex flex-col gap-4">
           <WebsiteButton website={mandatoryInfo.website} />
+          {children}
         </div>
       }
     />
@@ -221,18 +211,18 @@ const Description = ({
   </p>
 );
 
-const NotAvailableText = () => (
+export const OrganismCardNotAvailableText = () => (
   <p className="text-neutral-400 text-sm mb-0">Indisponible actuellement</p>
 );
 
-const SelectButton = ({
+export const OrganismCardSelectButton = ({
   organismId,
   isSelected,
   onClick,
 }: {
   organismId: string;
   isSelected?: boolean;
-  onClick: () => void;
+  onClick?: () => void;
 }) => (
   <Button
     data-testid={`project-organisms-submit-organism-${organismId}`}

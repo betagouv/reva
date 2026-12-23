@@ -45,7 +45,7 @@ export const SelectOrganismTile = ({
       imageSvg
       buttonProps={{
         onClick: () => {
-          router.push("./set-organism");
+          router.push(organism ? "./selected-organism" : "./set-organism");
         },
       }}
       imageUrl="/candidat/images/pictograms/human-cooperation.svg"

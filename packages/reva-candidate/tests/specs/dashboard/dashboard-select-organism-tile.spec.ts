@@ -162,6 +162,6 @@ test.describe("Select organism tile", () => {
     await expect(tile.getByRole("button")).toBeEnabled();
 
     await tile.getByRole("button").click();
-    await expect(page).toHaveURL(/\/set-organism\/?$/);
+    await expect(page).toHaveURL(/\/selected-organism\/?$/);
   });
 });

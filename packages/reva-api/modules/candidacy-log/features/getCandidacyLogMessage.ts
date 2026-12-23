@@ -103,6 +103,14 @@ export const getCandidacyLogMessage = ({
         ? log("Organisme d'accompagnement sélectionné", details.organism.label)
         : log("Organisme d'accompagnement sélectionné");
 
+    case "ORGANISM_UNSELECTED":
+      return details
+        ? log(
+            "Choix de l'organisme d'accompagnement supprimé",
+            details.organism.label,
+          )
+        : log("Choix de l'organisme d'accompagnement supprimé");
+
     case "TYPOLOGY_AND_CCN_INFO_UPDATED":
       return log(
         "Informations de typologie et de convention collective modifiées",

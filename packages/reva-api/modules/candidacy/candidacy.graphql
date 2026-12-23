@@ -448,6 +448,7 @@ type Mutation {
   candidacy_unarchiveById(candidacyId: ID!): Candidacy!
   candidacy_takeOver(candidacyId: ID!): Candidacy!
   candidacy_selectOrganism(candidacyId: UUID!, organismId: UUID!): Candidacy!
+  candidacy_unselectOrganism(candidacyId: UUID!): Candidacy!
   candidacy_selectOrganismAsAdmin(
     candidacyId: UUID!
     organismId: UUID!

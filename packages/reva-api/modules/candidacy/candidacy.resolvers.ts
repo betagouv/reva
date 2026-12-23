@@ -84,6 +84,7 @@ import { submitCandidacy } from "./features/submitCandidacy";
 import { submitEndAccompagnement } from "./features/submitEndAccompagnement";
 import { takeOverCandidacy } from "./features/takeOverCandidacy";
 import { unarchiveCandidacy } from "./features/unarchiveCandidacy";
+import { unselectOrganismForCandidacy } from "./features/unselectOrganismForCandidacy";
 import { updateCandidacyEndAccompagnementDecision } from "./features/updateCandidacyEndAccompagnementDecision";
 import { updateCandidacyFinanceModule } from "./features/updateCandidacyFinanceModule";
 import { updateCandidacyTypeAccompagnement } from "./features/updateCandidacyTypeAccompagnement";
@@ -509,6 +510,20 @@ const unsafeResolvers = {
 
       return result;
     },
+    candidacy_unselectOrganism: async (
+      _: unknown,
+      payload: { candidacyId: string },
+      context: GraphqlContext,
+    ) => {
+      const result = await unselectOrganismForCandidacy({
+        candidacyId: payload.candidacyId,
+        userKeycloakId: context.auth.userInfo?.sub,
+        userEmail: context.auth.userInfo?.email,
+        userRoles: context.auth.userInfo?.realm_access?.roles || [],
+      });
+
+      return result;
+    },
     candidacy_selectOrganismAsAdmin: async (
       _: unknown,
       payload: {
@@ -926,6 +941,7 @@ export const candidacyResolvers = withPolicies(unsafeResolvers, {
     candidacy_addExperience: isOwnerOrCanManageCandidacy,
     candidacy_deleteExperience: isOwnerOrCanManageExperienceOfCandidacy,
     candidacy_selectOrganism: isAdminOrOwnerOfCandidacy,
+    candidacy_unselectOrganism: isAdminOrOwnerOfCandidacy,
     candidacy_selectOrganismAsAdmin: isAdmin,
     candidacy_submitCandidacy: isAdminOrOwnerOfCandidacy,
     candidacy_updateTypeAccompagnement: isAdminOrOwnerOfCandidacy,

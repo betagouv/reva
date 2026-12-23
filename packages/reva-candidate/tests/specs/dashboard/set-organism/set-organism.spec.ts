@@ -136,15 +136,18 @@ async function openSetOrganismPage({
   page,
   msw,
   organisms,
+  activeFeaturesForConnectedUser = [],
 }: {
   page: Page;
   msw: MswFixture;
   organisms: (typeof onsiteOrganism)[];
+  activeFeaturesForConnectedUser?: string[];
 }) {
   msw.use(
     ...setOrganismHandlers({
       candidacy: candidacyWithCertification,
       organisms,
+      activeFeaturesForConnectedUser,
     }),
   );
 
@@ -374,8 +377,45 @@ test.describe("Candidacy with certification selected", () => {
     });
 
     const mutationPromise = waitGraphQL(page, "candidacy_selectOrganism");
-    await page.getByTestId("project-organisms-submit-organism-o1").click();
-    await mutationPromise;
+    await Promise.all([
+      page.waitForURL(
+        new RegExp(
+          `/candidat/candidates/${candidate.id}/candidacies/${candidacyWithCertification.id}/?$`,
+        ),
+      ),
+      page.getByTestId("project-organisms-submit-organism-o1").click(),
+      mutationPromise,
+    ]);
+
+    await expect(page.getByTestId("candidate-dashboard")).toBeVisible();
+  });
+
+  test("selecting an organism with ACCOMPAGNEMENT_V2 returns to the accompagnement tab", async ({
+    page,
+    msw,
+  }) => {
+    await openSetOrganismPage({
+      page,
+      msw,
+      organisms: [onsiteOrganism, remoteOrganism],
+      activeFeaturesForConnectedUser: ["ACCOMPAGNEMENT_V2"],
+    });
+
+    const mutationPromise = waitGraphQL(page, "candidacy_selectOrganism");
+    await Promise.all([
+      page.waitForURL(
+        new RegExp(
+          `/candidat/candidates/${candidate.id}/candidacies/${candidacyWithCertification.id}/\\?tab=accompagnement$`,
+        ),
+      ),
+      page.getByTestId("project-organisms-submit-organism-o1").click(),
+      mutationPromise,
+    ]);
+
+    await expect(page.getByTestId("candidate-dashboard")).toBeVisible();
+    await expect(
+      page.getByRole("tab", { name: "Accompagnement" }),
+    ).toHaveAttribute("aria-selected", "true");
   });
 });
 

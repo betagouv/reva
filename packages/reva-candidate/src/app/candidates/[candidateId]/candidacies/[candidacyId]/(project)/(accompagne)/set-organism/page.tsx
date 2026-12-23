@@ -6,8 +6,13 @@ import { redirect, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { EmptyState } from "@/components/empty-state/EmptyState";
+import { useFeatureFlipping } from "@/components/feature-flipping/featureFlipping";
 import { SearchBar } from "@/components/legacy/molecules/SearchBar/SearchBar";
-import { OrganismCard } from "@/components/legacy/organisms/OrganismCard/OrganismCard";
+import {
+  OrganismCard,
+  OrganismCardNotAvailableText,
+  OrganismCardSelectButton,
+} from "@/components/legacy/organisms/OrganismCard/OrganismCard";
 import { OrganismFilters } from "@/components/legacy/organisms/OrganismFilters/OrganismFilters";
 import { PICTOGRAMS } from "@/components/pictograms/Pictograms";
 import { graphqlErrorToast } from "@/components/toast/toast";
@@ -25,6 +30,8 @@ interface State {
 
 export default function SetOrganism() {
   const router = useRouter();
+  const { isFeatureActive } = useFeatureFlipping();
+  const isAccompagnementV2Enabled = isFeatureActive("ACCOMPAGNEMENT_V2");
 
   const [organismSearchText, setOrganismSearchText] = useState<string>("");
   const [organismSearchOnsite, setOrganismSearchOnsite] =
@@ -112,7 +119,9 @@ export default function SetOrganism() {
         organismId,
       });
       if (response) {
-        router.push("../");
+        router.push(
+          isAccompagnementV2Enabled ? "../?tab=accompagnement" : "../",
+        );
       }
     } catch (error) {
       graphqlErrorToast(error);
@@ -269,12 +278,17 @@ const Organisms: React.FC<PropsOrganisms> = ({
   <div className="flex flex-col gap-4">
     {availableOrganisms.rows.map((organism) => {
       return (
-        <OrganismCard
-          key={organism.id}
-          isSelected={selectedOrganismId == organism.id}
-          organism={organism}
-          onClick={() => submitOrganism({ organismId: organism.id })}
-        />
+        <OrganismCard key={organism.id} organism={organism}>
+          {organism.fermePourAbsenceOuConges ? (
+            <OrganismCardNotAvailableText />
+          ) : (
+            <OrganismCardSelectButton
+              organismId={organism.id}
+              isSelected={selectedOrganismId == organism.id}
+              onClick={() => submitOrganism({ organismId: organism.id })}
+            />
+          )}
+        </OrganismCard>
       );
     })}
   </div>

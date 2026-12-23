@@ -69,6 +69,10 @@ export type CandidacyLogEventTypeAndDetails =
       details: { organism: { id: string; label: string } };
     }
   | {
+      eventType: "ORGANISM_UNSELECTED";
+      details: { organism: { id: string; label: string } };
+    }
+  | {
       eventType: "APPOINTMENT_INFO_UPDATED"; //Legacy old firstAppointmentOccuredAt candidacy column update event
       details: { firstAppointmentOccuredAt: Date };
     }
