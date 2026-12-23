@@ -454,8 +454,11 @@ CronJob.from({
   timeZone: "Europe/Paris",
 });
 
-// Anonymisation des candidatures des candidats inactifs depuis 3 ans qui ne sont pas allées
-// plus loin qu'un dossier de faisabilité envoyé au certificateur, incomplet ou non recevable
+// Anonymisation des candidatures des candidats inactifs, en deux cas distincts :
+// - candidatures qui ne sont pas allées plus loin qu'un dossier de faisabilité envoyé au certificateur,
+//   incomplet ou non recevable, des candidats inactifs depuis 3 ans
+// - candidatures recevables (jusqu'au jury), des candidats inactifs depuis 10 ans
+//   dont la recevabilité date de plus de 10 ans
 CronJob.from({
   cronTime:
     process.env.BATCH_ANONYMIZE_INACTIVE_CANDIDATES_CANDIDACIES_CRONTIME ||

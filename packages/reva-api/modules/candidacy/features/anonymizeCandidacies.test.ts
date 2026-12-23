@@ -5,8 +5,12 @@ import { prismaClient } from "@/prisma/client";
 import { createAppointmentHelper } from "@/test/helpers/entities/create-appointment-helper";
 import { createCandidacyDropOutHelper } from "@/test/helpers/entities/create-candidacy-drop-out-helper";
 import { createCandidacyHelper } from "@/test/helpers/entities/create-candidacy-helper";
+import { createDossierDeValidationHelper } from "@/test/helpers/entities/create-dossier-de-validation-helper";
+import { createFeasibilityDematerializedHelper } from "@/test/helpers/entities/create-feasibility-dematerialized-helper";
 import { createFeasibilityUploadedPdfHelper } from "@/test/helpers/entities/create-feasibility-uploaded-pdf-helper";
+import { createFileHelper } from "@/test/helpers/entities/create-file-helper";
 import { createFundingRequestUnifvaeHelper } from "@/test/helpers/entities/create-funding-request-unifvae-helper";
+import { createJuryHelper } from "@/test/helpers/entities/create-jury-helper";
 
 import { anonymizeCandidacies } from "./anonymizeCandidacies";
 
@@ -107,7 +111,10 @@ describe("anonymizeCandidacies", () => {
     const candidacy = await createCandidacyWithPersonalData();
 
     const { anonymizedCandidacyIds, failedCandidacies } =
-      await anonymizeCandidacies({ candidacyIds: [candidacy.id] });
+      await anonymizeCandidacies({
+        candidacyIds: [candidacy.id],
+        anonymizationCase: "NOT_ADMISSIBLE",
+      });
 
     expect(anonymizedCandidacyIds).toEqual([candidacy.id]);
     expect(failedCandidacies).toEqual([]);
@@ -193,7 +200,10 @@ describe("anonymizeCandidacies", () => {
   test("leaves the candidate untouched", async () => {
     const candidacy = await createCandidacyWithPersonalData();
 
-    await anonymizeCandidacies({ candidacyIds: [candidacy.id] });
+    await anonymizeCandidacies({
+      candidacyIds: [candidacy.id],
+      anonymizationCase: "NOT_ADMISSIBLE",
+    });
 
     expect(
       await prismaClient.candidate.findUniqueOrThrow({
@@ -207,7 +217,10 @@ describe("anonymizeCandidacies", () => {
     const feasibilityFileId =
       feasibility.feasibilityUploadedPdf!.feasibilityFileId;
 
-    await anonymizeCandidacies({ candidacyIds: [feasibility.candidacyId] });
+    await anonymizeCandidacies({
+      candidacyIds: [feasibility.candidacyId],
+      anonymizationCase: "NOT_ADMISSIBLE",
+    });
 
     expect(
       await prismaClient.file.count({ where: { id: feasibilityFileId } }),
@@ -220,7 +233,10 @@ describe("anonymizeCandidacies", () => {
     });
 
     const { anonymizedCandidacyIds, failedCandidacies } =
-      await anonymizeCandidacies({ candidacyIds: [candidacy.id] });
+      await anonymizeCandidacies({
+        candidacyIds: [candidacy.id],
+        anonymizationCase: "NOT_ADMISSIBLE",
+      });
 
     expect(anonymizedCandidacyIds).toEqual([]);
     expect(failedCandidacies).toEqual([
@@ -248,6 +264,7 @@ describe("anonymizeCandidacies", () => {
     const { anonymizedCandidacyIds, failedCandidacies } =
       await anonymizeCandidacies({
         candidacyIds: [failingCandidacyId, otherCandidacy.id],
+        anonymizationCase: "NOT_ADMISSIBLE",
       });
 
     expect(anonymizedCandidacyIds).toEqual([otherCandidacy.id]);
@@ -266,10 +283,174 @@ describe("anonymizeCandidacies", () => {
 
     const { failedCandidacies } = await anonymizeCandidacies({
       candidacyIds: [unknownCandidacyId],
+      anonymizationCase: "NOT_ADMISSIBLE",
     });
 
     expect(failedCandidacies).toEqual([
       { candidacyId: unknownCandidacyId, error: expect.any(Error) },
     ]);
+  });
+
+  describe("admissible candidacies", () => {
+    const createAdmissibleCandidacyWithPersonalData = async () => {
+      const feasibility = await createFeasibilityDematerializedHelper({
+        decision: "ADMISSIBLE",
+        decisionComment: "Recevable, bravo Jean Dupont",
+      });
+      const candidacyId = feasibility.candidacyId;
+      await prismaClient.dematerializedFeasibilityFile.update({
+        where: { id: feasibility.dematerializedFeasibilityFile!.id },
+        data: {
+          candidateDecisionComment: "Je conteste cet avis",
+          complementExperienceParcoursVise: "Complément d'expérience",
+        },
+      });
+
+      const [otherFile, justificationFile, convocationFile] = await Promise.all(
+        [createFileHelper(), createFileHelper(), createFileHelper()],
+      );
+      const dossierDeValidation = await createDossierDeValidationHelper({
+        candidacyId,
+        decision: "INCOMPLETE",
+        decisionComment: "Merci de corriger le dossier de Jean Dupont",
+        dossierDeValidationSentAt: subDays(new Date(), 100),
+      });
+      await prismaClient.dossierDeValidationOtherFilesOnFile.create({
+        data: {
+          dossierDeValidationId: dossierDeValidation.id,
+          fileId: otherFile.id,
+        },
+      });
+      await prismaClient.amenagementSpecifique.create({
+        data: {
+          dossierDeValidationId: dossierDeValidation.id,
+          justificationFileId: justificationFile.id,
+          justificationDescription: "Situation de handicap de Jean Dupont",
+        },
+      });
+
+      const jury = await createJuryHelper({
+        candidacyId,
+        convocationFileId: convocationFile.id,
+        timeOfSession: "10h",
+        addressOfSession: "12 avenue Foch",
+        informationOfSession: "Venir avec sa carte d'identité",
+        result: "FULL_SUCCESS_OF_FULL_CERTIFICATION",
+        dateOfResult: subDays(new Date(), 20),
+        informationOfResult: "Jean Dupont a brillamment réussi",
+      });
+
+      return {
+        candidacyId,
+        dossierDeValidation,
+        jury,
+        deletedFileIds: [
+          otherFile.id,
+          justificationFile.id,
+          convocationFile.id,
+        ],
+      };
+    };
+
+    test("anonymizes the dossier de validation, the jury and the candidate comment on the AAP opinion", async () => {
+      const { candidacyId, dossierDeValidation, jury, deletedFileIds } =
+        await createAdmissibleCandidacyWithPersonalData();
+
+      const { anonymizedCandidacyIds } = await anonymizeCandidacies({
+        candidacyIds: [candidacyId],
+        anonymizationCase: "ADMISSIBLE",
+      });
+
+      expect(anonymizedCandidacyIds).toEqual([candidacyId]);
+      expect(
+        await prismaClient.file.count({
+          where: { id: { in: deletedFileIds } },
+        }),
+      ).toBe(0);
+
+      expect(
+        await prismaClient.dematerializedFeasibilityFile.findFirstOrThrow({
+          where: { feasibility: { candidacyId } },
+        }),
+      ).toMatchObject({
+        candidateDecisionComment: null,
+        complementExperienceParcoursVise: "Complément d'expérience",
+      });
+
+      expect(
+        await prismaClient.dossierDeValidation.findUniqueOrThrow({
+          where: { id: dossierDeValidation.id },
+          include: {
+            dossierDeValidationFile: true,
+            dossierDeValidationOtherFiles: true,
+            amenagementSpecifique: true,
+          },
+        }),
+      ).toMatchObject({
+        decision: "INCOMPLETE",
+        decisionComment: null,
+        dossierDeValidationSentAt:
+          dossierDeValidation.dossierDeValidationSentAt,
+        dossierDeValidationFile: {
+          name: ANONYMIZED_TEXT,
+          path: expect.stringMatching(/^fichier-supprime-/),
+        },
+        dossierDeValidationOtherFiles: [],
+        amenagementSpecifique: {
+          justificationFileId: null,
+          justificationDescription: ANONYMIZED_TEXT,
+        },
+      });
+
+      expect(
+        await prismaClient.jury.findUniqueOrThrow({ where: { id: jury.id } }),
+      ).toMatchObject({
+        convocationFileId: null,
+        timeOfSession: null,
+        addressOfSession: null,
+        informationOfSession: null,
+        informationOfResult: null,
+        result: "FULL_SUCCESS_OF_FULL_CERTIFICATION",
+        dateOfSession: jury.dateOfSession,
+        dateOfResult: jury.dateOfResult,
+      });
+
+      expect(
+        await prismaClient.feasibility.findFirstOrThrow({
+          where: { candidacyId },
+        }),
+      ).toMatchObject({ decision: "ADMISSIBLE", decisionComment: null });
+    });
+
+    test("the not admissible case keeps the dossier de validation, the jury and the candidate comment on the AAP opinion", async () => {
+      const { candidacyId, dossierDeValidation, jury, deletedFileIds } =
+        await createAdmissibleCandidacyWithPersonalData();
+
+      await anonymizeCandidacies({
+        candidacyIds: [candidacyId],
+        anonymizationCase: "NOT_ADMISSIBLE",
+      });
+
+      expect(
+        await prismaClient.file.count({
+          where: { id: { in: deletedFileIds } },
+        }),
+      ).toBe(deletedFileIds.length);
+      expect(
+        await prismaClient.dematerializedFeasibilityFile.findFirstOrThrow({
+          where: { feasibility: { candidacyId } },
+        }),
+      ).toMatchObject({ candidateDecisionComment: "Je conteste cet avis" });
+      expect(
+        await prismaClient.dossierDeValidation.findUniqueOrThrow({
+          where: { id: dossierDeValidation.id },
+        }),
+      ).toMatchObject({
+        decisionComment: "Merci de corriger le dossier de Jean Dupont",
+      });
+      expect(
+        await prismaClient.jury.findUniqueOrThrow({ where: { id: jury.id } }),
+      ).toMatchObject({ addressOfSession: "12 avenue Foch" });
+    });
   });
 });
