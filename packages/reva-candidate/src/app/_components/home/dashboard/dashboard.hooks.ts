@@ -104,6 +104,14 @@ const GET_CANDIDACY_BY_ID_FOR_DASHBOARD = graphql(`
         commanditaireVaeCollective {
           raisonSociale
         }
+        categories {
+          id
+          nom
+        }
+      }
+      categorieCohorteVaeCollective {
+        id
+        nom
       }
       candidate {
         id

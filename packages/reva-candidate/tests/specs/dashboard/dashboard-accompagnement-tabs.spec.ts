@@ -401,7 +401,57 @@ test.describe("Dashboard accompagnement tabs", () => {
     ).toHaveAttribute("aria-selected", "true");
     await expect(page.getByText("Cohorte test")).toBeVisible();
     await expect(page.getByText("Commanditaire test")).toBeVisible();
+    await expect(page.getByTestId("categorie-select")).toHaveCount(0);
     await expect(page.getByTestId("certification-tile-v2")).toHaveCount(0);
+  });
+
+  test("shows the categorie select on the vae collective tab when the cohorte has categories", async ({
+    page,
+    msw,
+  }) => {
+    const candidacy = createCandidacyEntity({
+      candidate,
+      certification,
+      typeAccompagnement: "ACCOMPAGNE",
+    });
+    const categorieNord = { id: "categorie-nord", nom: "Filiale Nord" };
+    const categorieSud = { id: "categorie-sud", nom: "Filiale Sud" };
+    candidacy.cohorteVaeCollective = {
+      id: "cohorte-1",
+      nom: "Cohorte test",
+      commanditaireVaeCollective: {
+        raisonSociale: "Commanditaire test",
+      },
+      categories: [categorieNord, categorieSud],
+    } as CandidacyEntity["cohorteVaeCollective"];
+    candidacy.categorieCohorteVaeCollective = {
+      id: categorieSud.id,
+      nom: categorieSud.nom,
+    } as CandidacyEntity["categorieCohorteVaeCollective"];
+
+    await setupDashboard(page, msw, candidacy, [ACCOMPAGNEMENT_V2]);
+
+    await page.getByRole("tab", { name: "VAE collective" }).click();
+
+    const categorieSelect = page.getByRole("combobox", {
+      name: "Choisissez l'option qui vous correspond :",
+    });
+    await expect(categorieSelect).toBeVisible();
+    await expect(
+      page.getByText(
+        "Vous avez un doute ? Vous pourrez modifier cette sélection à tout moment.",
+      ),
+    ).toBeVisible();
+    await expect(
+      categorieSelect.getByRole("option", { name: categorieNord.nom }),
+    ).toBeAttached();
+    await expect(
+      categorieSelect.getByRole("option", { name: categorieSud.nom }),
+    ).toBeAttached();
+    await expect(categorieSelect).toHaveValue(categorieSud.id);
+
+    await categorieSelect.selectOption(categorieNord.id);
+    await expect(categorieSelect).toHaveValue(categorieNord.id);
   });
 
   test("opens the vae collective tab from the tab query param", async ({
