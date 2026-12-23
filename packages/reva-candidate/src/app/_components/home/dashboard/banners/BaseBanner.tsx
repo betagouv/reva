@@ -23,13 +23,13 @@ interface BaseBannerProps {
 }
 
 const BannerImage = ({ src, alt }: { src: StaticImageData; alt: string }) => (
-  <div className="w-[167px] h-[195px] hidden lg:flex relative -left-3 shrink-0">
+  <div className="w-[131px] h-[153px] hidden lg:flex absolute -left-[65px]">
     <Image
       className="object-contain"
       src={src}
       alt={alt}
       fill
-      sizes="167px"
+      sizes="131px"
       loading="eager"
     />
   </div>
@@ -58,9 +58,9 @@ export const BaseBanner = ({
     <div>
       {topBadge}
       <div className="flex flex-col">
-        <div className="flex bg-white items-center border-b-[4px] border-b-[#FFA180] shadow-[0px_6px_18px_0px_rgba(0,0,18,0.16)] py-8 px-8 lg:ml-3 lg:pl-0 mt-4 lg:mt-16 lg:h-[110px]">
+        <div className="relative flex bg-white items-center border-b-[4px] border-b-[#FFA180] shadow-[0px_6px_18px_0px_rgba(0,0,18,0.16)] py-6 px-6 lg:ml-[65px] mt-12 lg:min-h-[96px]">
           <BannerImage src={imageSrc} alt={imageAlt} />
-          <div className="my-0 lg:ml-4" data-testid={testId}>
+          <div className="my-0 lg:ml-16" data-testid={testId}>
             {content}
           </div>
         </div>

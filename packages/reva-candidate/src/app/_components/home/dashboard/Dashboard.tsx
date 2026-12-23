@@ -116,7 +116,7 @@ const Dashboard = () => {
         canSubmitCandidacy={canSubmitCandidacy}
         candidacyAlreadySubmitted={candidacyAlreadySubmitted}
       />
-      <div className="flex flex-col-reverse lg:flex-row gap-8 mt-20">
+      <div className="flex flex-col-reverse lg:flex-row gap-8 mt-12">
         <div className="basis-2/3 flex flex-col gap-8">
           {isAccompagnementV2Enabled ? (
             <Tabs
