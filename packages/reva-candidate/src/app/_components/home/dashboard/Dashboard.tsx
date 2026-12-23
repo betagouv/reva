@@ -11,6 +11,7 @@ import { DashboardSidebar } from "./dashboard-sidebar/DashboardSidebar";
 import { useCandidacyForDashboard } from "./dashboard.hooks";
 import { NonVaeCollectiveDashboard } from "./personas-dashboard/NonVaeCollectiveDashboard";
 import { VaeCollectiveDashboard } from "./personas-dashboard/VaeCollectiveDashboard";
+import { VaeCollective } from "./vae-collective/VaeCollective";
 
 const Dashboard = () => {
   const { isFeatureActive } = useFeatureFlipping();
@@ -19,8 +20,7 @@ const Dashboard = () => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const selectedTabId =
-    searchParams.get("tab") === "accompagnement" ? "accompagnement" : "defaut";
+  const tabParam = searchParams.get("tab");
 
   const { candidacy, candidacyAlreadySubmitted, archiveCandidacy } =
     useCandidacyForDashboard();
@@ -75,6 +75,12 @@ const Dashboard = () => {
   const candidacyIsAutonome = candidacy.typeAccompagnement === "AUTONOME";
   const candidacyIsAccompagne = candidacy.typeAccompagnement === "ACCOMPAGNE";
   const candidacyIsVaeCollective = !!candidacy.cohorteVaeCollective;
+  const selectedTabId =
+    tabParam === "accompagnement"
+      ? "accompagnement"
+      : tabParam === "vae-collective" && candidacyIsVaeCollective
+        ? "vae-collective"
+        : "defaut";
 
   const handleCandidacyDropOut = () => {
     archiveCandidacy.mutateAsync();
@@ -87,6 +93,7 @@ const Dashboard = () => {
       canSubmitCandidacy={canSubmitCandidacy}
       hasSelectedOrganism={hasSelectedOrganism}
       hasCompletedGoals={hasCompletedGoals}
+      showCohorteCard={!isAccompagnementV2Enabled}
     />
   ) : (
     <NonVaeCollectiveDashboard
@@ -137,6 +144,15 @@ const Dashboard = () => {
                   label: "Accompagnement",
                   iconId: "fr-icon-group-fill",
                 },
+                ...(candidacyIsVaeCollective
+                  ? [
+                      {
+                        tabId: "vae-collective",
+                        label: "VAE collective",
+                        iconId: "fr-icon-suitcase-2-fill" as const,
+                      },
+                    ]
+                  : []),
               ]}
             >
               {selectedTabId === "accompagnement" ? (
@@ -145,6 +161,8 @@ const Dashboard = () => {
                   candidacyAlreadySubmitted={candidacyAlreadySubmitted}
                   canSubmitCandidacy={canSubmitCandidacy}
                 />
+              ) : selectedTabId === "vae-collective" ? (
+                <VaeCollective candidacy={candidacy} />
               ) : (
                 candidacyDashboard
               )}

@@ -134,6 +134,9 @@ test.describe("Dashboard accompagnement tabs", () => {
     await expect(
       dashboard.getByRole("tab", { name: "Accompagnement" }),
     ).toHaveCount(0);
+    await expect(
+      dashboard.getByRole("tab", { name: "VAE collective" }),
+    ).toHaveCount(0);
     await expect(page.getByTestId("certification-tile")).toBeVisible();
     await expect(page.getByTestId("certification-tile-v2")).toHaveCount(0);
     await expect(page.getByTestId("project-home-fullname")).toHaveText(
@@ -181,6 +184,9 @@ test.describe("Dashboard accompagnement tabs", () => {
     await expect(
       dashboard.getByRole("tab", { name: "Candidature" }),
     ).toBeVisible();
+    await expect(
+      dashboard.getByRole("tab", { name: "VAE collective" }),
+    ).toHaveCount(0);
     await expect(page.getByTestId("certification-tile")).toHaveCount(0);
     await expect(page.getByTestId("certification-tile-v2")).toBeVisible();
     await expect(page.getByTestId("project-home-fullname")).toHaveCount(0);
@@ -314,7 +320,142 @@ test.describe("Dashboard accompagnement tabs", () => {
     await expect(
       dashboard.getByRole("tab", { name: "Candidature" }),
     ).toBeVisible();
+    await expect(
+      dashboard.getByRole("tab", { name: "VAE collective" }),
+    ).toBeVisible();
+    await expect(
+      dashboard.getByRole("tab", { name: "VAE collective" }),
+    ).toHaveClass(/fr-icon-suitcase-2-fill/);
+    await expect(page.getByText("Cohorte test")).toHaveCount(0);
+    await expect(page.getByText("Commanditaire test")).toHaveCount(0);
+    await expect(page.getByTestId("certification-tile-v2")).toBeVisible();
+  });
+
+  test("hides the vae collective tab when the candidacy is not associated with a vae collective", async ({
+    page,
+    msw,
+  }) => {
+    const candidacy = createCandidacyEntity({
+      candidate,
+      certification,
+      typeAccompagnement: "ACCOMPAGNE",
+    });
+
+    await setupDashboard(page, msw, candidacy, [ACCOMPAGNEMENT_V2]);
+
+    await expect(page.getByRole("tab", { name: "VAE collective" })).toHaveCount(
+      0,
+    );
+  });
+
+  test("shows the vae collective dashboard without tabs when ACCOMPAGNEMENT_V2 is inactive", async ({
+    page,
+    msw,
+  }) => {
+    const candidacy = createCandidacyEntity({
+      candidate,
+      certification,
+      typeAccompagnement: "ACCOMPAGNE",
+    });
+    candidacy.cohorteVaeCollective = {
+      id: "cohorte-1",
+      nom: "Cohorte test",
+      commanditaireVaeCollective: {
+        raisonSociale: "Commanditaire test",
+      },
+    } as CandidacyEntity["cohorteVaeCollective"];
+
+    await setupDashboard(page, msw, candidacy);
+
+    await expect(page.getByRole("tab", { name: "VAE collective" })).toHaveCount(
+      0,
+    );
     await expect(page.getByText("Cohorte test")).toBeVisible();
     await expect(page.getByText("Commanditaire test")).toBeVisible();
+  });
+
+  test("opens the vae collective tab and shows the cohorte information", async ({
+    page,
+    msw,
+  }) => {
+    const candidacy = createCandidacyEntity({
+      candidate,
+      certification,
+      typeAccompagnement: "ACCOMPAGNE",
+    });
+    candidacy.cohorteVaeCollective = {
+      id: "cohorte-1",
+      nom: "Cohorte test",
+      commanditaireVaeCollective: {
+        raisonSociale: "Commanditaire test",
+      },
+    } as CandidacyEntity["cohorteVaeCollective"];
+
+    await setupDashboard(page, msw, candidacy, [ACCOMPAGNEMENT_V2]);
+
+    await page.getByRole("tab", { name: "VAE collective" }).click();
+
+    await expect(page).toHaveURL(/tab=vae-collective/);
+    await expect(
+      page.getByRole("tab", { name: "VAE collective" }),
+    ).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByText("Cohorte test")).toBeVisible();
+    await expect(page.getByText("Commanditaire test")).toBeVisible();
+    await expect(page.getByTestId("certification-tile-v2")).toHaveCount(0);
+  });
+
+  test("opens the vae collective tab from the tab query param", async ({
+    page,
+    msw,
+  }) => {
+    const candidacy = createCandidacyEntity({
+      candidate,
+      certification,
+      typeAccompagnement: "ACCOMPAGNE",
+    });
+    candidacy.cohorteVaeCollective = {
+      id: "cohorte-1",
+      nom: "Cohorte test",
+      commanditaireVaeCollective: {
+        raisonSociale: "Commanditaire test",
+      },
+    } as CandidacyEntity["cohorteVaeCollective"];
+
+    await setupDashboard(page, msw, candidacy, [ACCOMPAGNEMENT_V2]);
+
+    const url = new URL(page.url());
+    url.searchParams.set("tab", "vae-collective");
+    await page.goto(url.toString());
+
+    await expect(
+      page.getByRole("tab", { name: "VAE collective" }),
+    ).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByText("Cohorte test")).toBeVisible();
+    await expect(page.getByText("Commanditaire test")).toBeVisible();
+  });
+
+  test("falls back to the candidature tab when the vae collective query param is used without a cohorte", async ({
+    page,
+    msw,
+  }) => {
+    const candidacy = createCandidacyEntity({
+      candidate,
+      certification,
+      typeAccompagnement: "ACCOMPAGNE",
+    });
+
+    await setupDashboard(page, msw, candidacy, [ACCOMPAGNEMENT_V2]);
+
+    const url = new URL(page.url());
+    url.searchParams.set("tab", "vae-collective");
+    await page.goto(url.toString());
+
+    await expect(
+      page.getByRole("tab", { name: "Candidature" }),
+    ).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab", { name: "VAE collective" })).toHaveCount(
+      0,
+    );
+    await expect(page.getByTestId("certification-tile-v2")).toBeVisible();
   });
 });
