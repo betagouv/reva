@@ -11,6 +11,7 @@ import { deleteExpiredAccountEmailOtps } from "@/modules/account/features/delete
 import { disableInactiveAccounts } from "@/modules/account/features/disableInactiveAccounts";
 import { sendDisabledAccountsAnonymizationWarningEmails } from "@/modules/account/features/sendDisabledAccountsAnonymizationWarningEmails";
 import { sendInactiveAccountsDisablingWarningEmails } from "@/modules/account/features/sendInactiveAccountsDisablingWarningEmails";
+import { anonymizeInactiveCandidatesCandidacies } from "@/modules/candidacy/features/anonymizeInactiveCandidatesCandidacies";
 import { deleteInactiveEmptyCandidates } from "@/modules/candidate/features/deleteInactiveEmptyCandidates";
 import { sendInactiveCandidatesDeletionWarningEmails } from "@/modules/candidate/features/sendInactiveCandidatesDeletionWarningEmails";
 import { sendReminderToAAPForMissingSwornStatement } from "@/modules/feasibility/dematerialized-feasibility-file/features/sendReminderToAAPForMissingSwornStatement";
@@ -447,6 +448,24 @@ CronJob.from({
       batchCallback: async () => {
         logger.info("Running DELETE_INACTIVE_EMPTY_CANDIDATES batch");
         await deleteInactiveEmptyCandidates();
+      },
+    }),
+  start: true,
+  timeZone: "Europe/Paris",
+});
+
+// Anonymisation des candidatures des candidats inactifs depuis 3 ans qui ne sont pas allées
+// plus loin qu'un dossier de faisabilité envoyé au certificateur, incomplet ou non recevable
+CronJob.from({
+  cronTime:
+    process.env.BATCH_ANONYMIZE_INACTIVE_CANDIDATES_CANDIDACIES_CRONTIME ||
+    EVERY_DAY_AT_2_AM,
+  onTick: () =>
+    runBatchIfActive({
+      batchKey: "ANONYMIZE_INACTIVE_CANDIDATES_CANDIDACIES",
+      batchCallback: async () => {
+        logger.info("Running ANONYMIZE_INACTIVE_CANDIDATES_CANDIDACIES batch");
+        await anonymizeInactiveCandidatesCandidacies();
       },
     }),
   start: true,
