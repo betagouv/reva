@@ -105,7 +105,7 @@ const Dashboard = () => {
 
   return (
     <div>
-      {candidacy.certification && (
+      {!isAccompagnementV2Enabled && candidacy.certification && (
         <p className="text-xl">
           RNCP {candidacy.certification.codeRncp} :{" "}
           {candidacy.certification.label}

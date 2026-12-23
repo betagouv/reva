@@ -136,6 +136,20 @@ test.describe("Dashboard accompagnement tabs", () => {
     ).toHaveCount(0);
     await expect(page.getByTestId("certification-tile")).toBeVisible();
     await expect(page.getByTestId("certification-tile-v2")).toHaveCount(0);
+    await expect(page.getByTestId("project-home-fullname")).toHaveText(
+      "Doe John",
+    );
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "RNCP 12345 : Test Certification",
+      }),
+    ).toHaveCount(0);
+    await expect(
+      page
+        .getByRole("paragraph")
+        .filter({ hasText: "RNCP 12345 : Test Certification" }),
+    ).toBeVisible();
     await expect(page.getByTestId("type-accompagnement-tile")).toBeVisible();
     await expect(page.getByTestId("dashboard-sidebar")).toBeVisible();
     await expect(page.getByTestId("submit-candidacy-tile-v2")).toHaveCount(0);
@@ -169,6 +183,18 @@ test.describe("Dashboard accompagnement tabs", () => {
     ).toBeVisible();
     await expect(page.getByTestId("certification-tile")).toHaveCount(0);
     await expect(page.getByTestId("certification-tile-v2")).toBeVisible();
+    await expect(page.getByTestId("project-home-fullname")).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "RNCP 12345 : Test Certification",
+      }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("paragraph")
+        .filter({ hasText: "RNCP 12345 : Test Certification" }),
+    ).toHaveCount(0);
     await expect(page.getByTestId("type-accompagnement-tile")).toHaveCount(0);
     await expect(page.getByTestId("submit-candidacy-tile")).toHaveCount(0);
     await expect(page.getByTestId("organism-tile")).toHaveCount(0);

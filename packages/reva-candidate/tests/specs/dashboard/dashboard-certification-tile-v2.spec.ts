@@ -73,6 +73,18 @@ const expectCertificationTileV2AboveCandidacySection = async (page: Page) => {
     /\/certification\/cert-id\/?$/,
   );
   await expect(page.getByTestId("certification-tile")).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("paragraph")
+      .filter({ hasText: "RNCP 12345 : Test Certification" }),
+  ).toHaveCount(0);
+  await expect(page.getByTestId("project-home-fullname")).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "RNCP 12345 : Test Certification",
+    }),
+  ).toBeVisible();
 
   const tileBox = await tile.boundingBox();
   const sectionBox = await section.boundingBox();
@@ -91,6 +103,12 @@ test.describe("Certification tile v2", () => {
 
     await expect(page.getByTestId("certification-tile-v2")).toHaveCount(0);
     await expect(page.getByTestId("certification-tile")).toBeVisible();
+    await expect(
+      page
+        .getByRole("paragraph")
+        .filter({ hasText: "RNCP 12345 : Test Certification" }),
+    ).toBeVisible();
+    await expect(page.getByTestId("project-home-fullname")).toBeVisible();
   });
 
   test("is shown above the autonome candidacy section when ACCOMPAGNEMENT_V2 is active", async ({
