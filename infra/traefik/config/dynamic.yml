@@ -409,6 +409,12 @@ http:
         servers:
           - url: "https://reva-staging-website.osc-fr1.scalingo.io/maintenance"
 
+    maintenance-programmee-staging:
+      loadBalancer:
+        passHostHeader: false
+        servers:
+          - url: "https://reva-staging-website.osc-fr1.scalingo.io/maintenance-programmee"
+
     auth-reva-incubateur-net:
       loadBalancer:
         passHostHeader: false
@@ -472,6 +478,12 @@ http:
         passHostHeader: false
         servers:
           - url: "https://reva-prod-website.osc-secnum-fr1.scalingo.io/maintenance"
+
+    maintenance-programmee-production:
+      loadBalancer:
+        passHostHeader: false
+        servers:
+          - url: "https://reva-prod-website.osc-secnum-fr1.scalingo.io/maintenance-programmee"
 
     framer-reva-beta-gouv-fr-maintenance-page:
       loadBalancer:
