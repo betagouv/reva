@@ -14,8 +14,14 @@ export const PerimetreAccompagnementChoice = ({
 }: {
   organismId: string;
 }) => {
-  const { status, canManageBranches, conventionCollectives } =
-    usePerimetreAccompagnementChoice({ organismId });
+  const {
+    status,
+    canManageBranches,
+    conventionCollectives,
+    hasFormacodesAndDegrees,
+    organismCertificationsCount,
+    franceVaeCertificationsCount,
+  } = usePerimetreAccompagnementChoice({ organismId });
 
   return (
     <div className="flex flex-col flex-1 mt-6">
@@ -29,30 +35,15 @@ export const PerimetreAccompagnementChoice = ({
 
       <div className="flex gap-6 items-start">
         <div className="flex flex-col flex-1 gap-10">
-          <div className="grid grid-cols-2 gap-6">
-            <Tile
-              title="Se positionner sur la totalité du périmètre"
-              desc="Vous souhaitez vous positionner sur toutes les certifications couvertes par France VAE."
-              detail="Visualisez et confirmez le périmètre"
-              imageUrl="/admin2/images/pictograms/flow-all.svg"
-              enlargeLinkOrButton
-              buttonProps={{
-                type: "button",
-                onClick: () => {},
-              }}
-            />
-            <Tile
-              title="Paramètrer un positionnement affiné"
-              desc="Vous souhaitez choisir une sélection plus restreinte de certifications à l’aide du Formacode et des niveaux."
-              detail="Sélectionnez votre périmètre"
-              pictogram={<FlowSettings />}
-              enlargeLinkOrButton
-              buttonProps={{
-                type: "button",
-                onClick: () => {},
-              }}
-            />
-          </div>
+          {status === "success" &&
+            (hasFormacodesAndDegrees ? (
+              <CertificationsCoverageBlock
+                organismCertificationsCount={organismCertificationsCount}
+                franceVaeCertificationsCount={franceVaeCertificationsCount}
+              />
+            ) : (
+              <PerimetreChoiceTiles />
+            ))}
 
           {canManageBranches && (
             <BranchesBlock conventionCollectives={conventionCollectives} />
@@ -70,6 +61,55 @@ export const PerimetreAccompagnementChoice = ({
     </div>
   );
 };
+
+const CertificationsCoverageBlock = ({
+  organismCertificationsCount,
+  franceVaeCertificationsCount,
+}: {
+  organismCertificationsCount: number;
+  franceVaeCertificationsCount: number;
+}) => (
+  <div
+    data-testid="certifications-coverage-block"
+    className="flex flex-col gap-2 px-4 py-4 border-y border-dsfr-light-decisions-border-border-default-grey"
+  >
+    <p className="m-0">
+      Cet organisme couvre {organismCertificationsCount} certifications sur les{" "}
+      {franceVaeCertificationsCount} référencées par France VAE.
+    </p>
+    <p className="m-0 text-xs text-dsfr-light-text-mention-grey">
+      Les candidats ayant sélectionné l’une de ces certifications retrouveront
+      cet organisme dans leur recherche d’accompagnateur.
+    </p>
+  </div>
+);
+
+const PerimetreChoiceTiles = () => (
+  <div className="grid grid-cols-2 gap-6">
+    <Tile
+      title="Se positionner sur la totalité du périmètre"
+      desc="Vous souhaitez vous positionner sur toutes les certifications couvertes par France VAE."
+      detail="Visualisez et confirmez le périmètre"
+      imageUrl="/admin2/images/pictograms/flow-all.svg"
+      enlargeLinkOrButton
+      buttonProps={{
+        type: "button",
+        onClick: () => {},
+      }}
+    />
+    <Tile
+      title="Paramètrer un positionnement affiné"
+      desc="Vous souhaitez choisir une sélection plus restreinte de certifications à l’aide du Formacode et des niveaux."
+      detail="Sélectionnez votre périmètre"
+      pictogram={<FlowSettings />}
+      enlargeLinkOrButton
+      buttonProps={{
+        type: "button",
+        onClick: () => {},
+      }}
+    />
+  </div>
+);
 
 const BranchesBlock = ({
   conventionCollectives,

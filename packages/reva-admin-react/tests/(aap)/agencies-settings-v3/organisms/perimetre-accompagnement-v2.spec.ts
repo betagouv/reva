@@ -77,9 +77,15 @@ const organismPageHandlers = [
   ),
 ];
 
-function createChoiceHandler(
-  typology: "expertFiliere" | "expertBranche" | "expertBrancheEtFiliere",
-) {
+type Typology = "expertFiliere" | "expertBranche" | "expertBrancheEtFiliere";
+
+function createChoiceHandler({
+  typology,
+  hasFormacodesAndDegrees,
+}: {
+  typology: Typology;
+  hasFormacodesAndDegrees: boolean;
+}) {
   return fvae.query(
     "getOrganismForPerimetreAccompagnementChoice",
     graphQLResolver({
@@ -90,7 +96,12 @@ function createChoiceHandler(
           { id: "ccn-1", label: "Sport" },
           { id: "ccn-2", label: "Métallurgie" },
         ],
+        formacodesAndDegrees: hasFormacodesAndDegrees
+          ? [{ degree: { id: "degree-3-id" } }]
+          : [],
+        paginatedCertifications: { info: { totalRows: 42 } },
       },
+      searchCertificationsForCandidate: { info: { totalRows: 2034 } },
     }),
   );
 }
@@ -98,9 +109,11 @@ function createChoiceHandler(
 function handlersFor({
   flagEnabled,
   typology = "expertBranche",
+  hasFormacodesAndDegrees = false,
 }: {
   flagEnabled: boolean;
-  typology?: "expertFiliere" | "expertBranche" | "expertBrancheEtFiliere";
+  typology?: Typology;
+  hasFormacodesAndDegrees?: boolean;
 }) {
   const { aapCommonHandlers } = getAAPCommonHandlers({
     activeFeaturesForConnectedUser: flagEnabled ? [FEATURE_FLAG] : [],
@@ -108,7 +121,7 @@ function handlersFor({
   return [
     ...aapCommonHandlers,
     ...organismPageHandlers,
-    createChoiceHandler(typology),
+    createChoiceHandler({ typology, hasFormacodesAndDegrees }),
   ];
 }
 
@@ -199,6 +212,40 @@ for (const modalite of ["remote", "on-site"] as const) {
 
       await expect(page.getByTestId("ressources-block")).toBeVisible();
       await expect(page.getByTestId("branches-block")).toHaveCount(0);
+    });
+  });
+
+  test.describe(`${modalite} - with an organism already positioned on formacodes and degrees`, () => {
+    test.use({
+      mswHandlers: [
+        handlersFor({ flagEnabled: true, hasFormacodesAndDegrees: true }),
+        { scope: "test" },
+      ],
+    });
+
+    test("displays the certifications coverage instead of the tiles", async ({
+      page,
+    }) => {
+      await login({ role: "aap", page });
+      await page.goto(v2PageUrl);
+      await waitGraphQL(page, "getOrganismForPerimetreAccompagnementChoice");
+
+      await expect(
+        page.getByTestId("certifications-coverage-block"),
+      ).toContainText(
+        "Cet organisme couvre 42 certifications sur les 2034 référencées par France VAE.",
+      );
+      await expect(
+        page.getByRole("button", {
+          name: /Se positionner sur la totalité du périmètre/,
+        }),
+      ).toHaveCount(0);
+      await expect(
+        page.getByRole("button", {
+          name: /Paramètrer un positionnement affiné/,
+        }),
+      ).toHaveCount(0);
+      await expect(page.getByTestId("branches-block")).toBeVisible();
     });
   });
 

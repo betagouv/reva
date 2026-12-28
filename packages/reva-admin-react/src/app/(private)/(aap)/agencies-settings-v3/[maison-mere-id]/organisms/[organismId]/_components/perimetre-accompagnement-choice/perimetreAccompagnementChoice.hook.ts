@@ -13,6 +13,21 @@ const perimetreAccompagnementChoiceQuery = graphql(`
         id
         label
       }
+      formacodesAndDegrees {
+        degree {
+          id
+        }
+      }
+      paginatedCertifications(limit: 1) {
+        info {
+          totalRows
+        }
+      }
+    }
+    searchCertificationsForCandidate(limit: 1) {
+      info {
+        totalRows
+      }
     }
   }
 `);
@@ -43,5 +58,10 @@ export const usePerimetreAccompagnementChoice = ({
     status,
     canManageBranches,
     conventionCollectives: organism?.conventionCollectives ?? [],
+    hasFormacodesAndDegrees: (organism?.formacodesAndDegrees.length ?? 0) > 0,
+    organismCertificationsCount:
+      organism?.paginatedCertifications.info.totalRows ?? 0,
+    franceVaeCertificationsCount:
+      data?.searchCertificationsForCandidate.info.totalRows ?? 0,
   };
 };

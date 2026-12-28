@@ -12,7 +12,7 @@ const PerimetreAccompagnementV2Page = () => {
   const { organism } = useOnRemoteOrganism();
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col w-full">
       <Breadcrumb
         className="mb-2"
         currentPageLabel="Périmètre d’accompagnement"
