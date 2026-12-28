@@ -34,7 +34,7 @@ export const OrganismVisibilityToggle = ({
   label,
 }: {
   organismId: string;
-  label?: string;
+  label: string;
 }) => {
   const { graphqlClient } = useGraphQlClient();
   const queryClient = useQueryClient();
@@ -78,14 +78,8 @@ export const OrganismVisibilityToggle = ({
   return (
     <div className="flex flex-col border-t border-t-neutral-200 border-b border-b-neutral-200 py-4">
       <ToggleSwitch
-        label={
-          label ||
-          "Je souhaite que la structure soit disponible dans les résultats de recherche"
-        }
-        inputTitle={
-          label ||
-          "Je souhaite que la structure soit disponible dans les résultats de recherche"
-        }
+        label={label}
+        inputTitle={label}
         labelPosition="left"
         showCheckedHint={false}
         checked={!organism?.fermePourAbsenceOuConges}

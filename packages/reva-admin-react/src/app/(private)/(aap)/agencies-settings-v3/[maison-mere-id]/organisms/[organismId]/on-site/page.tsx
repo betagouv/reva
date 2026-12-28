@@ -1,15 +1,12 @@
 "use client";
 
-import Accordion from "@codegouvfr/react-dsfr/Accordion";
 import { Alert } from "@codegouvfr/react-dsfr/Alert";
 import { Breadcrumb } from "@codegouvfr/react-dsfr/Breadcrumb";
 import { Highlight } from "@codegouvfr/react-dsfr/Highlight";
-import Tag from "@codegouvfr/react-dsfr/Tag";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { EnhancedSectionCard } from "@/components/card/enhanced-section-card/EnhancedSectionCard";
-import { useFeatureflipping } from "@/components/feature-flipping/featureFlipping";
 import { graphqlErrorToast } from "@/components/toast/toast";
 
 import { OrganismDisponiblePourVaeCollectiveToggle } from "../_components/organism-disponible-pour-vae-collective-toggle/OrganismDisponiblePourVaeCollectiveToggle";
@@ -19,12 +16,6 @@ import { DeleteLieuAccueilTile } from "./_components/delete-lieu-accueil-tile/De
 import { useOnSiteOrganism } from "./_components/onSiteOrganism.hook";
 
 export default function OnSitePage() {
-  const { isFeatureActive } = useFeatureflipping();
-
-  const isAapFormacodeSelectionV2Enabled = isFeatureActive(
-    "AAP_FORMACODE_SELECTION_V2",
-  );
-
   const {
     organism,
     organismId,
@@ -37,10 +28,6 @@ export default function OnSitePage() {
   const router = useRouter();
 
   if (!organism) return null;
-
-  const isFormacodesAndLevelsComplete =
-    organism?.managedDegrees?.[0] &&
-    (organism?.formacodes?.[0] || organism?.conventionCollectives?.[0]);
 
   const isLieuAccueilInformationComplete =
     organism.nomPublic &&
@@ -85,19 +72,10 @@ export default function OnSitePage() {
 
       <h1>{organismName}</h1>
 
-      {isAapFormacodeSelectionV2Enabled ? (
-        <p>
-          Complétez et/ou modifiez les modalités d’accompagnement en présentiel
-          de ce lieu d’accueil.
-        </p>
-      ) : (
-        <p>
-          Complétez et/ou modifiez les modalités d’accompagnement en présentiel
-          de ce lieu d’accueil ainsi que les domaines, branches et niveaux gérés
-          par celui-ci. Vous pouvez aussi changer la visibilité du lieu
-          d’accueil dans les résultats de recherche des candidats.
-        </p>
-      )}
+      <p>
+        Complétez et/ou modifiez les modalités d’accompagnement en présentiel de
+        ce lieu d’accueil.
+      </p>
 
       <Alert
         className="mt-6 mb-8"
@@ -151,82 +129,28 @@ export default function OnSitePage() {
           </div>
         </EnhancedSectionCard>
 
-        {isAapFormacodeSelectionV2Enabled ? (
-          <EnhancedSectionCard
-            title="Périmètre d’accompagnement"
-            titleIconClass="fr-icon-equalizer-fill"
-            isEditable
-            buttonOnClickHref={`./perimetre-accompagnement`}
-            status={undefined}
-          >
-            <>
-              {!organism?.certifications ||
-              organism?.certifications?.length == 0 ? (
-                <p>
-                  Cet organisme n'est pas visible dans les recherches des
-                  candidats car rattaché à aucune certification.
-                </p>
-              ) : (
-                <p>
-                  Cet organisme est visible dans les recherches des candidats
-                  pour {organism?.certifications?.length} certifications.
-                </p>
-              )}
-            </>
-          </EnhancedSectionCard>
-        ) : (
-          <EnhancedSectionCard
-            title="Domaines, branches, niveaux et certifications"
-            titleIconClass="fr-icon-award-fill"
-            isEditable
-            buttonOnClickHref={`/agencies-settings-v3/${maisonMereAAPId}/organisms/${organismId}/on-site/formacodes-ccns-degrees`}
-            status={isFormacodesAndLevelsComplete ? "COMPLETED" : "TO_COMPLETE"}
-          >
-            {organism?.formacodes?.[0] && (
-              <Accordion label="Domaines" defaultExpanded>
-                <div className="flex flex-wrap gap-2">
-                  {organism?.formacodes?.map((formacode) => (
-                    <Tag key={formacode.code}>
-                      {`${formacode.code} ${formacode.label}`}
-                    </Tag>
-                  ))}
-                </div>
-              </Accordion>
+        <EnhancedSectionCard
+          title="Périmètre d’accompagnement"
+          titleIconClass="fr-icon-equalizer-fill"
+          isEditable
+          buttonOnClickHref={`./perimetre-accompagnement`}
+          status={undefined}
+        >
+          <>
+            {!organism?.certifications ||
+            organism?.certifications?.length == 0 ? (
+              <p>
+                Cet organisme n'est pas visible dans les recherches des
+                candidats car rattaché à aucune certification.
+              </p>
+            ) : (
+              <p>
+                Cet organisme est visible dans les recherches des candidats pour{" "}
+                {organism?.certifications?.length} certifications.
+              </p>
             )}
-            {organism?.conventionCollectives?.[0] && (
-              <Accordion label="Branches" defaultExpanded>
-                <div className="flex flex-wrap gap-2">
-                  {organism?.conventionCollectives?.map((ccn) => (
-                    <Tag key={ccn.id}>{ccn.label}</Tag>
-                  ))}
-                </div>
-              </Accordion>
-            )}
-            {organism?.managedDegrees?.[0] && (
-              <Accordion label="Niveaux" defaultExpanded>
-                <div className="flex flex-wrap gap-2">
-                  {organism?.managedDegrees?.map((d) => (
-                    <Tag key={d.id}>Niveau {d.degree.level}</Tag>
-                  ))}
-                </div>
-              </Accordion>
-            )}
-            {organism?.certifications?.[0] && (
-              <Accordion label="Certifications" defaultExpanded>
-                <div className="flex flex-col">
-                  {organism.certifications?.map((certification) => (
-                    <Link
-                      key={certification.id}
-                      href={`/certification-details/${certification.id}`}
-                      target="_blank"
-                      className="py-2 text-sm bg-none text-dsfr-blue-france-sun-113 border-dsfr-light-decisions-border-border-default-grey border-b last:border-none"
-                    >{`${certification.codeRncp} - ${certification.label}`}</Link>
-                  ))}
-                </div>
-              </Accordion>
-            )}
-          </EnhancedSectionCard>
-        )}
+          </>
+        </EnhancedSectionCard>
         <OrganismDisponiblePourVaeCollectiveToggle
           organismId={organismId}
           ToggleLabel={

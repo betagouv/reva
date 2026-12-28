@@ -25,25 +25,8 @@ const getOrganismQuery = graphql(`
       adresseInformationsComplementaires
       adresseCodePostal
       adresseVille
-      managedDegrees {
-        id
-        degree {
-          id
-          level
-        }
-      }
-      formacodes {
-        code
-        label
-      }
-      conventionCollectives {
-        id
-        label
-      }
       certifications {
         id
-        codeRncp
-        label
       }
       hasCandidacies
     }

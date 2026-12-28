@@ -21,25 +21,8 @@ const getOrganismQuery = graphql(`
       emailContact
       remoteZones
       modaliteAccompagnementRenseigneeEtValide
-      managedDegrees {
-        id
-        degree {
-          id
-          level
-        }
-      }
-      formacodes {
-        code
-        label
-      }
-      conventionCollectives {
-        id
-        label
-      }
       certifications {
         id
-        codeRncp
-        label
       }
     }
   }
