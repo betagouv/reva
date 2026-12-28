@@ -57,6 +57,12 @@ type Organism {
   conformeNormesAccessibilite: ConformiteNormeAccessibilite
   disponiblePourVaeCollective: Boolean!
   hasCandidacies: Boolean!
+  formacodesAndDegrees: [FormacodeAndDegree!]!
+}
+
+type FormacodeAndDegree {
+  formacode: Formacode!
+  degree: Degree!
 }
 
 enum OrganismModaliteAccompagnement {

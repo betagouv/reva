@@ -10,6 +10,7 @@ import { authorizationHeaderForUser } from "@/test/helpers/authorization-helper"
 import { createAccountHelper } from "@/test/helpers/entities/create-account-helper";
 import { createCandidacyHelper } from "@/test/helpers/entities/create-candidacy-helper";
 import { createCertificationHelper } from "@/test/helpers/entities/create-certification-helper";
+import { createFormaCodeHelper } from "@/test/helpers/entities/create-formacode-helper";
 import {
   attachCollaborateurAccountToMaisonMereAAP,
   createMaisonMereAapHelper,
@@ -1059,5 +1060,89 @@ describe("Organism hasCandidacies", () => {
         id: organism.id,
       }),
     ).rejects.toThrowError(NOT_AUTHORIZED);
+  });
+});
+
+describe("Organism formacodesAndDegrees", () => {
+  const getOrganismFormacodesAndDegreesQuery = graphql(`
+    query getOrganismFormacodesAndDegrees($id: ID!) {
+      organism_getOrganism(id: $id) {
+        id
+        formacodesAndDegrees {
+          formacode {
+            id
+            code
+          }
+          degree {
+            id
+            level
+          }
+        }
+      }
+    }
+  `);
+
+  const queryAsGestionnaire = (organism: {
+    id: string;
+    maisonMereAAP: { gestionnaire: { keycloakId: string } } | null;
+  }) =>
+    getGraphQLClient({
+      headers: {
+        authorization: authorizationHeaderForUser({
+          role: "gestion_maison_mere_aap",
+          keycloakId: organism.maisonMereAAP!.gestionnaire.keycloakId,
+        }),
+      },
+    }).request(getOrganismFormacodesAndDegreesQuery, { id: organism.id });
+
+  it("should return an empty list when the organism has no formacode and degree", async () => {
+    const organism = await createOrganismHelper();
+
+    const result = await queryAsGestionnaire(organism);
+
+    expect(result.organism_getOrganism?.formacodesAndDegrees).toEqual([]);
+  });
+
+  it("should return the formacodes and degrees of the organism only", async () => {
+    const organism = await createOrganismHelper();
+    const otherOrganism = await createOrganismHelper();
+    const formacode = await createFormaCodeHelper();
+    const [lowerDegree, higherDegree] = await prismaClient.degree.findMany({
+      orderBy: { level: "asc" },
+      take: 2,
+    });
+
+    await prismaClient.organismOnFormacodeAndDegree.createMany({
+      data: [
+        {
+          organismId: organism.id,
+          formacodeId: formacode.id,
+          degreeId: higherDegree.id,
+        },
+        {
+          organismId: organism.id,
+          formacodeId: formacode.id,
+          degreeId: lowerDegree.id,
+        },
+        {
+          organismId: otherOrganism.id,
+          formacodeId: formacode.id,
+          degreeId: lowerDegree.id,
+        },
+      ],
+    });
+
+    const result = await queryAsGestionnaire(organism);
+
+    expect(result.organism_getOrganism?.formacodesAndDegrees).toEqual([
+      {
+        formacode: { id: formacode.id, code: formacode.code },
+        degree: { id: lowerDegree.id, level: lowerDegree.level },
+      },
+      {
+        formacode: { id: formacode.id, code: formacode.code },
+        degree: { id: higherDegree.id, level: higherDegree.level },
+      },
+    ]);
   });
 });

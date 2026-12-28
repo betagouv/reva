@@ -37,6 +37,7 @@ import { createOrUpdateRemoteOrganismGeneralInformation } from "./features/creat
 import { deleteLieuAccueil } from "./features/deleteLieuAccueil";
 import { deleteOldMaisonMereAAPLegalInformationDocuments } from "./features/deleteOldMaisonMereAAPLegalInformationDocuments";
 import { disableCompteCollaborateur } from "./features/disableCompteCollaborateur";
+import { findOrganismFormacodesAndDegreesByOrganismId } from "./features/findOrganismFormacodesAndDegreesByOrganismId";
 import { findOrganismOnDegreeByOrganismId } from "./features/findOrganismOnDegreeByOrganismId";
 import { getAccountsByOrganismId } from "./features/getAccountsByOrganismId";
 import { getCompteCollaborateurById } from "./features/getCompteCollaborateurById";
@@ -123,6 +124,8 @@ const unsafeResolvers = {
       getOrganismFormacodesByOrganismId({
         organismId,
       }),
+    formacodesAndDegrees: ({ id: organismId }: Organism) =>
+      findOrganismFormacodesAndDegreesByOrganismId({ organismId }),
     conventionCollectives: ({ id: organismId }: Organism) =>
       getOrganismCcnsByOrganismId({
         organismId,
@@ -725,6 +728,7 @@ export const organismResolvers = withPolicies(unsafeResolvers, {
     // Données non personnelles, lues via des parents déjà protégés.
     managedDegrees: isAnyone,
     formacodes: isAnyone,
+    formacodesAndDegrees: isAnyone,
     conventionCollectives: isAnyone,
     certifications: isAnyone,
     remoteZones: isAnyone,
