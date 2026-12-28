@@ -292,6 +292,23 @@ for (const modalite of ["remote", "on-site"] as const) {
       ).toHaveCount(0);
       await expect(page.getByTestId("branches-block")).toBeVisible();
     });
+
+    test("the refine button leads to the perimetre d'accompagnement selection page", async ({
+      page,
+    }) => {
+      await login({ role: "aap", page });
+      await page.goto(v2PageUrl);
+      await waitGraphQL(page, "getOrganismForPerimetreAccompagnementChoice");
+
+      await page
+        .getByTestId("certifications-coverage-block")
+        .getByRole("link", { name: "Affiner le référencement" })
+        .click();
+
+      await expect(page).toHaveURL(
+        new RegExp(`${v2PageUrl}selection-perimetre-accompagnement/?$`),
+      );
+    });
   });
 
   test.describe(`${modalite} - positioning the organism on all certifications`, () => {

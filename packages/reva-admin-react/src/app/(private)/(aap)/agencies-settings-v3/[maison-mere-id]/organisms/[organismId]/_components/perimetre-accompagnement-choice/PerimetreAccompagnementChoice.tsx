@@ -142,16 +142,27 @@ const CertificationsCoverageBlock = ({
 }) => (
   <div
     data-testid="certifications-coverage-block"
-    className="flex flex-col gap-2 px-4 py-4 border-y border-dsfr-light-decisions-border-border-default-grey"
+    className="flex flex-col gap-4 py-4 border-y border-dsfr-light-decisions-border-border-default-grey"
   >
-    <p className="m-0">
-      Cet organisme couvre {organismCertificationsCount} certifications sur les{" "}
-      {franceVaeCertificationsCount} référencées par France VAE.
-    </p>
-    <p className="m-0 text-xs text-dsfr-light-text-mention-grey">
-      Les candidats ayant sélectionné l’une de ces certifications retrouveront
-      cet organisme dans leur recherche d’accompagnateur.
-    </p>
+    <div className="flex flex-col gap-2 px-4">
+      <p className="m-0">
+        Cet organisme couvre {organismCertificationsCount} certifications sur
+        les {franceVaeCertificationsCount} référencées par France VAE.
+      </p>
+      <p className="m-0 text-xs text-dsfr-light-text-mention-grey">
+        Les candidats ayant sélectionné l’une de ces certifications retrouveront
+        cet organisme dans leur recherche d’accompagnateur.
+      </p>
+    </div>
+    <div className="flex justify-end">
+      <Button
+        priority="secondary"
+        size="small"
+        linkProps={{ href: "./selection-perimetre-accompagnement/" }}
+      >
+        Affiner le référencement
+      </Button>
+    </div>
   </div>
 );
 
