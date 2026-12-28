@@ -58,6 +58,7 @@ type Organism {
   disponiblePourVaeCollective: Boolean!
   hasCandidacies: Boolean!
   formacodesAndDegrees: [FormacodeAndDegree!]!
+  paginatedCertifications(limit: Int, offset: Int): CertificationPage!
 }
 
 type FormacodeAndDegree {

@@ -39,6 +39,7 @@ import { deleteOldMaisonMereAAPLegalInformationDocuments } from "./features/dele
 import { disableCompteCollaborateur } from "./features/disableCompteCollaborateur";
 import { findOrganismFormacodesAndDegreesByOrganismId } from "./features/findOrganismFormacodesAndDegreesByOrganismId";
 import { findOrganismOnDegreeByOrganismId } from "./features/findOrganismOnDegreeByOrganismId";
+import { findPaginatedCertificationsByOrganismId } from "./features/findPaginatedCertificationsByOrganismId";
 import { getAccountsByOrganismId } from "./features/getAccountsByOrganismId";
 import { getCompteCollaborateurById } from "./features/getCompteCollaborateurById";
 import { getComptesCollaborateursByMaisonMereAAPId } from "./features/getComptesCollaborateursByMaisonMereAAPId";
@@ -126,6 +127,10 @@ const unsafeResolvers = {
       }),
     formacodesAndDegrees: ({ id: organismId }: Organism) =>
       findOrganismFormacodesAndDegreesByOrganismId({ organismId }),
+    paginatedCertifications: (
+      { id: organismId }: Organism,
+      params: { limit?: number; offset?: number },
+    ) => findPaginatedCertificationsByOrganismId({ organismId, ...params }),
     conventionCollectives: ({ id: organismId }: Organism) =>
       getOrganismCcnsByOrganismId({
         organismId,
@@ -729,6 +734,7 @@ export const organismResolvers = withPolicies(unsafeResolvers, {
     managedDegrees: isAnyone,
     formacodes: isAnyone,
     formacodesAndDegrees: isAnyone,
+    paginatedCertifications: isAnyone,
     conventionCollectives: isAnyone,
     certifications: isAnyone,
     remoteZones: isAnyone,
