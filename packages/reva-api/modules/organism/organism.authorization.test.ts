@@ -488,6 +488,92 @@ describe("organism - autorisation des resolvers", () => {
     });
   });
 
+  describe("organism_selectAllFormacodesAndDegreesForOrganism (admin, maison mere gestionnaire or attached AAP)", () => {
+    const call = (organismId: string, authorization?: string) =>
+      injectGraphql({
+        fastify: global.testApp,
+        authorization,
+        payload: {
+          requestType: "mutation",
+          endpoint: "organism_selectAllFormacodesAndDegreesForOrganism",
+          arguments: { data: { organismId } },
+          returnFields: "{ id }",
+        },
+      });
+
+    test("the organism's maison mere gestionnaire: allowed", async () => {
+      const organism = await createOrganismHelper();
+      const resp = await call(
+        organism.id,
+        asRole(
+          "gestion_maison_mere_aap",
+          organism.maisonMereAAP!.gestionnaire.keycloakId,
+        ),
+      );
+      expect(resp.json()).not.toHaveProperty("errors");
+    });
+
+    test("an AAP attached to the organism: allowed", async () => {
+      const organism = await createOrganismHelper();
+      const resp = await call(
+        organism.id,
+        asRole(
+          "manage_candidacy",
+          organism.organismOnAccounts[0].account.keycloakId,
+        ),
+      );
+      expect(resp.json()).not.toHaveProperty("errors");
+    });
+
+    test("an admin: allowed", async () => {
+      const organism = await createOrganismHelper();
+      const resp = await call(organism.id, asRole("admin"));
+      expect(resp.json()).not.toHaveProperty("errors");
+    });
+
+    test("the gestionnaire of ANOTHER maison mere: denied", async () => {
+      const organism = await createOrganismHelper();
+      const otherOrganism = await createOrganismHelper();
+      const resp = await call(
+        organism.id,
+        asRole(
+          "gestion_maison_mere_aap",
+          otherOrganism.maisonMereAAP!.gestionnaire.keycloakId,
+        ),
+      );
+      expect(resp.json().errors[0].message).toBe(
+        NOT_AUTHORIZED_ORGANISM_ACCESS,
+      );
+    });
+
+    test("an AAP NOT attached to the organism: denied", async () => {
+      const organism = await createOrganismHelper();
+      const otherOrganism = await createOrganismHelper();
+      const resp = await call(
+        organism.id,
+        asRole(
+          "manage_candidacy",
+          otherOrganism.organismOnAccounts[0].account.keycloakId,
+        ),
+      );
+      expect(resp.json().errors[0].message).toBe(
+        NOT_AUTHORIZED_ORGANISM_ACCESS,
+      );
+    });
+
+    test("a candidate: denied", async () => {
+      const organism = await createOrganismHelper();
+      const resp = await call(organism.id, asRole("candidate"));
+      expect(resp.json().errors[0].message).toBe(NOT_AUTHORIZED);
+    });
+
+    test("unauthenticated: denied", async () => {
+      const organism = await createOrganismHelper();
+      const resp = await call(organism.id);
+      expect(resp.json().errors[0].message).toBe(UNAUTHENTICATED);
+    });
+  });
+
   describe("organism_createLieuAccueilInfo (gestionnaire de maison mère)", () => {
     // Les cas autorisés sont couverts par `features/createLieuAccueilInfo.test.ts`.
     const call = (authorization?: string) =>

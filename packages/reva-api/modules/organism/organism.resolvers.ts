@@ -66,6 +66,7 @@ import { isOrganismVisibleInCandidateSearchResults } from "./features/isOrganism
 import { isPendingGestionnaireEmailAlreadyUsed } from "./features/isPendingGestionnaireEmailAlreadyUsed";
 import { organismHasCandidacies } from "./features/organismHasCandidacies";
 import { searchOrganisms } from "./features/searchOrganisms";
+import { selectAllFormacodesAndDegreesForOrganism } from "./features/selectAllFormacodesAndDegreesForOrganism";
 import { updateFermePourAbsenceOuConges } from "./features/updateFermePourAbsenceOuConges";
 import { updateMaisonMereAAPFinancingMethods } from "./features/updateMaisonMereAAPFinancingMethods";
 import { updateMaisonMereAccountSetup } from "./features/updateMaisonMereAccountSetup";
@@ -435,6 +436,15 @@ const unsafeResolvers = {
         conventionCollectiveIds: params.data.conventionCollectiveIds,
         userInfo: buildAAPAuditLogUserInfoFromContext(context),
       }),
+    organism_selectAllFormacodesAndDegreesForOrganism: async (
+      _parent: unknown,
+      { data }: { data: { organismId: string } },
+      context: GraphqlContext,
+    ) =>
+      selectAllFormacodesAndDegreesForOrganism({
+        organismId: data.organismId,
+        userInfo: buildAAPAuditLogUserInfoFromContext(context),
+      }),
     organism_createAccount: async (
       _parent: unknown,
       {
@@ -798,6 +808,8 @@ export const organismResolvers = withPolicies(unsafeResolvers, {
     organism_deleteLieuAccueil: isAdminOrGestionnaireOfMaisonMereAAP,
     organism_updateOrganismAccount: isAdminOrGestionnaireOfMaisonMereAAP,
     organism_updateOrganismDegreesAndFormacodes:
+      isAdminOrGestionnaireOfMaisonMereAAPOfOrganismOrOwnerOfOrganismByDataArg,
+    organism_selectAllFormacodesAndDegreesForOrganism:
       isAdminOrGestionnaireOfMaisonMereAAPOfOrganismOrOwnerOfOrganismByDataArg,
     organism_updateMaisonMereOrganismsIsActive: isAdmin,
     organism_updateLegalInformationValidationDecision: isAdmin,

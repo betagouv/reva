@@ -286,6 +286,10 @@ input UpdateOrganismDegreesAndFormacodesInput {
   conventionCollectiveIds: [ID!]!
 }
 
+input SelectAllFormacodesAndDegreesForOrganismInput {
+  organismId: ID!
+}
+
 type MaisonMereAAPsPaginated {
   rows: [MaisonMereAAP!]!
   info: PaginationInfo!
@@ -361,6 +365,10 @@ type Mutation {
   organism_updateOrganismDegreesAndFormacodes(
     data: UpdateOrganismDegreesAndFormacodesInput!
   ): Organism
+
+  organism_selectAllFormacodesAndDegreesForOrganism(
+    data: SelectAllFormacodesAndDegreesForOrganismInput!
+  ): Organism!
 
   organism_updateLegalInformationValidationDecision(
     data: UpdateMaisonMereAAPLegalValidationDecisionInput
