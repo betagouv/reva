@@ -79,7 +79,7 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: "npm run dev -- -p 4004 --webpack",
+    command: "npm run dev -- -p 4004",
     url: "http://localhost:4004/candidat/",
     reuseExistingServer: !process.env.CI,
     env: {
