@@ -5,9 +5,10 @@ import Button from "@codegouvfr/react-dsfr/Button";
 import { createModal } from "@codegouvfr/react-dsfr/Modal";
 import FlowSettings from "@codegouvfr/react-dsfr/picto/FlowSettings";
 import { Tile } from "@codegouvfr/react-dsfr/Tile";
+import { useRouter } from "next/navigation";
 
 import { SmallNotice } from "@/components/small-notice/SmallNotice";
-import { graphqlErrorToast, successToast } from "@/components/toast/toast";
+import { graphqlErrorToast } from "@/components/toast/toast";
 
 import { usePerimetreAccompagnementChoice } from "./perimetreAccompagnementChoice.hook";
 
@@ -30,11 +31,12 @@ export const PerimetreAccompagnementChoice = ({
     franceVaeCertificationsCount,
     selectAllFormacodesAndDegreesForOrganism,
   } = usePerimetreAccompagnementChoice({ organismId });
+  const router = useRouter();
 
   const handleSelectAllCertificationsConfirmation = async () => {
     try {
       await selectAllFormacodesAndDegreesForOrganism();
-      successToast("Modifications enregistrées");
+      router.push("./selection-perimetre-accompagnement/");
     } catch (e) {
       graphqlErrorToast(e);
     }

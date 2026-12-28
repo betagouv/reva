@@ -117,40 +117,23 @@ function createChoiceHandler({
   );
 }
 
-// The organism is positioned on formacodes and degrees once the mutation has run.
 function selectAllCertificationsHandlers() {
-  let hasFormacodesAndDegrees = false;
-  const { aapCommonHandlers } = getAAPCommonHandlers({
-    activeFeaturesForConnectedUser: [FEATURE_FLAG],
-  });
   return [
-    ...aapCommonHandlers,
-    ...organismPageHandlers,
-    fvae.query("getOrganismForPerimetreAccompagnementChoice", () =>
-      HttpResponse.json({
-        data: choiceQueryData({
-          typology: "expertBranche",
-          hasFormacodesAndDegrees,
-        }),
-      }),
-    ),
+    ...handlersFor({ flagEnabled: true }),
     fvae.mutation(
       "selectAllFormacodesAndDegreesForOrganismForPerimetreAccompagnementChoice",
-      ({ variables }) => {
-        if (variables.organismId !== ORGANISM_ID) {
-          return HttpResponse.json({
-            errors: [{ message: "unexpected organismId" }],
-          });
-        }
-        hasFormacodesAndDegrees = true;
-        return HttpResponse.json({
-          data: {
-            organism_selectAllFormacodesAndDegreesForOrganism: {
-              id: ORGANISM_ID,
-            },
-          },
-        });
-      },
+      ({ variables }) =>
+        variables.organismId === ORGANISM_ID
+          ? HttpResponse.json({
+              data: {
+                organism_selectAllFormacodesAndDegreesForOrganism: {
+                  id: ORGANISM_ID,
+                },
+              },
+            })
+          : HttpResponse.json({
+              errors: [{ message: "unexpected organismId" }],
+            }),
     ),
   ];
 }
@@ -354,7 +337,7 @@ for (const modalite of ["remote", "on-site"] as const) {
       ).toBeVisible();
     });
 
-    test("confirming positions the organism on all certifications and displays the coverage", async ({
+    test("confirming positions the organism on all certifications and redirects to the perimetre d'accompagnement selection page", async ({
       page,
     }) => {
       await login({ role: "aap", page });
@@ -369,15 +352,9 @@ for (const modalite of ["remote", "on-site"] as const) {
       await modal.getByRole("button", { name: "Confirmer" }).click();
       await mutation;
 
-      await expect(modal).toBeHidden();
-      await expect(
-        page.getByTestId("certifications-coverage-block"),
-      ).toBeVisible();
-      await expect(
-        page.getByRole("button", {
-          name: /Se positionner sur la totalité du périmètre/,
-        }),
-      ).toHaveCount(0);
+      await expect(page).toHaveURL(
+        new RegExp(`${v2PageUrl}selection-perimetre-accompagnement/?$`),
+      );
     });
   });
 
