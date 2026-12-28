@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { EnhancedSectionCard } from "@/components/card/enhanced-section-card/EnhancedSectionCard";
+import { useFeatureflipping } from "@/components/feature-flipping/featureFlipping";
 import { graphqlErrorToast } from "@/components/toast/toast";
 
 import { OrganismDisponiblePourVaeCollectiveToggle } from "../_components/organism-disponible-pour-vae-collective-toggle/OrganismDisponiblePourVaeCollectiveToggle";
@@ -26,6 +27,11 @@ export default function OnSitePage() {
   } = useOnSiteOrganism();
 
   const router = useRouter();
+
+  const { isFeatureActive } = useFeatureflipping();
+  const isPerimetreAccompagnementV2Enabled = isFeatureActive(
+    "AAP_PERIMETRE_ACCOMPAGNEMENT_V2",
+  );
 
   if (!organism) return null;
 
@@ -131,9 +137,14 @@ export default function OnSitePage() {
 
         <EnhancedSectionCard
           title="Périmètre d’accompagnement"
+          data-testid="perimetre-accompagnement-card"
           titleIconClass="fr-icon-equalizer-fill"
           isEditable
-          buttonOnClickHref={`./perimetre-accompagnement`}
+          buttonOnClickHref={
+            isPerimetreAccompagnementV2Enabled
+              ? "./perimetre-accompagnement-v2"
+              : "./perimetre-accompagnement"
+          }
           status={undefined}
         >
           <>

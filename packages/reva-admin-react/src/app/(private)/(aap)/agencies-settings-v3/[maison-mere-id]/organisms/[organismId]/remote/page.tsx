@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 
 import { useAuth } from "@/components/auth/auth";
 import { EnhancedSectionCard } from "@/components/card/enhanced-section-card/EnhancedSectionCard";
+import { useFeatureflipping } from "@/components/feature-flipping/featureFlipping";
 
 import { getRemoteZoneLabel } from "../../../../_components/getRemoteZoneLabel";
 import { OrganismDisponiblePourVaeCollectiveToggle } from "../_components/organism-disponible-pour-vae-collective-toggle/OrganismDisponiblePourVaeCollectiveToggle";
@@ -14,6 +15,11 @@ import { useOnRemoteOrganism } from "../on-site/_components/onRemoteOrganism.hoo
 
 export default function RemotePage() {
   const { organism } = useOnRemoteOrganism();
+
+  const { isFeatureActive } = useFeatureflipping();
+  const isPerimetreAccompagnementV2Enabled = isFeatureActive(
+    "AAP_PERIMETRE_ACCOMPAGNEMENT_V2",
+  );
 
   const { organismId, "maison-mere-id": maisonMereAAPId } = useParams<{
     organismId: string;
@@ -87,9 +93,14 @@ export default function RemotePage() {
         </EnhancedSectionCard>
         <EnhancedSectionCard
           title="Périmètre d’accompagnement"
+          data-testid="perimetre-accompagnement-card"
           titleIconClass="fr-icon-equalizer-fill"
           isEditable
-          buttonOnClickHref={`./perimetre-accompagnement`}
+          buttonOnClickHref={
+            isPerimetreAccompagnementV2Enabled
+              ? "./perimetre-accompagnement-v2"
+              : "./perimetre-accompagnement"
+          }
           status={undefined}
         >
           <>

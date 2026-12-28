@@ -1,0 +1,224 @@
+import {
+  expect,
+  graphql,
+  test,
+} from "next/experimental/testmode/playwright/msw";
+
+import { login } from "../../../shared/helpers/auth/login";
+import { getAAPCommonHandlers } from "../../../shared/helpers/common-handlers/aap/getAapCommon.handlers";
+import { graphQLResolver } from "../../../shared/helpers/network/msw";
+import { waitGraphQL } from "../../../shared/helpers/network/requests";
+
+import type { Page } from "@playwright/test";
+
+const fvae = graphql.link("https://reva-api/api/graphql");
+
+const ORGANISM_ID = "b162e2fc-f640-4802-8808-45b99689b671";
+const MAISON_MERE_ID = "733540e0-1bb1-4b8d-a66d-97fc992ff522";
+const ORGANISM_BASE_PATH = `/admin2/agencies-settings-v3/${MAISON_MERE_ID}/organisms/${ORGANISM_ID}`;
+const FEATURE_FLAG = "AAP_PERIMETRE_ACCOMPAGNEMENT_V2";
+
+const organismFields = {
+  id: ORGANISM_ID,
+  label: "Mon lieu d'accueil",
+  nomPublic: "Nom affiché",
+  telephone: "0650505050",
+  siteInternet: "https://example.com",
+  emailContact: "test@example.com",
+  maisonMereAAP: {
+    id: MAISON_MERE_ID,
+    raisonSociale: "Raison Sociale Example",
+  },
+  certifications: [],
+};
+
+const organismPageHandlers = [
+  fvae.query(
+    "getOrganismForOrganismRemotePage",
+    graphQLResolver({
+      organism_getOrganism: {
+        ...organismFields,
+        remoteZones: ["FRANCE_METROPOLITAINE"],
+        modaliteAccompagnementRenseigneeEtValide: true,
+      },
+    }),
+  ),
+  fvae.query(
+    "getOrganismForOrganismOnSitePage",
+    graphQLResolver({
+      organism_getOrganism: {
+        ...organismFields,
+        adresseNumeroEtNomDeRue: "4 Rue de la Tour du Pin",
+        conformeNormesAccessibilite: "CONFORME",
+        adresseInformationsComplementaires: "",
+        adresseCodePostal: "33000",
+        adresseVille: "Bordeaux",
+        hasCandidacies: false,
+      },
+    }),
+  ),
+  fvae.query(
+    "getOrganismForOrganismDisponiblePourVaeCollectiveToggle",
+    graphQLResolver({
+      organism_getOrganism: {
+        id: ORGANISM_ID,
+        disponiblePourVaeCollective: false,
+      },
+    }),
+  ),
+  fvae.query(
+    "getOrganismForOrganismVisibilityToggle",
+    graphQLResolver({
+      organism_getOrganism: {
+        id: ORGANISM_ID,
+        fermePourAbsenceOuConges: false,
+      },
+    }),
+  ),
+];
+
+function createChoiceHandler(
+  typology: "expertFiliere" | "expertBranche" | "expertBrancheEtFiliere",
+) {
+  return fvae.query(
+    "getOrganismForPerimetreAccompagnementChoice",
+    graphQLResolver({
+      organism_getOrganism: {
+        id: ORGANISM_ID,
+        typology,
+        conventionCollectives: [
+          { id: "ccn-1", label: "Sport" },
+          { id: "ccn-2", label: "Métallurgie" },
+        ],
+      },
+    }),
+  );
+}
+
+function handlersFor({
+  flagEnabled,
+  typology = "expertBranche",
+}: {
+  flagEnabled: boolean;
+  typology?: "expertFiliere" | "expertBranche" | "expertBrancheEtFiliere";
+}) {
+  const { aapCommonHandlers } = getAAPCommonHandlers({
+    activeFeaturesForConnectedUser: flagEnabled ? [FEATURE_FLAG] : [],
+  });
+  return [
+    ...aapCommonHandlers,
+    ...organismPageHandlers,
+    createChoiceHandler(typology),
+  ];
+}
+
+async function clickPerimetreAccompagnementEditButton(page: Page) {
+  await page
+    .getByTestId("perimetre-accompagnement-card")
+    .getByRole("button", { name: "Modifier" })
+    .click();
+}
+
+for (const modalite of ["remote", "on-site"] as const) {
+  const organismPageUrl = `${ORGANISM_BASE_PATH}/${modalite}/`;
+  const v2PageUrl = `${ORGANISM_BASE_PATH}/${modalite}/perimetre-accompagnement-v2/`;
+
+  test.describe(`${modalite} - with the feature flag enabled`, () => {
+    test.use({
+      mswHandlers: [handlersFor({ flagEnabled: true }), { scope: "test" }],
+    });
+
+    test("the edit button leads to the new perimetre d'accompagnement page", async ({
+      page,
+    }) => {
+      await login({ role: "aap", page });
+      await page.goto(organismPageUrl);
+      await waitGraphQL(page, "activeFeaturesForConnectedUser");
+
+      await clickPerimetreAccompagnementEditButton(page);
+
+      await expect(page).toHaveURL(new RegExp(`${v2PageUrl.slice(0, -1)}/?$`));
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "Périmètre d’accompagnement",
+      );
+    });
+
+    test("displays both tiles, the branches and the resources", async ({
+      page,
+    }) => {
+      await login({ role: "aap", page });
+      await page.goto(v2PageUrl);
+      await waitGraphQL(page, "getOrganismForPerimetreAccompagnementChoice");
+
+      await expect(
+        page.getByRole("button", {
+          name: /Se positionner sur la totalité du périmètre/,
+        }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", {
+          name: /Paramètrer un positionnement affiné/,
+        }),
+      ).toBeVisible();
+
+      const branches = page.getByTestId("branches-block");
+      await expect(branches.getByText("Sport")).toBeVisible();
+      await expect(branches.getByText("Métallurgie")).toBeVisible();
+
+      const ressources = page.getByTestId("ressources-block");
+      await expect(
+        ressources.getByRole("link", {
+          name: /Comprendre le Formacode sur France VAE/,
+        }),
+      ).toBeVisible();
+      await expect(
+        ressources.getByRole("link", {
+          name: /Consulter la nomenclature du Formacode/,
+        }),
+      ).toBeVisible();
+      await expect(
+        ressources.getByRole("link", { name: /Guide pas à pas/ }),
+      ).toBeVisible();
+
+      await expect(page.getByRole("link", { name: "Retour" })).toBeVisible();
+    });
+  });
+
+  test.describe(`${modalite} - with an organism that does not manage branches`, () => {
+    test.use({
+      mswHandlers: [
+        handlersFor({ flagEnabled: true, typology: "expertFiliere" }),
+        { scope: "test" },
+      ],
+    });
+
+    test("hides the branches block", async ({ page }) => {
+      await login({ role: "aap", page });
+      await page.goto(v2PageUrl);
+      await waitGraphQL(page, "getOrganismForPerimetreAccompagnementChoice");
+
+      await expect(page.getByTestId("ressources-block")).toBeVisible();
+      await expect(page.getByTestId("branches-block")).toHaveCount(0);
+    });
+  });
+
+  test.describe(`${modalite} - with the feature flag disabled`, () => {
+    test.use({
+      mswHandlers: [handlersFor({ flagEnabled: false }), { scope: "test" }],
+    });
+
+    test("the edit button leads to the legacy perimetre d'accompagnement page", async ({
+      page,
+    }) => {
+      await login({ role: "aap", page });
+      await page.goto(organismPageUrl);
+      await waitGraphQL(page, "activeFeaturesForConnectedUser");
+
+      await clickPerimetreAccompagnementEditButton(page);
+
+      await expect(page).toHaveURL(
+        new RegExp(`${organismPageUrl}perimetre-accompagnement/?$`),
+      );
+    });
+  });
+}
