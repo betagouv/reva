@@ -673,6 +673,7 @@ model Organism {
   organismOnAccounts                       OrganismOnAccount[]
   cohorteVaeCollectives                    CohorteVaeCollective[]
   anonymizedAt                             DateTime?                      @map("anonymized_at") @db.Timestamptz(6)
+  organismOnFormaCodeAndDegrees            OrganismOnFormacodeAndDegree[]
 
   @@index([maisonMereAAPId])
   @@index([typology])
@@ -794,16 +795,17 @@ model BasicSkillOnCandidacies {
 }
 
 model Degree {
-  id                                         String             @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  code                                       String             @unique @db.VarChar(255)
-  label                                      String             @unique @db.VarChar(255)
-  longLabel                                  String             @unique @map("long_label") @db.VarChar(255)
+  id                                         String                         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  code                                       String                         @unique @db.VarChar(255)
+  label                                      String                         @unique @db.VarChar(255)
+  longLabel                                  String                         @unique @map("long_label") @db.VarChar(255)
   level                                      Int
-  candidatesWithHighestDegree                Candidate[]        @relation("highest_degree")
-  createdAt                                  DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt                                  DateTime?          @map("updated_at") @db.Timestamptz(6)
+  candidatesWithHighestDegree                Candidate[]                    @relation("highest_degree")
+  createdAt                                  DateTime                       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                                  DateTime?                      @map("updated_at") @db.Timestamptz(6)
   managingOrganisms                          OrganismOnDegree[]
-  candidatesWithNiveauDeFormationLePlusEleve Candidate[]        @relation("niveau_de_formation_le_plus_eleve")
+  candidatesWithNiveauDeFormationLePlusEleve Candidate[]                    @relation("niveau_de_formation_le_plus_eleve")
+  organismOnFormacodeAndDegrees              OrganismOnFormacodeAndDegree[]
 
   @@map("degree")
 }
@@ -2079,8 +2081,9 @@ model Formacode {
   parent     Formacode?  @relation("children", fields: [parentCode, version], references: [code, version], onDelete: NoAction, onUpdate: NoAction)
   children   Formacode[] @relation("children")
 
-  certificationOnFormacode CertificationOnFormacode[]
-  organismOnFormacode      OrganismOnFormacode[]
+  certificationOnFormacode      CertificationOnFormacode[]
+  organismOnFormacode           OrganismOnFormacode[]
+  organismOnFormacodeAndDegrees OrganismOnFormacodeAndDegree[]
 
   @@unique([code, version])
   @@map("formacode")
@@ -2462,4 +2465,19 @@ model CategorieCohorteVaeCollective {
   candidacies            Candidacy[]
 
   @@map("categorie_cohorte_vae_collective")
+}
+
+model OrganismOnFormacodeAndDegree {
+  id          String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organismId  String    @map("organism_id") @db.Uuid
+  organism    Organism  @relation(fields: [organismId], references: [id])
+  formacodeId String    @map("formacode_id") @db.Uuid
+  formacode   Formacode @relation(fields: [formacodeId], references: [id])
+  degreeId    String    @map("degree_id") @db.Uuid
+  degree      Degree    @relation(fields: [degreeId], references: [id])
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime? @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([organismId, formacodeId, degreeId])
+  @@map("organism_on_formacode_and_degree")
 }
