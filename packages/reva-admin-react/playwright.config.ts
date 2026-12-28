@@ -73,8 +73,9 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: "npm run dev -- -p 4003 --webpack",
+    command: "npm run dev -- -p 4003",
     url: "http://localhost:4003/admin2/",
+    reuseExistingServer: !process.env.CI,
     stdout: "ignore",
     env: {
       APP_ENV: "test",
