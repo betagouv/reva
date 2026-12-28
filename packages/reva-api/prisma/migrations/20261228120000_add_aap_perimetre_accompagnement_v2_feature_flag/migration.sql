@@ -1,0 +1,1 @@
+INSERT INTO features (key, label, description) VALUES ('AAP_PERIMETRE_ACCOMPAGNEMENT_V2', 'AAP Périmètre d''accompagnement V2', 'Nouvelle page de choix du périmètre d''accompagnement d''un AAP (totalité / positionnement affiné)');
