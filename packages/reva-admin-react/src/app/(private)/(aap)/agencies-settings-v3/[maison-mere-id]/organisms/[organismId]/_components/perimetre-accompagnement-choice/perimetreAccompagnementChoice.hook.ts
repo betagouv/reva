@@ -13,9 +13,9 @@ const perimetreAccompagnementChoiceQuery = graphql(`
         id
         label
       }
-      formacodesAndDegrees {
-        degree {
-          id
+      formacodesAndDegrees(limit: 1) {
+        info {
+          totalRows
         }
       }
       paginatedCertifications(limit: 1) {
@@ -58,7 +58,8 @@ export const usePerimetreAccompagnementChoice = ({
     status,
     canManageBranches,
     conventionCollectives: organism?.conventionCollectives ?? [],
-    hasFormacodesAndDegrees: (organism?.formacodesAndDegrees.length ?? 0) > 0,
+    hasFormacodesAndDegrees:
+      (organism?.formacodesAndDegrees.info.totalRows ?? 0) > 0,
     organismCertificationsCount:
       organism?.paginatedCertifications.info.totalRows ?? 0,
     franceVaeCertificationsCount:

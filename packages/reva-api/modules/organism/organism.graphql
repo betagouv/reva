@@ -57,13 +57,18 @@ type Organism {
   conformeNormesAccessibilite: ConformiteNormeAccessibilite
   disponiblePourVaeCollective: Boolean!
   hasCandidacies: Boolean!
-  formacodesAndDegrees: [FormacodeAndDegree!]!
+  formacodesAndDegrees(limit: Int, offset: Int): FormacodeAndDegreePage!
   paginatedCertifications(limit: Int, offset: Int): CertificationPage!
 }
 
 type FormacodeAndDegree {
   formacode: Formacode!
   degree: Degree!
+}
+
+type FormacodeAndDegreePage {
+  rows: [FormacodeAndDegree!]!
+  info: PaginationInfo!
 }
 
 enum OrganismModaliteAccompagnement {

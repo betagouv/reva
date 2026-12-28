@@ -96,9 +96,9 @@ function createChoiceHandler({
           { id: "ccn-1", label: "Sport" },
           { id: "ccn-2", label: "Métallurgie" },
         ],
-        formacodesAndDegrees: hasFormacodesAndDegrees
-          ? [{ degree: { id: "degree-3-id" } }]
-          : [],
+        formacodesAndDegrees: {
+          info: { totalRows: hasFormacodesAndDegrees ? 1 : 0 },
+        },
         paginatedCertifications: { info: { totalRows: 42 } },
       },
       searchCertificationsForCandidate: { info: { totalRows: 2034 } },

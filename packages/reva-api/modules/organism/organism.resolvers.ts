@@ -125,8 +125,11 @@ const unsafeResolvers = {
       getOrganismFormacodesByOrganismId({
         organismId,
       }),
-    formacodesAndDegrees: ({ id: organismId }: Organism) =>
-      findOrganismFormacodesAndDegreesByOrganismId({ organismId }),
+    formacodesAndDegrees: (
+      { id: organismId }: Organism,
+      params: { limit?: number; offset?: number },
+    ) =>
+      findOrganismFormacodesAndDegreesByOrganismId({ organismId, ...params }),
     paginatedCertifications: (
       { id: organismId }: Organism,
       params: { limit?: number; offset?: number },
