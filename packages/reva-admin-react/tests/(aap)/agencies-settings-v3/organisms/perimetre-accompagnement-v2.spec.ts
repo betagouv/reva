@@ -1,6 +1,7 @@
 import {
   expect,
   graphql,
+  HttpResponse,
   test,
 } from "next/experimental/testmode/playwright/msw";
 
@@ -79,6 +80,30 @@ const organismPageHandlers = [
 
 type Typology = "expertFiliere" | "expertBranche" | "expertBrancheEtFiliere";
 
+function choiceQueryData({
+  typology,
+  hasFormacodesAndDegrees,
+}: {
+  typology: Typology;
+  hasFormacodesAndDegrees: boolean;
+}) {
+  return {
+    organism_getOrganism: {
+      id: ORGANISM_ID,
+      typology,
+      conventionCollectives: [
+        { id: "ccn-1", label: "Sport" },
+        { id: "ccn-2", label: "Métallurgie" },
+      ],
+      formacodesAndDegrees: {
+        info: { totalRows: hasFormacodesAndDegrees ? 1 : 0 },
+      },
+      paginatedCertifications: { info: { totalRows: 42 } },
+    },
+    searchCertificationsForCandidate: { info: { totalRows: 2034 } },
+  };
+}
+
 function createChoiceHandler({
   typology,
   hasFormacodesAndDegrees,
@@ -88,22 +113,59 @@ function createChoiceHandler({
 }) {
   return fvae.query(
     "getOrganismForPerimetreAccompagnementChoice",
-    graphQLResolver({
-      organism_getOrganism: {
-        id: ORGANISM_ID,
-        typology,
-        conventionCollectives: [
-          { id: "ccn-1", label: "Sport" },
-          { id: "ccn-2", label: "Métallurgie" },
-        ],
-        formacodesAndDegrees: {
-          info: { totalRows: hasFormacodesAndDegrees ? 1 : 0 },
-        },
-        paginatedCertifications: { info: { totalRows: 42 } },
-      },
-      searchCertificationsForCandidate: { info: { totalRows: 2034 } },
-    }),
+    graphQLResolver(choiceQueryData({ typology, hasFormacodesAndDegrees })),
   );
+}
+
+// The organism is positioned on formacodes and degrees once the mutation has run.
+function selectAllCertificationsHandlers() {
+  let hasFormacodesAndDegrees = false;
+  const { aapCommonHandlers } = getAAPCommonHandlers({
+    activeFeaturesForConnectedUser: [FEATURE_FLAG],
+  });
+  return [
+    ...aapCommonHandlers,
+    ...organismPageHandlers,
+    fvae.query("getOrganismForPerimetreAccompagnementChoice", () =>
+      HttpResponse.json({
+        data: choiceQueryData({
+          typology: "expertBranche",
+          hasFormacodesAndDegrees,
+        }),
+      }),
+    ),
+    fvae.mutation(
+      "selectAllFormacodesAndDegreesForOrganismForPerimetreAccompagnementChoice",
+      ({ variables }) => {
+        if (variables.organismId !== ORGANISM_ID) {
+          return HttpResponse.json({
+            errors: [{ message: "unexpected organismId" }],
+          });
+        }
+        hasFormacodesAndDegrees = true;
+        return HttpResponse.json({
+          data: {
+            organism_selectAllFormacodesAndDegreesForOrganism: {
+              id: ORGANISM_ID,
+            },
+          },
+        });
+      },
+    ),
+  ];
+}
+
+async function openSelectAllCertificationsModal(page: Page) {
+  await page
+    .getByRole("button", {
+      name: /Se positionner sur la totalité du périmètre/,
+    })
+    .click();
+  const modal = page.getByRole("dialog", {
+    name: "Se positionner sur la totalité du périmètre d’accompagnement",
+  });
+  await expect(modal).toBeVisible();
+  return modal;
 }
 
 function handlersFor({
@@ -246,6 +308,76 @@ for (const modalite of ["remote", "on-site"] as const) {
         }),
       ).toHaveCount(0);
       await expect(page.getByTestId("branches-block")).toBeVisible();
+    });
+  });
+
+  test.describe(`${modalite} - positioning the organism on all certifications`, () => {
+    test.use({
+      mswHandlers: [selectAllCertificationsHandlers(), { scope: "test" }],
+    });
+
+    test("the first tile opens a modal showing the France VAE certifications count", async ({
+      page,
+    }) => {
+      await login({ role: "aap", page });
+      await page.goto(v2PageUrl);
+      await waitGraphQL(page, "getOrganismForPerimetreAccompagnementChoice");
+
+      const modal = await openSelectAllCertificationsModal(page);
+
+      await expect(modal).toContainText(
+        "France VAE compte 2034 certifications",
+      );
+      await expect(
+        modal.getByRole("button", { name: "Annuler" }),
+      ).toBeVisible();
+      await expect(
+        modal.getByRole("button", { name: "Confirmer" }),
+      ).toBeVisible();
+    });
+
+    test("cancelling closes the modal and keeps the tiles", async ({
+      page,
+    }) => {
+      await login({ role: "aap", page });
+      await page.goto(v2PageUrl);
+      await waitGraphQL(page, "getOrganismForPerimetreAccompagnementChoice");
+
+      const modal = await openSelectAllCertificationsModal(page);
+      await modal.getByRole("button", { name: "Annuler" }).click();
+
+      await expect(modal).toBeHidden();
+      await expect(
+        page.getByRole("button", {
+          name: /Se positionner sur la totalité du périmètre/,
+        }),
+      ).toBeVisible();
+    });
+
+    test("confirming positions the organism on all certifications and displays the coverage", async ({
+      page,
+    }) => {
+      await login({ role: "aap", page });
+      await page.goto(v2PageUrl);
+      await waitGraphQL(page, "getOrganismForPerimetreAccompagnementChoice");
+
+      const modal = await openSelectAllCertificationsModal(page);
+      const mutation = waitGraphQL(
+        page,
+        "selectAllFormacodesAndDegreesForOrganismForPerimetreAccompagnementChoice",
+      );
+      await modal.getByRole("button", { name: "Confirmer" }).click();
+      await mutation;
+
+      await expect(modal).toBeHidden();
+      await expect(
+        page.getByTestId("certifications-coverage-block"),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", {
+          name: /Se positionner sur la totalité du périmètre/,
+        }),
+      ).toHaveCount(0);
     });
   });
 

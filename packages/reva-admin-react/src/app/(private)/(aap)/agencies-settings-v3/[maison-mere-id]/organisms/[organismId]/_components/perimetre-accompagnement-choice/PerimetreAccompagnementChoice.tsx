@@ -2,12 +2,19 @@
 
 import { Alert } from "@codegouvfr/react-dsfr/Alert";
 import Button from "@codegouvfr/react-dsfr/Button";
+import { createModal } from "@codegouvfr/react-dsfr/Modal";
 import FlowSettings from "@codegouvfr/react-dsfr/picto/FlowSettings";
 import { Tile } from "@codegouvfr/react-dsfr/Tile";
 
 import { SmallNotice } from "@/components/small-notice/SmallNotice";
+import { graphqlErrorToast, successToast } from "@/components/toast/toast";
 
 import { usePerimetreAccompagnementChoice } from "./perimetreAccompagnementChoice.hook";
+
+const selectAllCertificationsModal = createModal({
+  id: "select-all-certifications-modal",
+  isOpenedByDefault: false,
+});
 
 export const PerimetreAccompagnementChoice = ({
   organismId,
@@ -21,7 +28,17 @@ export const PerimetreAccompagnementChoice = ({
     hasFormacodesAndDegrees,
     organismCertificationsCount,
     franceVaeCertificationsCount,
+    selectAllFormacodesAndDegreesForOrganism,
   } = usePerimetreAccompagnementChoice({ organismId });
+
+  const handleSelectAllCertificationsConfirmation = async () => {
+    try {
+      await selectAllFormacodesAndDegreesForOrganism();
+      successToast("Modifications enregistrées");
+    } catch (e) {
+      graphqlErrorToast(e);
+    }
+  };
 
   return (
     <div className="flex flex-col flex-1 mt-6">
@@ -42,7 +59,11 @@ export const PerimetreAccompagnementChoice = ({
                 franceVaeCertificationsCount={franceVaeCertificationsCount}
               />
             ) : (
-              <PerimetreChoiceTiles />
+              <PerimetreChoiceTiles
+                onSelectAllCertificationsClick={
+                  selectAllCertificationsModal.open
+                }
+              />
             ))}
 
           {canManageBranches && (
@@ -58,9 +79,57 @@ export const PerimetreAccompagnementChoice = ({
           Retour
         </Button>
       </div>
+
+      <SelectAllCertificationsModal
+        franceVaeCertificationsCount={franceVaeCertificationsCount}
+        onConfirm={handleSelectAllCertificationsConfirmation}
+      />
     </div>
   );
 };
+
+const SelectAllCertificationsModal = ({
+  franceVaeCertificationsCount,
+  onConfirm,
+}: {
+  franceVaeCertificationsCount: number;
+  onConfirm: () => void;
+}) => (
+  <selectAllCertificationsModal.Component
+    title="Se positionner sur la totalité du périmètre d’accompagnement"
+    size="large"
+    buttons={[
+      { priority: "secondary", children: "Annuler" },
+      {
+        type: "button",
+        priority: "primary",
+        onClick: onConfirm,
+        children: "Confirmer",
+      },
+    ]}
+  >
+    <p>
+      Positionner votre organisme sur la totalité du périmètre d’accompagnement
+      signifie que vous vous engagez à pouvoir accompagner des candidats sur
+      l’ensemble des certifications référencées sur France VAE.
+    </p>
+    <p>
+      Toute nouvelle certification ajoutée au référentiel France VAE sera
+      automatiquement incluse dans votre périmètre d’accompagnement.
+    </p>
+    <p>
+      A ce jour,{" "}
+      <strong>
+        France VAE compte {franceVaeCertificationsCount} certifications
+      </strong>{" "}
+      accessibles à tous les accompagnateurs.
+    </p>
+    <p className="mb-0">
+      Confirmez-vous le positionnement de cet organisme sur la totalité du
+      périmètre d’accompagnement ?
+    </p>
+  </selectAllCertificationsModal.Component>
+);
 
 const CertificationsCoverageBlock = ({
   organismCertificationsCount,
@@ -84,7 +153,11 @@ const CertificationsCoverageBlock = ({
   </div>
 );
 
-const PerimetreChoiceTiles = () => (
+const PerimetreChoiceTiles = ({
+  onSelectAllCertificationsClick,
+}: {
+  onSelectAllCertificationsClick: () => void;
+}) => (
   <div className="grid grid-cols-2 gap-6">
     <Tile
       title="Se positionner sur la totalité du périmètre"
@@ -94,7 +167,7 @@ const PerimetreChoiceTiles = () => (
       enlargeLinkOrButton
       buttonProps={{
         type: "button",
-        onClick: () => {},
+        onClick: onSelectAllCertificationsClick,
       }}
     />
     <Tile

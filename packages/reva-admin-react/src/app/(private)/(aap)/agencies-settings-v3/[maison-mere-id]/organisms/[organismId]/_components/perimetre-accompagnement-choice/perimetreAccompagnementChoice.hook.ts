@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useGraphQlClient } from "@/components/graphql/graphql-client/GraphqlClient";
 
@@ -32,12 +32,25 @@ const perimetreAccompagnementChoiceQuery = graphql(`
   }
 `);
 
+const selectAllFormacodesAndDegreesForOrganismMutation = graphql(`
+  mutation selectAllFormacodesAndDegreesForOrganismForPerimetreAccompagnementChoice(
+    $organismId: ID!
+  ) {
+    organism_selectAllFormacodesAndDegreesForOrganism(
+      data: { organismId: $organismId }
+    ) {
+      id
+    }
+  }
+`);
+
 export const usePerimetreAccompagnementChoice = ({
   organismId,
 }: {
   organismId: string;
 }) => {
   const { graphqlClient } = useGraphQlClient();
+  const queryClient = useQueryClient();
 
   const { data, status } = useQuery({
     queryKey: [organismId, "organism", "perimetre-accompagnement-choice"],
@@ -47,6 +60,18 @@ export const usePerimetreAccompagnementChoice = ({
       }),
     enabled: !!organismId,
   });
+
+  const { mutateAsync: selectAllFormacodesAndDegreesForOrganism } = useMutation(
+    {
+      mutationFn: () =>
+        graphqlClient.request(
+          selectAllFormacodesAndDegreesForOrganismMutation,
+          { organismId },
+        ),
+      onSuccess: () =>
+        queryClient.invalidateQueries({ queryKey: [organismId] }),
+    },
+  );
 
   const organism = data?.organism_getOrganism;
 
@@ -64,5 +89,6 @@ export const usePerimetreAccompagnementChoice = ({
       organism?.paginatedCertifications.info.totalRows ?? 0,
     franceVaeCertificationsCount:
       data?.searchCertificationsForCandidate.info.totalRows ?? 0,
+    selectAllFormacodesAndDegreesForOrganism,
   };
 };
