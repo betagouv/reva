@@ -189,10 +189,7 @@ const PerimetreChoiceTiles = ({
       detail="Sélectionnez votre périmètre"
       pictogram={<FlowSettings />}
       enlargeLinkOrButton
-      buttonProps={{
-        type: "button",
-        onClick: () => {},
-      }}
+      linkProps={{ href: "./selection-perimetre-accompagnement/" }}
     />
   </div>
 );

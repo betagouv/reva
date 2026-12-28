@@ -214,7 +214,7 @@ for (const modalite of ["remote", "on-site"] as const) {
         }),
       ).toBeVisible();
       await expect(
-        page.getByRole("button", {
+        page.getByRole("link", {
           name: /Paramètrer un positionnement affiné/,
         }),
       ).toBeVisible();
@@ -239,6 +239,28 @@ for (const modalite of ["remote", "on-site"] as const) {
       ).toBeVisible();
 
       await expect(page.getByRole("link", { name: "Retour" })).toBeVisible();
+    });
+  });
+
+  test.describe(`${modalite} - refining the perimetre d'accompagnement`, () => {
+    test.use({
+      mswHandlers: [handlersFor({ flagEnabled: true }), { scope: "test" }],
+    });
+
+    test("the refine tile leads to the perimetre d'accompagnement selection page", async ({
+      page,
+    }) => {
+      await login({ role: "aap", page });
+      await page.goto(v2PageUrl);
+      await waitGraphQL(page, "getOrganismForPerimetreAccompagnementChoice");
+
+      await page
+        .getByRole("link", { name: /Paramètrer un positionnement affiné/ })
+        .click();
+
+      await expect(page).toHaveURL(
+        new RegExp(`${v2PageUrl}selection-perimetre-accompagnement/?$`),
+      );
     });
   });
 
@@ -286,7 +308,7 @@ for (const modalite of ["remote", "on-site"] as const) {
         }),
       ).toHaveCount(0);
       await expect(
-        page.getByRole("button", {
+        page.getByRole("link", {
           name: /Paramètrer un positionnement affiné/,
         }),
       ).toHaveCount(0);
