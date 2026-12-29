@@ -58,7 +58,7 @@ const buildExpectedFormacodeAndDegreeKeys = async () => {
     prismaClient.formacode.findMany({
       where: { version: "v14", type: "SUB_DOMAIN" },
     }),
-    prismaClient.degree.findMany(),
+    prismaClient.degree.findMany({ where: { level: { notIn: [1, 2] } } }),
   ]);
   return formacodes
     .flatMap((formacode) =>
@@ -99,6 +99,25 @@ describe("organism_selectAllFormacodesAndDegreesForOrganism", () => {
     expect(attachedFormacodeIds.has(oldVersionFormacode.id)).toBe(false);
   });
 
+  it("should not attach degrees of level 1 and 2", async () => {
+    const organism = await createOrganismHelper();
+    await createFormaCodeHelper();
+
+    await selectAllFormacodesAndDegreesForOrganism(organism);
+
+    const attachedDegreeLevels = new Set(
+      (
+        await prismaClient.organismOnFormacodeAndDegree.findMany({
+          where: { organismId: organism.id },
+          select: { degree: { select: { level: true } } },
+        })
+      ).map(({ degree }) => degree.level),
+    );
+    expect(attachedDegreeLevels.size).toBeGreaterThan(0);
+    expect(attachedDegreeLevels.has(1)).toBe(false);
+    expect(attachedDegreeLevels.has(2)).toBe(false);
+  });
+
   it("should replace the organism's previous selection, give the same result when called twice and leave other organisms untouched", async () => {
     const organism = await createOrganismHelper();
     const otherOrganism = await createOrganismHelper();
@@ -136,9 +155,11 @@ describe("organism_selectAllFormacodesAndDegreesForOrganism", () => {
 
     const result = await selectAllFormacodesAndDegreesForOrganism(organism);
 
-    const degreeLevels = (await prismaClient.degree.findMany()).map(
-      ({ level }) => level,
-    );
+    const degreeLevels = (
+      await prismaClient.degree.findMany({
+        where: { level: { notIn: [1, 2] } },
+      })
+    ).map(({ level }) => level);
     const expectedCertificationsCount = await prismaClient.certification.count({
       where: {
         visible: true,

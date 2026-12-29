@@ -4,6 +4,8 @@ import {
 } from "@/modules/aap-log/features/logAAPAuditEvent";
 import { prismaClient } from "@/prisma/client";
 
+const EXCLUDED_DEGREE_LEVELS = [1, 2];
+
 export const selectAllFormacodesAndDegreesForOrganism = async ({
   organismId,
   userInfo,
@@ -16,7 +18,10 @@ export const selectAllFormacodesAndDegreesForOrganism = async ({
       where: { version: "v14", type: "SUB_DOMAIN" },
       select: { id: true },
     }),
-    prismaClient.degree.findMany({ select: { id: true } }),
+    prismaClient.degree.findMany({
+      where: { level: { notIn: EXCLUDED_DEGREE_LEVELS } },
+      select: { id: true },
+    }),
   ]);
 
   const formacodesAndDegrees = formacodes.flatMap(({ id: formacodeId }) =>
