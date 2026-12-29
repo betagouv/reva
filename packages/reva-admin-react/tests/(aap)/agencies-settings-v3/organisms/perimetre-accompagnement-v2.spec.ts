@@ -230,7 +230,7 @@ for (const modalite of ["remote", "on-site"] as const) {
       await expect(branches.getByText("Sport")).toBeVisible();
       await expect(branches.getByText("Métallurgie")).toBeVisible();
 
-      const ressources = page.getByTestId("ressources-block");
+      const ressources = page.getByTestId("resources-block");
       await expect(
         ressources.getByRole("link", {
           name: /Comprendre le Formacode sur France VAE/,
@@ -284,7 +284,7 @@ for (const modalite of ["remote", "on-site"] as const) {
       await page.goto(v2PageUrl);
       await waitGraphQL(page, "getOrganismForPerimetreAccompagnementChoice");
 
-      await expect(page.getByTestId("ressources-block")).toBeVisible();
+      await expect(page.getByTestId("resources-block")).toBeVisible();
       await expect(page.getByTestId("branches-block")).toHaveCount(0);
     });
   });
