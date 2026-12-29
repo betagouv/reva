@@ -15,6 +15,7 @@ const fvae = graphql.link("https://reva-api/api/graphql");
 
 const ORGANISM_ID = "b162e2fc-f640-4802-8808-45b99689b671";
 const MAISON_MERE_ID = "733540e0-1bb1-4b8d-a66d-97fc992ff522";
+const ORGANISM_PAGE_URL = `/admin2/agencies-settings-v3/${MAISON_MERE_ID}/organisms/${ORGANISM_ID}/remote/`;
 const VAE_COLLECTIVE_TOGGLE_TITLE =
   "Je souhaite activer la VAE collective à distance ou en présentiel";
 
@@ -80,6 +81,23 @@ function createUpdateVaeCollectiveMutationHandler() {
   );
 }
 
+function createPerimetreAccompagnementChoiceHandler() {
+  return fvae.query(
+    "getOrganismForPerimetreAccompagnementChoice",
+    graphQLResolver({
+      organism_getOrganism: {
+        id: ORGANISM_ID,
+        label: "Mon lieu d'accueil",
+        typology: "expertFiliere",
+        conventionCollectives: [],
+        formacodesAndDegrees: { info: { totalRows: 0 } },
+        paginatedCertifications: { info: { totalRows: 0 } },
+      },
+      searchCertificationsForCandidate: { info: { totalRows: 0 } },
+    }),
+  );
+}
+
 const { aapCommonHandlers } = getAAPCommonHandlers();
 
 async function waitForPageQueries(page: Page) {
@@ -91,6 +109,13 @@ async function waitForPageQueries(page: Page) {
     ),
     waitGraphQL(page, "getOrganismForOrganismVisibilityToggle"),
   ]);
+}
+
+async function clickPerimetreAccompagnementEditButton(page: Page) {
+  await page
+    .getByTestId("perimetre-accompagnement-card")
+    .getByRole("button", { name: "Modifier" })
+    .click();
 }
 
 test.describe("when accessing the page", () => {
@@ -233,6 +258,71 @@ test.describe("VAE collective toggle", () => {
       await expect(
         page.getByText("Disponibilité pour la VAE collective mise à jour"),
       ).toBeVisible();
+    });
+  });
+});
+
+test.describe("perimetre d'accompagnement edit button", () => {
+  test.describe("when the AAP_PERIMETRE_ACCOMPAGNEMENT_V2 feature is enabled", () => {
+    test.use({
+      mswHandlers: [
+        [
+          ...getAAPCommonHandlers({
+            activeFeaturesForConnectedUser: ["AAP_PERIMETRE_ACCOMPAGNEMENT_V2"],
+          }).aapCommonHandlers,
+          ...createOrganismHandlers(),
+          createPerimetreAccompagnementChoiceHandler(),
+        ],
+        { scope: "test" },
+      ],
+    });
+
+    test("the edit button leads to the new perimetre d'accompagnement page", async ({
+      page,
+    }) => {
+      await login({ role: "aap", page });
+      const activeFeatures = waitGraphQL(
+        page,
+        "activeFeaturesForConnectedUser",
+      );
+      await page.goto(ORGANISM_PAGE_URL);
+      await activeFeatures;
+
+      await clickPerimetreAccompagnementEditButton(page);
+
+      await expect(page).toHaveURL(
+        `${ORGANISM_PAGE_URL}perimetre-accompagnement-v2/`,
+      );
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "Périmètre d’accompagnement",
+      );
+    });
+  });
+
+  test.describe("when the AAP_PERIMETRE_ACCOMPAGNEMENT_V2 feature is disabled", () => {
+    test.use({
+      mswHandlers: [
+        [...aapCommonHandlers, ...createOrganismHandlers()],
+        { scope: "test" },
+      ],
+    });
+
+    test("the edit button leads to the legacy perimetre d'accompagnement page", async ({
+      page,
+    }) => {
+      await login({ role: "aap", page });
+      const activeFeatures = waitGraphQL(
+        page,
+        "activeFeaturesForConnectedUser",
+      );
+      await page.goto(ORGANISM_PAGE_URL);
+      await activeFeatures;
+
+      await clickPerimetreAccompagnementEditButton(page);
+
+      await expect(page).toHaveURL(
+        `${ORGANISM_PAGE_URL}perimetre-accompagnement/`,
+      );
     });
   });
 });

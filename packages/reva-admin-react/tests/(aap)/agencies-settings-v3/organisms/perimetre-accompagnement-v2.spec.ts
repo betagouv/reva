@@ -58,24 +58,6 @@ const organismPageHandlers = [
       },
     }),
   ),
-  fvae.query(
-    "getOrganismForOrganismDisponiblePourVaeCollectiveToggle",
-    graphQLResolver({
-      organism_getOrganism: {
-        id: ORGANISM_ID,
-        disponiblePourVaeCollective: false,
-      },
-    }),
-  ),
-  fvae.query(
-    "getOrganismForOrganismVisibilityToggle",
-    graphQLResolver({
-      organism_getOrganism: {
-        id: ORGANISM_ID,
-        fermePourAbsenceOuConges: false,
-      },
-    }),
-  ),
 ];
 
 type Typology = "expertFiliere" | "expertBranche" | "expertBrancheEtFiliere";
@@ -120,7 +102,7 @@ function createChoiceHandler({
 
 function selectAllCertificationsHandlers() {
   return [
-    ...handlersFor({ flagEnabled: true }),
+    ...handlersFor(),
     fvae.mutation(
       "selectAllFormacodesAndDegreesForOrganismForPerimetreAccompagnementChoice",
       ({ variables }) =>
@@ -172,7 +154,7 @@ function resetPerimetreHandlers() {
         });
       },
     ),
-    ...handlersFor({ flagEnabled: true }),
+    ...handlersFor(),
   ];
 }
 
@@ -202,16 +184,14 @@ async function openSelectAllCertificationsModal(page: Page) {
 }
 
 function handlersFor({
-  flagEnabled,
   typology = "expertBranche",
   hasFormacodesAndDegrees = false,
 }: {
-  flagEnabled: boolean;
   typology?: Typology;
   hasFormacodesAndDegrees?: boolean;
-}) {
+} = {}) {
   const { aapCommonHandlers } = getAAPCommonHandlers({
-    activeFeaturesForConnectedUser: flagEnabled ? [FEATURE_FLAG] : [],
+    activeFeaturesForConnectedUser: [FEATURE_FLAG],
   });
   return [
     ...aapCommonHandlers,
@@ -220,35 +200,12 @@ function handlersFor({
   ];
 }
 
-async function clickPerimetreAccompagnementEditButton(page: Page) {
-  await page
-    .getByTestId("perimetre-accompagnement-card")
-    .getByRole("button", { name: "Modifier" })
-    .click();
-}
-
 for (const modalite of ["remote", "on-site"] as const) {
-  const organismPageUrl = `${ORGANISM_BASE_PATH}/${modalite}/`;
   const v2PageUrl = `${ORGANISM_BASE_PATH}/${modalite}/perimetre-accompagnement-v2/`;
 
-  test.describe(`${modalite} - with the feature flag enabled`, () => {
+  test.describe(`${modalite} - when accessing the page`, () => {
     test.use({
-      mswHandlers: [handlersFor({ flagEnabled: true }), { scope: "test" }],
-    });
-
-    test("the edit button leads to the new perimetre d'accompagnement page", async ({
-      page,
-    }) => {
-      await login({ role: "aap", page });
-      await page.goto(organismPageUrl);
-      await waitGraphQL(page, "activeFeaturesForConnectedUser");
-
-      await clickPerimetreAccompagnementEditButton(page);
-
-      await expect(page).toHaveURL(v2PageUrl);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        "Périmètre d’accompagnement",
-      );
+      mswHandlers: [handlersFor(), { scope: "test" }],
     });
 
     test("displays both tiles, the branches and the resources", async ({
@@ -294,7 +251,7 @@ for (const modalite of ["remote", "on-site"] as const) {
 
   test.describe(`${modalite} - refining the perimetre d'accompagnement`, () => {
     test.use({
-      mswHandlers: [handlersFor({ flagEnabled: true }), { scope: "test" }],
+      mswHandlers: [handlersFor(), { scope: "test" }],
     });
 
     test("the refine tile leads to the perimetre d'accompagnement selection page", async ({
@@ -317,7 +274,7 @@ for (const modalite of ["remote", "on-site"] as const) {
   test.describe(`${modalite} - with an organism that does not manage branches`, () => {
     test.use({
       mswHandlers: [
-        handlersFor({ flagEnabled: true, typology: "expertFiliere" }),
+        handlersFor({ typology: "expertFiliere" }),
         { scope: "test" },
       ],
     });
@@ -335,7 +292,7 @@ for (const modalite of ["remote", "on-site"] as const) {
   test.describe(`${modalite} - with an organism already positioned on formacodes and degrees`, () => {
     test.use({
       mswHandlers: [
-        handlersFor({ flagEnabled: true, hasFormacodesAndDegrees: true }),
+        handlersFor({ hasFormacodesAndDegrees: true }),
         { scope: "test" },
       ],
     });
@@ -521,26 +478,6 @@ for (const modalite of ["remote", "on-site"] as const) {
         page.getByTestId("certifications-coverage-block"),
       ).toHaveCount(0);
       await expect(page.getByTestId("reset-perimetre-block")).toHaveCount(0);
-    });
-  });
-
-  test.describe(`${modalite} - with the feature flag disabled`, () => {
-    test.use({
-      mswHandlers: [handlersFor({ flagEnabled: false }), { scope: "test" }],
-    });
-
-    test("the edit button leads to the legacy perimetre d'accompagnement page", async ({
-      page,
-    }) => {
-      await login({ role: "aap", page });
-      await page.goto(organismPageUrl);
-      await waitGraphQL(page, "activeFeaturesForConnectedUser");
-
-      await clickPerimetreAccompagnementEditButton(page);
-
-      await expect(page).toHaveURL(
-        `${organismPageUrl}perimetre-accompagnement/`,
-      );
     });
   });
 }
