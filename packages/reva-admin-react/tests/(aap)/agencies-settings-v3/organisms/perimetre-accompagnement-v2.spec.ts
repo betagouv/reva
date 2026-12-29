@@ -245,7 +245,7 @@ for (const modalite of ["remote", "on-site"] as const) {
 
       await clickPerimetreAccompagnementEditButton(page);
 
-      await expect(page).toHaveURL(new RegExp(`${v2PageUrl.slice(0, -1)}/?$`));
+      await expect(page).toHaveURL(v2PageUrl);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
         "Périmètre d’accompagnement",
       );
@@ -309,7 +309,7 @@ for (const modalite of ["remote", "on-site"] as const) {
         .click();
 
       await expect(page).toHaveURL(
-        new RegExp(`${v2PageUrl}selection-perimetre-accompagnement/?$`),
+        `${v2PageUrl}selection-perimetre-accompagnement/`,
       );
     });
   });
@@ -378,7 +378,7 @@ for (const modalite of ["remote", "on-site"] as const) {
         .click();
 
       await expect(page).toHaveURL(
-        new RegExp(`${v2PageUrl}selection-perimetre-accompagnement/?$`),
+        `${v2PageUrl}selection-perimetre-accompagnement/`,
       );
     });
   });
@@ -442,7 +442,7 @@ for (const modalite of ["remote", "on-site"] as const) {
       await mutation;
 
       await expect(page).toHaveURL(
-        new RegExp(`${v2PageUrl}selection-perimetre-accompagnement/?$`),
+        `${v2PageUrl}selection-perimetre-accompagnement/`,
       );
     });
   });
@@ -539,7 +539,7 @@ for (const modalite of ["remote", "on-site"] as const) {
       await clickPerimetreAccompagnementEditButton(page);
 
       await expect(page).toHaveURL(
-        new RegExp(`${organismPageUrl}perimetre-accompagnement/?$`),
+        `${organismPageUrl}perimetre-accompagnement/`,
       );
     });
   });
