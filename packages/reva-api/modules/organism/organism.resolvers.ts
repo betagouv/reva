@@ -68,6 +68,7 @@ import { organismHasCandidacies } from "./features/organismHasCandidacies";
 import { searchOrganisms } from "./features/searchOrganisms";
 import { selectAllFormacodesAndDegreesForOrganism } from "./features/selectAllFormacodesAndDegreesForOrganism";
 import { updateFermePourAbsenceOuConges } from "./features/updateFermePourAbsenceOuConges";
+import { updateFormacodesAndDegreesForOrganism } from "./features/updateFormacodesAndDegreesForOrganism";
 import { updateMaisonMereAAPFinancingMethods } from "./features/updateMaisonMereAAPFinancingMethods";
 import { updateMaisonMereAccountSetup } from "./features/updateMaisonMereAccountSetup";
 import { updateMaisonMereIsSignalized } from "./features/updateMaisonMereIsSignalized";
@@ -445,6 +446,23 @@ const unsafeResolvers = {
         organismId: data.organismId,
         userInfo: buildAAPAuditLogUserInfoFromContext(context),
       }),
+    organism_updateFormacodesAndDegreesForOrganism: async (
+      _parent: unknown,
+      {
+        data,
+      }: {
+        data: {
+          organismId: string;
+          formacodesAndDegrees: { formacodeId: string; degreeId: string }[];
+        };
+      },
+      context: GraphqlContext,
+    ) =>
+      updateFormacodesAndDegreesForOrganism({
+        organismId: data.organismId,
+        formacodesAndDegrees: data.formacodesAndDegrees,
+        userInfo: buildAAPAuditLogUserInfoFromContext(context),
+      }),
     organism_createAccount: async (
       _parent: unknown,
       {
@@ -810,6 +828,8 @@ export const organismResolvers = withPolicies(unsafeResolvers, {
     organism_updateOrganismDegreesAndFormacodes:
       isAdminOrGestionnaireOfMaisonMereAAPOfOrganismOrOwnerOfOrganismByDataArg,
     organism_selectAllFormacodesAndDegreesForOrganism:
+      isAdminOrGestionnaireOfMaisonMereAAPOfOrganismOrOwnerOfOrganismByDataArg,
+    organism_updateFormacodesAndDegreesForOrganism:
       isAdminOrGestionnaireOfMaisonMereAAPOfOrganismOrOwnerOfOrganismByDataArg,
     organism_updateMaisonMereOrganismsIsActive: isAdmin,
     organism_updateLegalInformationValidationDecision: isAdmin,
