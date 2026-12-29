@@ -17,6 +17,11 @@ const selectAllCertificationsModal = createModal({
   isOpenedByDefault: false,
 });
 
+const resetPerimetreModal = createModal({
+  id: "reset-perimetre-accompagnement-modal",
+  isOpenedByDefault: false,
+});
+
 export const PerimetreAccompagnementChoice = ({
   organismId,
 }: {
@@ -24,12 +29,14 @@ export const PerimetreAccompagnementChoice = ({
 }) => {
   const {
     status,
+    organismLabel,
     canManageBranches,
     conventionCollectives,
     hasFormacodesAndDegrees,
     organismCertificationsCount,
     franceVaeCertificationsCount,
     selectAllFormacodesAndDegreesForOrganism,
+    resetFormacodesAndDegreesForOrganism,
   } = usePerimetreAccompagnementChoice({ organismId });
   const router = useRouter();
 
@@ -37,6 +44,15 @@ export const PerimetreAccompagnementChoice = ({
     try {
       await selectAllFormacodesAndDegreesForOrganism();
       router.push("./selection-perimetre-accompagnement/");
+    } catch (e) {
+      graphqlErrorToast(e);
+    }
+  };
+
+  const handleResetPerimetreConfirmation = async () => {
+    try {
+      await resetFormacodesAndDegreesForOrganism();
+      resetPerimetreModal.close();
     } catch (e) {
       graphqlErrorToast(e);
     }
@@ -52,14 +68,17 @@ export const PerimetreAccompagnementChoice = ({
         />
       )}
 
-      <div className="flex gap-6 items-start">
+      <div className="flex gap-6 flex-col md:flex-row md:items-start">
         <div className="flex flex-col flex-1 gap-10">
           {status === "success" &&
             (hasFormacodesAndDegrees ? (
-              <CertificationsCoverageBlock
-                organismCertificationsCount={organismCertificationsCount}
-                franceVaeCertificationsCount={franceVaeCertificationsCount}
-              />
+              <div className="flex flex-col">
+                <CertificationsCoverageBlock
+                  organismCertificationsCount={organismCertificationsCount}
+                  franceVaeCertificationsCount={franceVaeCertificationsCount}
+                />
+                <ResetPerimetreBlock onResetClick={resetPerimetreModal.open} />
+              </div>
             ) : (
               <PerimetreChoiceTiles
                 onSelectAllCertificationsClick={
@@ -85,6 +104,11 @@ export const PerimetreAccompagnementChoice = ({
       <SelectAllCertificationsModal
         franceVaeCertificationsCount={franceVaeCertificationsCount}
         onConfirm={handleSelectAllCertificationsConfirmation}
+      />
+
+      <ResetPerimetreModal
+        organismLabel={organismLabel}
+        onConfirm={handleResetPerimetreConfirmation}
       />
     </div>
   );
@@ -131,6 +155,85 @@ const SelectAllCertificationsModal = ({
       périmètre d’accompagnement ?
     </p>
   </selectAllCertificationsModal.Component>
+);
+
+const ResetPerimetreModal = ({
+  organismLabel,
+  onConfirm,
+}: {
+  organismLabel: string;
+  onConfirm: () => void;
+}) => (
+  <resetPerimetreModal.Component
+    title="Réinitialiser le référencement de cet organisme"
+    iconId="fr-icon-warning-fill"
+    size="large"
+    buttons={[
+      { priority: "secondary", children: "Annuler" },
+      {
+        type: "button",
+        priority: "primary",
+        doClosesModal: false,
+        onClick: onConfirm,
+        children: "Confirmer",
+      },
+    ]}
+  >
+    <p>
+      Vous vous apprêtez à réinitialiser le périmètre d’accompagnement de
+      l’organisme <strong>{organismLabel}</strong>.
+    </p>
+    <p>
+      Tous les choix effectués précédemment seront définitivement perdus.
+      <br />
+      Cet organisme n’apparaîtra plus dans aucune recherche d’accompagnateur
+      pour le candidat tant que le périmètre ne sera pas à nouveau défini.
+    </p>
+    <p className="mb-0">
+      Confirmer le choix de réinitialiser le référencement de cet organisme ?
+    </p>
+  </resetPerimetreModal.Component>
+);
+
+const ResetPerimetreBlock = ({
+  onResetClick,
+}: {
+  onResetClick: () => void;
+}) => (
+  <div
+    data-testid="reset-perimetre-block"
+    className="flex flex-col gap-4 py-4 border-b border-dsfr-light-decisions-border-border-default-grey"
+  >
+    <div className="flex flex-col gap-2 px-4">
+      <p className="m-0">
+        Vous souhaitez reprendre ce référencement depuis le début ? Vous pouvez
+        réinitialiser votre périmètre d’accompagnement.
+      </p>
+      <div className="flex items-start text-xs text-dsfr-light-text-mention-grey">
+        <span
+          className="fr-icon-warning-fill fr-icon--sm mr-2"
+          aria-hidden="true"
+        />
+        <p className="m-0 text-xs">
+          Attention : les choix effectués précédemment seront définitivement
+          perdus.
+          <br />
+          Si vous souhaitez les garder, vous pouvez choisir d’affiner le
+          référencement ci-dessus.
+        </p>
+      </div>
+    </div>
+    <div className="flex justify-end">
+      <Button
+        type="button"
+        priority="tertiary no outline"
+        size="small"
+        onClick={onResetClick}
+      >
+        Réinitialiser le référencement
+      </Button>
+    </div>
+  </div>
 );
 
 const CertificationsCoverageBlock = ({

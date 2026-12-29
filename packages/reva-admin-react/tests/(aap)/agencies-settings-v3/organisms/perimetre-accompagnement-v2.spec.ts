@@ -90,6 +90,7 @@ function choiceQueryData({
   return {
     organism_getOrganism: {
       id: ORGANISM_ID,
+      label: organismFields.label,
       typology,
       conventionCollectives: [
         { id: "ccn-1", label: "Sport" },
@@ -136,6 +137,55 @@ function selectAllCertificationsHandlers() {
             }),
     ),
   ];
+}
+
+function resetPerimetreHandlers() {
+  let hasBeenReset = false;
+  // Listed before handlersFor: msw uses the first matching handler.
+  return [
+    fvae.query("getOrganismForPerimetreAccompagnementChoice", () =>
+      HttpResponse.json({
+        data: choiceQueryData({
+          typology: "expertBranche",
+          hasFormacodesAndDegrees: !hasBeenReset,
+        }),
+      }),
+    ),
+    fvae.mutation(
+      "updateFormacodesAndDegreesForOrganismForPerimetreAccompagnementChoice",
+      ({ variables }) => {
+        if (
+          variables.organismId !== ORGANISM_ID ||
+          variables.formacodesAndDegrees.length !== 0
+        ) {
+          return HttpResponse.json({
+            errors: [{ message: "unexpected variables" }],
+          });
+        }
+        hasBeenReset = true;
+        return HttpResponse.json({
+          data: {
+            organism_updateFormacodesAndDegreesForOrganism: {
+              id: ORGANISM_ID,
+            },
+          },
+        });
+      },
+    ),
+    ...handlersFor({ flagEnabled: true }),
+  ];
+}
+
+async function openResetPerimetreModal(page: Page) {
+  await page
+    .getByTestId("reset-perimetre-block")
+    .getByRole("button", { name: "Réinitialiser le référencement" })
+    .click();
+  const modal = page.getByRole("dialog", {
+    name: "Réinitialiser le référencement de cet organisme",
+  });
+  await expect(modal).toBeVisible();
+  return modal;
 }
 
 async function openSelectAllCertificationsModal(page: Page) {
@@ -394,6 +444,83 @@ for (const modalite of ["remote", "on-site"] as const) {
       await expect(page).toHaveURL(
         new RegExp(`${v2PageUrl}selection-perimetre-accompagnement/?$`),
       );
+    });
+  });
+
+  test.describe(`${modalite} - resetting the perimetre d'accompagnement`, () => {
+    test("displays the reset section below the certifications coverage", async ({
+      page,
+      msw,
+    }) => {
+      msw.use(...resetPerimetreHandlers());
+      await login({ role: "aap", page });
+      await page.goto(v2PageUrl);
+      await waitGraphQL(page, "getOrganismForPerimetreAccompagnementChoice");
+
+      const resetBlock = page.getByTestId("reset-perimetre-block");
+      await expect(resetBlock).toContainText(
+        "Vous souhaitez reprendre ce référencement depuis le début ?",
+      );
+      await expect(resetBlock).toContainText(
+        "Attention : les choix effectués précédemment seront définitivement perdus.",
+      );
+      await expect(
+        resetBlock.getByRole("button", {
+          name: "Réinitialiser le référencement",
+        }),
+      ).toBeVisible();
+    });
+
+    test("the reset button opens a modal naming the organism and cancelling keeps the coverage", async ({
+      page,
+      msw,
+    }) => {
+      msw.use(...resetPerimetreHandlers());
+      await login({ role: "aap", page });
+      await page.goto(v2PageUrl);
+      await waitGraphQL(page, "getOrganismForPerimetreAccompagnementChoice");
+
+      const modal = await openResetPerimetreModal(page);
+      await expect(modal).toContainText(organismFields.label);
+
+      await modal.getByRole("button", { name: "Annuler" }).click();
+
+      await expect(modal).toBeHidden();
+      await expect(
+        page.getByTestId("certifications-coverage-block"),
+      ).toBeVisible();
+    });
+
+    test("confirming resets the formacodes and degrees and displays the tiles again", async ({
+      page,
+      msw,
+    }) => {
+      msw.use(...resetPerimetreHandlers());
+      await login({ role: "aap", page });
+      await page.goto(v2PageUrl);
+      await waitGraphQL(page, "getOrganismForPerimetreAccompagnementChoice");
+
+      const modal = await openResetPerimetreModal(page);
+      const mutation = waitGraphQL(
+        page,
+        "updateFormacodesAndDegreesForOrganismForPerimetreAccompagnementChoice",
+      );
+      await modal.getByRole("button", { name: "Confirmer" }).click();
+      await mutation;
+
+      await expect(modal).toBeHidden();
+      await expect(
+        page.getByRole("button", {
+          name: /Se positionner sur la totalité du périmètre/,
+        }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: /Paramètrer un positionnement affiné/ }),
+      ).toBeVisible();
+      await expect(
+        page.getByTestId("certifications-coverage-block"),
+      ).toHaveCount(0);
+      await expect(page.getByTestId("reset-perimetre-block")).toHaveCount(0);
     });
   });
 

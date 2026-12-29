@@ -8,6 +8,7 @@ const perimetreAccompagnementChoiceQuery = graphql(`
   query getOrganismForPerimetreAccompagnementChoice($organismId: ID!) {
     organism_getOrganism(id: $organismId) {
       id
+      label
       typology
       conventionCollectives {
         id
@@ -44,6 +45,22 @@ const selectAllFormacodesAndDegreesForOrganismMutation = graphql(`
   }
 `);
 
+const updateFormacodesAndDegreesForOrganismMutation = graphql(`
+  mutation updateFormacodesAndDegreesForOrganismForPerimetreAccompagnementChoice(
+    $organismId: ID!
+    $formacodesAndDegrees: [FormacodeAndDegreeInput!]!
+  ) {
+    organism_updateFormacodesAndDegreesForOrganism(
+      data: {
+        organismId: $organismId
+        formacodesAndDegrees: $formacodesAndDegrees
+      }
+    ) {
+      id
+    }
+  }
+`);
+
 export const usePerimetreAccompagnementChoice = ({
   organismId,
 }: {
@@ -73,6 +90,15 @@ export const usePerimetreAccompagnementChoice = ({
     },
   );
 
+  const { mutateAsync: resetFormacodesAndDegreesForOrganism } = useMutation({
+    mutationFn: () =>
+      graphqlClient.request(updateFormacodesAndDegreesForOrganismMutation, {
+        organismId,
+        formacodesAndDegrees: [],
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [organismId] }),
+  });
+
   const organism = data?.organism_getOrganism;
 
   const canManageBranches =
@@ -81,6 +107,7 @@ export const usePerimetreAccompagnementChoice = ({
 
   return {
     status,
+    organismLabel: organism?.label ?? "",
     canManageBranches,
     conventionCollectives: organism?.conventionCollectives ?? [],
     hasFormacodesAndDegrees:
@@ -90,5 +117,6 @@ export const usePerimetreAccompagnementChoice = ({
     franceVaeCertificationsCount:
       data?.searchCertificationsForCandidate.info.totalRows ?? 0,
     selectAllFormacodesAndDegreesForOrganism,
+    resetFormacodesAndDegreesForOrganism,
   };
 };
