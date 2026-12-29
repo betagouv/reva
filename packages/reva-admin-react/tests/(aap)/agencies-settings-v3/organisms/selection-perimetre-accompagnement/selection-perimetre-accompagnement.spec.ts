@@ -93,6 +93,24 @@ for (const { modalite, organismBreadcrumbLabel } of [
       await expect(breadcrumb.getByText(PAGE_TITLE)).toBeVisible();
     });
 
+    test("displays the resources", async ({ page }) => {
+      const ressources = page.getByTestId("resources-block");
+
+      await expect(
+        ressources.getByRole("link", {
+          name: "Comprendre le Formacode sur France VAE",
+        }),
+      ).toBeVisible();
+      await expect(
+        ressources.getByRole("link", {
+          name: "Consulter la nomenclature du Formacode",
+        }),
+      ).toBeVisible();
+      await expect(
+        ressources.getByRole("link", { name: "Guide pas à pas" }),
+      ).toBeVisible();
+    });
+
     test("the organism breadcrumb link leads to the organism page", async ({
       page,
     }) => {
