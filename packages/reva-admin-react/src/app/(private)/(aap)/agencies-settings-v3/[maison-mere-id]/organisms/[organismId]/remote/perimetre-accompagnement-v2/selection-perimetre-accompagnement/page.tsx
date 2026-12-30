@@ -33,7 +33,10 @@ const SelectionPerimetreAccompagnementRemotePage = () => {
           },
         ]}
       />
-      <SelectionPerimetreAccompagnement backButtonUrl="../" />
+      <SelectionPerimetreAccompagnement
+        organismId={organism?.id}
+        backButtonUrl="../"
+      />
     </div>
   );
 };
