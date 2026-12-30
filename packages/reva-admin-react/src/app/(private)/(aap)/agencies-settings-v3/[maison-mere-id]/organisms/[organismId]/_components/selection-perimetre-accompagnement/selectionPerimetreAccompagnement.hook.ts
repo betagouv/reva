@@ -34,7 +34,7 @@ const organismAndReferentialQuery = graphql(`
       id
       level
     }
-    getFormacodes {
+    getFormacodesOfVisibleNonCcnCertifications {
       id
       type
       code
@@ -69,7 +69,7 @@ const pairKey = ({ formacodeId, degreeId }: FormacodeAndDegreeInput) =>
 const buildDomains = ({
   organism_getOrganism,
   getDegrees,
-  getFormacodes,
+  getFormacodesOfVisibleNonCcnCertifications,
 }: OrganismAndReferential) => {
   const savedPairs = new Set(
     organism_getOrganism?.formacodesAndDegrees.rows.map(
@@ -82,13 +82,13 @@ const buildDomains = ({
     .filter(({ level }) => level >= MINIMUM_DEGREE_LEVEL)
     .sort((a, b) => a.level - b.level);
 
-  return getFormacodes
+  return getFormacodesOfVisibleNonCcnCertifications
     .filter(({ type }) => type === "DOMAIN")
     .map((domain) => ({
       id: domain.id,
       label: `${domain.code} ${domain.label}`,
       mainDomainCode: domain.parentCode ?? "",
-      subDomains: getFormacodes
+      subDomains: getFormacodesOfVisibleNonCcnCertifications
         .filter(
           ({ type, parentCode }) =>
             type === "SUB_DOMAIN" && parentCode === domain.code,
@@ -125,7 +125,7 @@ export const useSelectionPerimetreAccompagnement = ({
 
   const mainDomains = useMemo(
     () =>
-      organismAndReferential?.getFormacodes.filter(
+      organismAndReferential?.getFormacodesOfVisibleNonCcnCertifications.filter(
         ({ type }) => type === "MAIN_DOMAIN",
       ) ?? [],
     [organismAndReferential],

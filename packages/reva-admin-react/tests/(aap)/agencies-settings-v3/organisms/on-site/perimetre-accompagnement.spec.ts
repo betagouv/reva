@@ -98,7 +98,7 @@ function createPerimetreAccompagnementHandlers(args?: {
           { id: DEGREE_3_ID, level: 3 },
           { id: DEGREE_4_ID, level: 4 },
         ],
-        getFormacodes: [
+        getFormacodesOfVisibleNonCcnCertifications: [
           {
             id: "main-domain-1-id",
             type: "MAIN_DOMAIN",

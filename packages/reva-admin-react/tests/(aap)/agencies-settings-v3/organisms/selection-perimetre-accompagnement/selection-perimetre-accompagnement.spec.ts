@@ -116,7 +116,7 @@ const handlers = [
           id: `degree-${level}`,
           level,
         })),
-        getFormacodes: formacodes,
+        getFormacodesOfVisibleNonCcnCertifications: formacodes,
       })(info),
   ),
   fvae.mutation(UPDATE_MUTATION, (info) => {

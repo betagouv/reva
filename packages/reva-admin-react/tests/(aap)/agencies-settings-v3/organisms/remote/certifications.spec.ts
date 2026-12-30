@@ -127,7 +127,7 @@ function createCertificationsHandlers() {
           { id: "degree-4-id", level: 4 },
           { id: "degree-5-id", level: 5 },
         ],
-        getFormacodes: [
+        getFormacodesOfVisibleNonCcnCertifications: [
           {
             id: "domain-1-id",
             type: "DOMAIN",
@@ -458,7 +458,7 @@ test.describe("navigation", () => {
               conventionCollectives: [],
             },
             getDegrees: [],
-            getFormacodes: [],
+            getFormacodesOfVisibleNonCcnCertifications: [],
             getConventionCollectives: [],
           }),
         ),

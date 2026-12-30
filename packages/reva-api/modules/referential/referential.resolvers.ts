@@ -34,7 +34,7 @@ import { getDepartments } from "./features/getDepartments";
 import { getDomainsByCertificationId } from "./features/getDomainsByCertificationId";
 import { getDomainsByFormacodes } from "./features/getDomainsByFormacodes";
 import { getDropOutReasons } from "./features/getDropOutReasons";
-import { getAvailableFormacodes } from "./features/getFormacodes";
+import { getFormacodesOfVisibleNonCcnCertifications } from "./features/getFormacodes";
 import { getFormacodesByCertificationId } from "./features/getFormacodesByCertificationId";
 import { getGoals } from "./features/getGoals";
 import { getParcoursCertificationByCertificationId } from "./features/getParcoursCertificationByCertificationId";
@@ -259,7 +259,8 @@ const unsafeReferentialResolvers = {
       findEtablissementDiffusible({ siret }),
     getEtablissementAsAdmin: (_: unknown, { siret }: { siret: string }) =>
       findEtablissement({ siret }),
-    getFormacodes: () => getAvailableFormacodes(),
+    getFormacodesOfVisibleNonCcnCertifications: () =>
+      getFormacodesOfVisibleNonCcnCertifications(),
     getCertifications: (
       _: any,
       payload: {
@@ -399,7 +400,7 @@ export const referentialResolvers = withPolicies(unsafeReferentialResolvers, {
     getCountries: isAnyone,
     getEtablissement: isAnyone,
     getEtablissementAsAdmin: isAdmin,
-    getFormacodes: isAnyone,
+    getFormacodesOfVisibleNonCcnCertifications: isAnyone,
     getCertifications: isAnyone,
     getCandidacyFinancingMethods: isAnyone,
     getCertificationCompetenceBloc: isAnyone,

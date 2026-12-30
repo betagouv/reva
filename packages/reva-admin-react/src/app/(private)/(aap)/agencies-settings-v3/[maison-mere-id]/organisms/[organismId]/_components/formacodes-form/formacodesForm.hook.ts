@@ -30,7 +30,7 @@ const organismAndReferentialQuery = graphql(`
       id
       level
     }
-    getFormacodes {
+    getFormacodesOfVisibleNonCcnCertifications {
       id
       type
       code
@@ -70,7 +70,9 @@ export const useFormacodesForm = ({ organismId }: { organismId: string }) => {
   const degrees = organismAndReferentialResponse?.getDegrees || [];
   const conventionCollectives =
     organismAndReferentialResponse?.getConventionCollectives || [];
-  const formacodes = organismAndReferentialResponse?.getFormacodes || [];
+  const formacodes =
+    organismAndReferentialResponse?.getFormacodesOfVisibleNonCcnCertifications ||
+    [];
 
   const organism = organismAndReferentialResponse?.organism_getOrganism;
 

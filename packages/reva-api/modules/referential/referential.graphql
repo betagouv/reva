@@ -361,7 +361,11 @@ type Query {
   getCountries: [Country!]!
   getEtablissement(siret: ID!): EtablissementDiffusible
   getEtablissementAsAdmin(siret: ID!): Etablissement
-  getFormacodes: [Formacode!]!
+  """
+  V14 formacodes linked to at least one visible certification without convention collective,
+  along with their parent domains and main domains
+  """
+  getFormacodesOfVisibleNonCcnCertifications: [Formacode!]!
   getCertifications(
     active: Boolean
     filters: CertificationsFiltersInput

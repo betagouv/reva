@@ -36,7 +36,9 @@ export async function getFormacodes(params?: {
   return sortedFormacodes;
 }
 
-export async function getAvailableFormacodes(): Promise<Formacode[]> {
+export async function getFormacodesOfVisibleNonCcnCertifications(): Promise<
+  Formacode[]
+> {
   const formacodes: Formacode[] = await getFormacodes();
 
   const certifications = await prismaClient.certification.findMany({
