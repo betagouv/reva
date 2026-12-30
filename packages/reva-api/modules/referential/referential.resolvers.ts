@@ -1,3 +1,5 @@
+import { FormacodeType } from "@prisma/client";
+
 import { getFileNameAndUrl } from "@/modules/shared/file/getFileNameAndUrl";
 import { hasRole } from "@/modules/shared/security/middlewares";
 import {
@@ -262,7 +264,8 @@ const unsafeReferentialResolvers = {
       findEtablissementDiffusible({ siret }),
     getEtablissementAsAdmin: (_: unknown, { siret }: { siret: string }) =>
       findEtablissement({ siret }),
-    getFormacodes: () => getFormacodes(),
+    getFormacodes: (_: unknown, { types }: { types?: FormacodeType[] }) =>
+      getFormacodes({ types }),
     getFormacodesOfVisibleNonCcnCertifications: () =>
       getFormacodesOfVisibleNonCcnCertifications(),
     getCertifications: (

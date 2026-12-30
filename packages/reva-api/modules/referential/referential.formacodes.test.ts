@@ -17,8 +17,8 @@ const getFormacodesOfVisibleNonCcnCertificationsQuery = graphql(`
 `);
 
 const getFormacodesQuery = graphql(`
-  query getFormacodes {
-    getFormacodes {
+  query getFormacodes($types: [FormacodeType!]) {
+    getFormacodes(types: $types) {
       id
     }
   }
@@ -117,10 +117,28 @@ describe("getFormacodes", () => {
 
     const { getFormacodes } = await getGraphQLClient({ headers: {} }).request(
       getFormacodesQuery,
+      {},
     );
 
     const formacodeIds = getFormacodes.map(({ id }) => id);
     expect(formacodeIds).toContain(formacode.id);
     expect(formacodeIds).not.toContain(v13Formacode.id);
+  });
+
+  it("should only return the formacodes of the requested types", async () => {
+    const domain = await createFormacodeWithParent({ type: "DOMAIN" });
+    const subDomain = await createFormacodeWithParent({ type: "SUB_DOMAIN" });
+    const keyword = await createFormacodeWithParent({ type: "KEYWORD" });
+
+    const { getFormacodes } = await getGraphQLClient({ headers: {} }).request(
+      getFormacodesQuery,
+      { types: ["DOMAIN", "SUB_DOMAIN"] },
+    );
+
+    const formacodeIds = getFormacodes.map(({ id }) => id);
+    expect(formacodeIds).toEqual(
+      expect.arrayContaining([domain.id, subDomain.id]),
+    );
+    expect(formacodeIds).not.toContain(keyword.id);
   });
 });

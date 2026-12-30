@@ -12,10 +12,12 @@ export type Formacode = {
 
 export async function getFormacodes(params?: {
   version?: string;
+  types?: FormacodeType[];
 }): Promise<Formacode[]> {
   const codes = await prismaClient.formacode.findMany({
     where: {
       version: params?.version || "v14",
+      ...(params?.types && { type: { in: params.types } }),
     },
   });
 

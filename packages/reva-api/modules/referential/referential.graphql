@@ -362,9 +362,10 @@ type Query {
   getEtablissement(siret: ID!): EtablissementDiffusible
   getEtablissementAsAdmin(siret: ID!): Etablissement
   """
-  All V14 formacodes, whether or not they are linked to a certification
+  All V14 formacodes, whether or not they are linked to a certification.
+  Restricted to the given types when provided
   """
-  getFormacodes: [Formacode!]!
+  getFormacodes(types: [FormacodeType!]): [Formacode!]!
   """
   V14 formacodes linked to at least one visible certification without convention collective,
   along with their parent domains and main domains
