@@ -231,6 +231,17 @@ for (const { modalite, organismBreadcrumbLabel } of [
       await expect(page).toHaveURL(new RegExp(`${organismPageUrl}?$`));
     });
 
+    test("the perimetre d'accompagnement breadcrumb link leads to the perimetre d'accompagnement page", async ({
+      page,
+    }) => {
+      await page
+        .locator(".fr-breadcrumb")
+        .getByRole("link", { name: "Périmètre d’accompagnement", exact: true })
+        .click();
+
+      await expect(page).toHaveURL(new RegExp(`${perimetrePageUrl}?$`));
+    });
+
     test("the back button leads to the perimetre d'accompagnement page", async ({
       page,
     }) => {

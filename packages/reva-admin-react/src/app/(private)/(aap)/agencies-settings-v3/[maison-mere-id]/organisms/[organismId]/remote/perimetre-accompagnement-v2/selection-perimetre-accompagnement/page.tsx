@@ -31,6 +31,10 @@ const SelectionPerimetreAccompagnementRemotePage = () => {
             label: "Accompagnement à distance",
             linkProps: { href: "../../" },
           },
+          {
+            label: "Périmètre d’accompagnement",
+            linkProps: { href: "../" },
+          },
         ]}
       />
       <SelectionPerimetreAccompagnement

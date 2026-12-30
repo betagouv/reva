@@ -31,6 +31,10 @@ const SelectionPerimetreAccompagnementOnSitePage = () => {
             label: organismName,
             linkProps: { href: "../../" },
           },
+          {
+            label: "Périmètre d’accompagnement",
+            linkProps: { href: "../" },
+          },
         ]}
       />
       <SelectionPerimetreAccompagnement
