@@ -11,9 +11,11 @@ import {
 export const FormacodesDegreesTable = ({
   value,
   onChange,
+  className = "",
 }: {
   value: SubDomainRow[];
   onChange: (value: SubDomainRow[]) => void;
+  className?: string;
 }) => {
   const columns = value[0]?.degrees ?? [];
 
@@ -68,7 +70,7 @@ export const FormacodesDegreesTable = ({
     )),
   ]);
 
-  return <Table bordered headers={headers} data={data} />;
+  return <Table bordered headers={headers} data={data} className={className} />;
 };
 
 const SelectionCheckbox = ({
