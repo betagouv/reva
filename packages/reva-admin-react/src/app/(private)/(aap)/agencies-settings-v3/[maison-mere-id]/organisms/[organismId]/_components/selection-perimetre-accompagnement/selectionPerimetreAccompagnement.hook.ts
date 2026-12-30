@@ -34,7 +34,7 @@ const organismAndReferentialQuery = graphql(`
       id
       level
     }
-    getFormacodes {
+    getFormacodes(types: [MAIN_DOMAIN, DOMAIN, SUB_DOMAIN]) {
       id
       type
       code
