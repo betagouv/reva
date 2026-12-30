@@ -16,6 +16,14 @@ const getFormacodesOfVisibleNonCcnCertificationsQuery = graphql(`
   }
 `);
 
+const getFormacodesQuery = graphql(`
+  query getFormacodes {
+    getFormacodes {
+      id
+    }
+  }
+`);
+
 const queryFormacodeIds = async () => {
   const { getFormacodesOfVisibleNonCcnCertifications } = await getGraphQLClient(
     { headers: {} },
@@ -96,5 +104,23 @@ describe("getFormacodesOfVisibleNonCcnCertifications", () => {
     });
 
     expect(await queryFormacodeIds()).not.toContain(formacode.id);
+  });
+});
+
+describe("getFormacodes", () => {
+  it("should return all v14 formacodes, even without certification, to an unauthenticated user", async () => {
+    const formacode = await createFormaCodeHelper();
+    const v13Formacode = await prismaClient.formacode.update({
+      where: { id: (await createFormaCodeHelper()).id },
+      data: { version: "v13" },
+    });
+
+    const { getFormacodes } = await getGraphQLClient({ headers: {} }).request(
+      getFormacodesQuery,
+    );
+
+    const formacodeIds = getFormacodes.map(({ id }) => id);
+    expect(formacodeIds).toContain(formacode.id);
+    expect(formacodeIds).not.toContain(v13Formacode.id);
   });
 });
