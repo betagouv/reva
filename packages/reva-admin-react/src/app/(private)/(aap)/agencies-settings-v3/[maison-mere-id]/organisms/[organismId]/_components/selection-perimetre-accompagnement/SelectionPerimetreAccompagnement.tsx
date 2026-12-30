@@ -111,6 +111,7 @@ export const SelectionPerimetreAccompagnement = ({
                             name={`domains.${index}.subDomains`}
                             render={({ field: { value, onChange } }) => (
                               <FormacodesDegreesTable
+                                className="md:[&>table]:!table md:[&_th:first-child]:w-full"
                                 value={value ?? []}
                                 onChange={onChange}
                               />
