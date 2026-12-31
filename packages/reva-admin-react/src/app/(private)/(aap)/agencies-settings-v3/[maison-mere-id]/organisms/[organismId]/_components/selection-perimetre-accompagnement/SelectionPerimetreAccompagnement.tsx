@@ -12,6 +12,7 @@ import { graphqlErrorToast, successToast } from "@/components/toast/toast";
 import { ResourcesBlock } from "../resources-block/ResourcesBlock";
 
 import { FormacodesDegreesTable } from "./_components/formacodes-degrees-table/FormacodesDegreesTable";
+import { MainDomainAccordion } from "./_components/main-domain-accordion/MainDomainAccordion";
 import { useSelectionPerimetreAccompagnement } from "./selectionPerimetreAccompagnement.hook";
 
 const schema = z.object({
@@ -101,7 +102,10 @@ export const SelectionPerimetreAccompagnement = ({
                 :
               </p>
               {mainDomains.map((mainDomain) => (
-                <Accordion key={mainDomain.id} label={mainDomain.label}>
+                <MainDomainAccordion
+                  key={mainDomain.id}
+                  label={mainDomain.label}
+                >
                   {domains.map(
                     (domain, index) =>
                       domain.mainDomainCode === mainDomain.code && (
@@ -120,7 +124,7 @@ export const SelectionPerimetreAccompagnement = ({
                         </Accordion>
                       ),
                   )}
-                </Accordion>
+                </MainDomainAccordion>
               ))}
             </>
           )}
