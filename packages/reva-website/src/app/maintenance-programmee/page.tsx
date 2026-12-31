@@ -49,7 +49,7 @@ export default function MaintenanceProgrammeePage() {
               <h1 className="fr-h1">France VAE est fermé pour maintenance</h1>
               <p className="fr-text--xl">
                 Le site est temporairement indisponible et sera de nouveau
-                accessible le lundi 28 décembre.
+                accessible le lundi 4 janvier.
               </p>
             </div>
             <div className="fr-server__image fr-col-12 fr-col-md-3 fr-col-offset-md-1">
