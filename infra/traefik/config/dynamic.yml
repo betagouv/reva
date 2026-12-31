@@ -90,180 +90,214 @@ http:
     # --- END PRODUCTION REVA.BETA.GOUV.FR ---
     # --- BEGIN PRODUCTION VAE.GOUV.FR--
 
-    vae-gouv-main-page-www:
-      rule: "Host(`www.vae.gouv.fr`)"
-      service: noop@internal
-      middlewares:
-        - redirect-www
-        - add-security-headers-production
+    # Maintenance: every vae.gouv.fr request is redirected to the maintenance page,
+    # except the page itself and its static assets. The usual routers are disabled below.
 
-    vae-gouv-main-page:
-      rule: "Host(`vae.gouv.fr`)"
+    maintenance-programmee-page-vae-gouv-fr:
+      rule: "Host(`vae.gouv.fr`) && (Path(`/maintenance-programmee`) || Path(`/maintenance-programmee/`) || PathPrefix(`/_next/`) || PathPrefix(`/maintenance/img/`) || PathPrefix(`/vendor/`) || Path(`/icon`) || Path(`/icon/`) || Path(`/apple-icon`) || Path(`/apple-icon/`))"
+      priority: 1000 # must win over every redirect router, or the page redirects to itself
       service: site-web-production
       middlewares:
         - removeHeader
         - add-security-headers-production
 
-    auth-vae-gouv-fr:
-      rule: "Host(`auth.vae.gouv.fr`)"
-      service: auth-vae-gouv-fr
-      middlewares:
-        - removeHeader
-
-    auth-vae-gouv-fr-admin:
-      rule: "Host(`auth.vae.gouv.fr`) && PathPrefix(`/admin`)"
-      service: auth-vae-gouv-fr
-      middlewares:
-        - removeHeader
-        - productionAuthIpWhitelist
-
-    metabase-vae-gouv-fr:
-      rule: "Host(`metabase.vae.gouv.fr`)"
-      service: metabase-oauth2-proxy-production
-      middlewares:
-        - removeHeader
-        - add-anti-clickjacking-headers
-
-    espace-pro-react-production-vae-gouv-fr:
-      rule: "Host(`vae.gouv.fr`) && PathPrefix(`/admin2`)"
-      service: espace-pro-react-production
-      middlewares:
-        - removeHeader
-        - add-security-headers-production
-
-    app-candidat-production-vae-gouv-fr:
-      rule: "Host(`vae.gouv.fr`) && PathPrefix(`/app`)"
+    maintenance-programmee-redirect-vae-gouv-fr:
+      rule: "Host(`vae.gouv.fr`) || Host(`www.vae.gouv.fr`) || Host(`auth.vae.gouv.fr`) || Host(`metabase.vae.gouv.fr`)"
       service: noop@internal
       middlewares:
-        - redirect-reva-candidate
+        - redirect-maintenance-programmee
 
-    app-candidate-production-vae-gouv-fr:
-      rule: "Host(`vae.gouv.fr`)  && (Path(`/candidat`) || PathPrefix(`/candidat/`))"
-      service: app-candidate-production
-      middlewares:
-        - removeHeader
-        - add-security-headers-production
 
-    api-production-vae-gouv-fr:
-      rule: "Host(`vae.gouv.fr`) && PathPrefix(`/api`)"
-      service: api-production
-      middlewares:
-        - removeHeader
+    # vae-gouv-main-page-www:
+    #   rule: "Host(`www.vae.gouv.fr`)"
+    #   service: noop@internal
+    #   middlewares:
+    #     - redirect-www
+    #     - add-security-headers-production
 
-    vae-collective-production-vae-gouv-fr:
-      rule: "Host(`vae.gouv.fr`) && PathPrefix(`/vae-collective`)"
-      service: vae-collective-production
-      middlewares:
-        - removeHeader
-        - add-security-headers-production
+    # vae-gouv-main-page:
+    #   rule: "Host(`vae.gouv.fr`)"
+    #   service: site-web-production
+    #   middlewares:
+    #     - removeHeader
+    #     - add-security-headers-production
 
-    interop-production-vae-gouv-fr:
-      rule: "Host(`vae.gouv.fr`) && PathPrefix(`/interop/v1`)"
-      service: interop-production
-      middlewares:
-        - removeHeader
-        - productionInteropIpWhitelist
-        - productionInteropRateLimit
-        - add-interop-proxy-secret-header
+    # auth-vae-gouv-fr:
+    #   rule: "Host(`auth.vae.gouv.fr`)"
+    #   service: auth-vae-gouv-fr
+    #   middlewares:
+    #     - removeHeader
+
+    # auth-vae-gouv-fr-admin:
+    #   rule: "Host(`auth.vae.gouv.fr`) && PathPrefix(`/admin`)"
+    #   service: auth-vae-gouv-fr
+    #   middlewares:
+    #     - removeHeader
+    #     - productionAuthIpWhitelist
+
+    # metabase-vae-gouv-fr:
+    #   rule: "Host(`metabase.vae.gouv.fr`)"
+    #   service: metabase-oauth2-proxy-production
+    #   middlewares:
+    #     - removeHeader
+    #     - add-anti-clickjacking-headers
+
+    # espace-pro-react-production-vae-gouv-fr:
+    #   rule: "Host(`vae.gouv.fr`) && PathPrefix(`/admin2`)"
+    #   service: espace-pro-react-production
+    #   middlewares:
+    #     - removeHeader
+    #     - add-security-headers-production
+
+    # app-candidat-production-vae-gouv-fr:
+    #   rule: "Host(`vae.gouv.fr`) && PathPrefix(`/app`)"
+    #   service: noop@internal
+    #   middlewares:
+    #     - redirect-reva-candidate
+
+    # app-candidate-production-vae-gouv-fr:
+    #   rule: "Host(`vae.gouv.fr`)  && (Path(`/candidat`) || PathPrefix(`/candidat/`))"
+    #   service: app-candidate-production
+    #   middlewares:
+    #     - removeHeader
+    #     - add-security-headers-production
+
+    # api-production-vae-gouv-fr:
+    #   rule: "Host(`vae.gouv.fr`) && PathPrefix(`/api`)"
+    #   service: api-production
+    #   middlewares:
+    #     - removeHeader
+
+    # vae-collective-production-vae-gouv-fr:
+    #   rule: "Host(`vae.gouv.fr`) && PathPrefix(`/vae-collective`)"
+    #   service: vae-collective-production
+    #   middlewares:
+    #     - removeHeader
+    #     - add-security-headers-production
+
+    # interop-production-vae-gouv-fr:
+    #   rule: "Host(`vae.gouv.fr`) && PathPrefix(`/interop/v1`)"
+    #   service: interop-production
+    #   middlewares:
+    #     - removeHeader
+    #     - productionInteropIpWhitelist
+    #     - productionInteropRateLimit
+    #     - add-interop-proxy-secret-header
 
 
     # --- END PRODUCTION VAE.GOUV.FR ---
 
     # --- BEGIN PREPROD ---
 
-    auth-preprod-vae-gouv-fr:
-      rule: "Host(`auth.preprod.vae.gouv.fr`)"
-      service: auth-preprod
-      middlewares:
-        - removeHeader
+    # Maintenance: every preprod request is redirected to the maintenance page. The usual routers are disabled below.
 
-    metabase-preprod-vae-gouv-fr:
-      rule: "Host(`metabase.preprod.vae.gouv.fr`) && !PathPrefix(`/api/session/reset_password`)"
-      service: metabase-preprod
-      middlewares:
-        - removeHeader
-        - add-anti-clickjacking-headers-preprod
-
-    site-web-preprod:
-      rule: "Host(`preprod.vae.gouv.fr`) && PathPrefix(`/`)"
-      service: site-web-preprod
-      middlewares:
-        - removeHeader
-        - add-security-headers-preprod
-
-    espace-pro-react-preprod:
-      rule: "Host(`preprod.vae.gouv.fr`) && PathPrefix(`/admin2`)"
-      service: espace-pro-react-preprod
-      middlewares:
-        - removeHeader
-        - add-security-headers-preprod
-
-    app-candidat-preprod:
-      rule: "Host(`preprod.vae.gouv.fr`) && PathPrefix(`/app`)"
+    maintenance-programmee-redirect-preprod:
+      rule: "Host(`preprod.vae.gouv.fr`) || Host(`auth.preprod.vae.gouv.fr`) || Host(`metabase.preprod.vae.gouv.fr`)"
       service: noop@internal
       middlewares:
-        - redirect-reva-candidate
+        - redirect-maintenance-programmee
 
-    app-candidate-preprod:
-      rule: "Host(`preprod.vae.gouv.fr`) && (Path(`/candidat`) || PathPrefix(`/candidat/`))"
-      service: app-candidate-preprod
-      middlewares:
-        - removeHeader
-        - add-security-headers-preprod
+    # auth-preprod-vae-gouv-fr:
+    #   rule: "Host(`auth.preprod.vae.gouv.fr`)"
+    #   service: auth-preprod
+    #   middlewares:
+    #     - removeHeader
 
-    api-preprod:
-      rule: "Host(`preprod.vae.gouv.fr`) && PathPrefix(`/api`)"
-      service: api-preprod
-      middlewares:
-        - removeHeader
+    # metabase-preprod-vae-gouv-fr:
+    #   rule: "Host(`metabase.preprod.vae.gouv.fr`) && !PathPrefix(`/api/session/reset_password`)"
+    #   service: metabase-preprod
+    #   middlewares:
+    #     - removeHeader
+    #     - add-anti-clickjacking-headers-preprod
 
-    interop-preprod:
-      rule: "Host(`preprod.vae.gouv.fr`) && PathPrefix(`/interop/v1`)"
-      service: interop-preprod
-      middlewares:
-        - removeHeader
-        - preprodInteropIpWhitelist
-        - preprodInteropRateLimit
-        - add-interop-proxy-secret-header
+    # site-web-preprod:
+    #   rule: "Host(`preprod.vae.gouv.fr`) && PathPrefix(`/`)"
+    #   service: site-web-preprod
+    #   middlewares:
+    #     - removeHeader
+    #     - add-security-headers-preprod
 
-    vae-collective-preprod:
-      rule: "Host(`preprod.vae.gouv.fr`) && PathPrefix(`/vae-collective`)"
-      service: vae-collective-preprod
-      middlewares:
-        - removeHeader
-        - add-security-headers-preprod
+    # espace-pro-react-preprod:
+    #   rule: "Host(`preprod.vae.gouv.fr`) && PathPrefix(`/admin2`)"
+    #   service: espace-pro-react-preprod
+    #   middlewares:
+    #     - removeHeader
+    #     - add-security-headers-preprod
+
+    # app-candidat-preprod:
+    #   rule: "Host(`preprod.vae.gouv.fr`) && PathPrefix(`/app`)"
+    #   service: noop@internal
+    #   middlewares:
+    #     - redirect-reva-candidate
+
+    # app-candidate-preprod:
+    #   rule: "Host(`preprod.vae.gouv.fr`) && (Path(`/candidat`) || PathPrefix(`/candidat/`))"
+    #   service: app-candidate-preprod
+    #   middlewares:
+    #     - removeHeader
+    #     - add-security-headers-preprod
+
+    # api-preprod:
+    #   rule: "Host(`preprod.vae.gouv.fr`) && PathPrefix(`/api`)"
+    #   service: api-preprod
+    #   middlewares:
+    #     - removeHeader
+
+    # interop-preprod:
+    #   rule: "Host(`preprod.vae.gouv.fr`) && PathPrefix(`/interop/v1`)"
+    #   service: interop-preprod
+    #   middlewares:
+    #     - removeHeader
+    #     - preprodInteropIpWhitelist
+    #     - preprodInteropRateLimit
+    #     - add-interop-proxy-secret-header
+
+    # vae-collective-preprod:
+    #   rule: "Host(`preprod.vae.gouv.fr`) && PathPrefix(`/vae-collective`)"
+    #   service: vae-collective-preprod
+    #   middlewares:
+    #     - removeHeader
+    #     - add-security-headers-preprod
 
     # --- END PREPROD ---
 
     # --- BEGIN SANDBOX ---
 
-    auth-sandbox-vae-gouv-fr:
-      rule: "Host(`auth.sandbox.vae.gouv.fr`)"
-      service: auth-sandbox-vae-gouv-fr
-      middlewares:
-        - removeHeader
+    # Maintenance: every sandbox request is redirected to the maintenance page. The usual routers are disabled below.
 
-    interop-sandbox-doc:
-      rule: "Host(`sandbox.vae.gouv.fr`) && (PathPrefix(`/interop/v1/docs`) || PathPrefix(`/interop/v1/documentation/json`))"
-      service: interop-sandbox
+    maintenance-programmee-redirect-sandbox:
+      rule: "Host(`sandbox.vae.gouv.fr`) || Host(`auth.sandbox.vae.gouv.fr`)"
+      service: noop@internal
       middlewares:
-        - removeHeader
-        - add-interop-proxy-secret-header
+        - redirect-maintenance-programmee
 
-    sandbox-api:
-      rule: "Host(`sandbox.vae.gouv.fr`) && PathPrefix(`/api`)"
-      service: interop-sandbox-api
-      middlewares:
-        - removeHeader
+    # auth-sandbox-vae-gouv-fr:
+    #   rule: "Host(`auth.sandbox.vae.gouv.fr`)"
+    #   service: auth-sandbox-vae-gouv-fr
+    #   middlewares:
+    #     - removeHeader
 
-    interop-sandbox:
-      rule: "Host(`sandbox.vae.gouv.fr`) && PathPrefix(`/interop`)"
-      service: interop-sandbox
-      middlewares:
-        - removeHeader
-        - sandboxInteropIpWhitelist
-        - sandboxInteropRateLimit
-        - add-interop-proxy-secret-header
+    # interop-sandbox-doc:
+    #   rule: "Host(`sandbox.vae.gouv.fr`) && (PathPrefix(`/interop/v1/docs`) || PathPrefix(`/interop/v1/documentation/json`))"
+    #   service: interop-sandbox
+    #   middlewares:
+    #     - removeHeader
+    #     - add-interop-proxy-secret-header
+
+    # sandbox-api:
+    #   rule: "Host(`sandbox.vae.gouv.fr`) && PathPrefix(`/api`)"
+    #   service: interop-sandbox-api
+    #   middlewares:
+    #     - removeHeader
+
+    # interop-sandbox:
+    #   rule: "Host(`sandbox.vae.gouv.fr`) && PathPrefix(`/interop`)"
+    #   service: interop-sandbox
+    #   middlewares:
+    #     - removeHeader
+    #     - sandboxInteropIpWhitelist
+    #     - sandboxInteropRateLimit
+    #     - add-interop-proxy-secret-header
 
     # --- END SANDBOX ---
 
@@ -337,6 +371,12 @@ http:
         regex: ".*"
         replacement: "https://vae.gouv.fr/"
         permanent: true
+
+    redirect-maintenance-programmee:
+      redirectRegex:
+        regex: ".*"
+        replacement: "https://vae.gouv.fr/maintenance-programmee/" # trailing slash: the website uses trailingSlash: true
+        permanent: false
 
     auth:
       basicAuth:
