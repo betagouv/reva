@@ -75,6 +75,9 @@
     "pino-datadog-transport": "^3.0.6"
   },
   "overrides": {
+    "@fastify/static": {
+      "glob": "^15.0.14"
+    },
     "graphql-config": {
       "minimatch": "^11.0.8"
     }
