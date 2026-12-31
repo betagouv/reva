@@ -2,6 +2,7 @@
 import { Accordion } from "@codegouvfr/react-dsfr/Accordion";
 import { Alert } from "@codegouvfr/react-dsfr/Alert";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -47,6 +48,8 @@ export const SelectionPerimetreAccompagnement = ({
   organismId: string;
   backButtonUrl: string;
 }) => {
+  const router = useRouter();
+
   const {
     mainDomains,
     domains,
@@ -78,6 +81,7 @@ export const SelectionPerimetreAccompagnement = ({
     try {
       await updateFormacodesAndDegreesForOrganism(formacodesAndDegrees);
       successToast("modifications enregistrées");
+      router.push(backButtonUrl);
     } catch (e) {
       graphqlErrorToast(e);
     }

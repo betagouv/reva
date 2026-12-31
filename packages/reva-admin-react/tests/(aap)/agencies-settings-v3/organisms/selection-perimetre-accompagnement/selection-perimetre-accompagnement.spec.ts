@@ -1,6 +1,7 @@
 import {
   expect,
   graphql,
+  HttpResponse,
   test,
 } from "next/experimental/testmode/playwright/msw";
 
@@ -516,9 +517,36 @@ for (const { modalite, organismBreadcrumbLabel } of [
             SAVED_PAIR,
           ],
         });
+      });
+
+      test("saving leads to the perimetre d'accompagnement page", async ({
+        page,
+      }) => {
+        const table = await openDomain(page, "463 Communication");
+        await toggle(table, `${CORPORATE}, niveau 3`);
+        await submitButton(page).click();
+
         await expect(page.getByTestId("toast-success")).toBeVisible();
+        await expect(page).toHaveURL(new RegExp(`${perimetrePageUrl}?$`));
+      });
+
+      test("a failed save keeps the page and its changes", async ({
+        page,
+        msw,
+      }) => {
+        msw.use(
+          fvae.mutation(UPDATE_MUTATION, () =>
+            HttpResponse.json({ errors: [{ message: "Erreur" }] }),
+          ),
+        );
+        const table = await openDomain(page, "463 Communication");
+        await toggle(table, `${CORPORATE}, niveau 3`);
+        await submitButton(page).click();
+
+        await expect(page.getByTestId("toast-error")).toBeVisible();
+        await expect(page).toHaveURL(new RegExp(`${selectionPageUrl}?$`));
         await expect(checkbox(table, `${CORPORATE}, niveau 3`)).toBeChecked();
-        await expect(submitButton(page)).toBeDisabled();
+        await expect(submitButton(page)).toBeEnabled();
       });
 
       test("unselecting the only change disables the submit button again", async ({
