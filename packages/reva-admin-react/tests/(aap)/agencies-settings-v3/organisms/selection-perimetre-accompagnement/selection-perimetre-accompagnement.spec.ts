@@ -86,6 +86,32 @@ const LEVELS = [3, 4, 5, 6, 7, 8];
 const UPDATE_MUTATION =
   "updateFormacodesAndDegreesForOrganismForSelectionPerimetreAccompagnement";
 
+const CERTIFICATIONS_QUERY = "getCertificationsForCertificationsTooltip";
+
+const certifications = [
+  {
+    id: "certification-1",
+    codeRncp: "11111",
+    label: "Chargé de communication",
+    formacodeId: "corporate",
+    level: 6,
+  },
+  {
+    id: "certification-2",
+    codeRncp: "22222",
+    label: "Community manager",
+    formacodeId: "digital",
+    level: 6,
+  },
+  {
+    id: "certification-3",
+    codeRncp: "33333",
+    label: "Assistant de communication",
+    formacodeId: "corporate",
+    level: 5,
+  },
+];
+
 type FormacodeAndDegree = { formacodeId: string; degreeId: string };
 
 const HIDDEN_PAIR = { formacodeId: "not-displayed", degreeId: "degree-3" };
@@ -119,6 +145,17 @@ const handlers = [
         getFormacodes: formacodes,
       })(info),
   ),
+  fvae.query(CERTIFICATIONS_QUERY, (info) => {
+    const { domaines, levels } = info.variables.filters;
+    return graphQLResolver({
+      getCertifications: certifications
+        .filter(
+          ({ formacodeId, level }) =>
+            domaines.includes(formacodeId) && levels.includes(level),
+        )
+        .map(({ id, codeRncp, label }) => ({ id, codeRncp, label })),
+    })(info);
+  }),
   fvae.mutation(UPDATE_MUTATION, (info) => {
     savedPairs = info.variables.formacodesAndDegrees;
     return graphQLResolver({
@@ -166,6 +203,9 @@ const checkbox = (table: Locator, name: string) =>
 // DSFR draws the box on the label, which covers the native input
 const toggle = (table: Locator, name: string) =>
   checkbox(table, name).locator("xpath=following-sibling::label").click();
+
+const hoverCheckbox = (table: Locator, name: string) =>
+  checkbox(table, name).locator("xpath=following-sibling::label").hover();
 
 const expectPartial = (table: Locator, name: string) =>
   expect(checkbox(table, name)).toBeChecked({ indeterminate: true });
@@ -358,6 +398,87 @@ for (const { modalite, organismBreadcrumbLabel } of [
         }
 
         await expect(checkbox(table, CORPORATE)).toBeChecked();
+      });
+    });
+
+    test.describe("certifications tooltip", () => {
+      const tooltip = (page: Page) =>
+        page.getByTestId("certifications-tooltip");
+
+      for (const { name, links } of [
+        {
+          name: `${CORPORATE}, niveau 6`,
+          links: ["11111 - Chargé de communication"],
+        },
+        {
+          name: CORPORATE,
+          links: [
+            "11111 - Chargé de communication",
+            "33333 - Assistant de communication",
+          ],
+        },
+        {
+          name: `${SELECT_ALL}, niveau 6`,
+          links: [
+            "11111 - Chargé de communication",
+            "22222 - Community manager",
+          ],
+        },
+        {
+          name: SELECT_ALL,
+          links: certifications.map(
+            ({ codeRncp, label }) => `${codeRncp} - ${label}`,
+          ),
+        },
+      ]) {
+        test(`hovering "${name}" lists the certifications it would add`, async ({
+          page,
+        }) => {
+          const table = await openDomain(page, "463 Communication");
+          await hoverCheckbox(table, name);
+
+          await expect(tooltip(page)).toContainText(
+            "Certifications concernées par ce choix :",
+          );
+          await expect(tooltip(page).getByRole("link")).toHaveText(links);
+        });
+      }
+
+      test("only asks for the displayed levels", async ({ page }) => {
+        const table = await openDomain(page, "463 Communication");
+
+        const query = waitGraphQL(page, CERTIFICATIONS_QUERY);
+        await hoverCheckbox(table, CORPORATE);
+        const { variables } = (await query).request().postDataJSON();
+
+        expect(variables).toEqual({
+          filters: { domaines: ["corporate"], levels: LEVELS },
+        });
+      });
+
+      test("says when no certification matches", async ({ page }) => {
+        const table = await openDomain(page, "463 Communication");
+        await hoverCheckbox(table, `${CORPORATE}, niveau 3`);
+
+        await expect(tooltip(page)).toHaveText(
+          "Aucune certification concernée par ce choix",
+        );
+      });
+
+      test("stays open while hovered, then closes", async ({ page }) => {
+        const table = await openDomain(page, "463 Communication");
+        await hoverCheckbox(table, `${CORPORATE}, niveau 6`);
+
+        const link = tooltip(page).getByRole("link");
+        await expect(link).toHaveAttribute(
+          "href",
+          /\/certification-details\/certification-1\/?$/,
+        );
+        await link.hover();
+        await expect(link).toBeVisible();
+
+        await page.getByRole("heading", { level: 1 }).hover();
+        await expect(tooltip(page)).toHaveCount(0);
       });
     });
 

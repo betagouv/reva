@@ -1,6 +1,8 @@
 import { Table } from "@codegouvfr/react-dsfr/Table";
 import { useId } from "react";
 
+import { CertificationsTooltip } from "../certifications-tooltip/CertificationsTooltip";
+
 import {
   SelectionState,
   selectionState,
@@ -18,11 +20,15 @@ export const FormacodesDegreesTable = ({
   className?: string;
 }) => {
   const columns = value[0]?.degrees ?? [];
+  const subDomainIds = value.map(({ id }) => id);
+  const levels = columns.map(({ level }) => level);
 
   const headers = [
     <SelectionCheckbox
       key="all"
       label="Tout sélectionner"
+      formacodeIds={subDomainIds}
+      levels={levels}
       state={selectionState(value.flatMap((row) => row.degrees))}
       onChange={(checked) => onChange(setChecked(value, {}, checked))}
     />,
@@ -30,6 +36,8 @@ export const FormacodesDegreesTable = ({
       <SelectionCheckbox
         key={degreeId}
         ariaLabel={`Tout sélectionner, niveau ${level}`}
+        formacodeIds={subDomainIds}
+        levels={[level]}
         state={selectionState(
           value.flatMap((row) =>
             row.degrees.filter((degree) => degree.id === degreeId),
@@ -46,6 +54,8 @@ export const FormacodesDegreesTable = ({
     <SelectionCheckbox
       key={row.id}
       label={row.label}
+      formacodeIds={[row.id]}
+      levels={levels}
       state={selectionState(row.degrees)}
       onChange={(checked) =>
         onChange(setChecked(value, { subDomainId: row.id }, checked))
@@ -56,6 +66,8 @@ export const FormacodesDegreesTable = ({
         key={degree.id}
         label={degree.level}
         ariaLabel={`${row.label}, niveau ${degree.level}`}
+        formacodeIds={[row.id]}
+        levels={[degree.level]}
         state={selectionState([degree])}
         onChange={(checked) =>
           onChange(
@@ -76,35 +88,41 @@ export const FormacodesDegreesTable = ({
 const SelectionCheckbox = ({
   label,
   ariaLabel,
+  formacodeIds,
+  levels,
   state,
   onChange,
 }: {
   label?: React.ReactNode;
   ariaLabel?: string;
+  formacodeIds: string[];
+  levels: number[];
   state: SelectionState;
   onChange: (checked: boolean) => void;
 }) => {
   const id = useId();
 
   return (
-    <div
-      className={`fr-checkbox-group fr-checkbox-group--sm ${state === "partial" ? "checkbox-partial" : ""}`}
-    >
-      <input
-        id={id}
-        type="checkbox"
-        aria-label={ariaLabel}
-        checked={state === "all"}
-        ref={(input) => {
-          if (input) {
-            input.indeterminate = state === "partial";
-          }
-        }}
-        onChange={() => onChange(state !== "all")}
-      />
-      <label className="fr-label min-h-6 min-w-4" htmlFor={id}>
-        {label}
-      </label>
-    </div>
+    <CertificationsTooltip formacodeIds={formacodeIds} levels={levels}>
+      <div
+        className={`fr-checkbox-group fr-checkbox-group--sm ${state === "partial" ? "checkbox-partial" : ""}`}
+      >
+        <input
+          id={id}
+          type="checkbox"
+          aria-label={ariaLabel}
+          checked={state === "all"}
+          ref={(input) => {
+            if (input) {
+              input.indeterminate = state === "partial";
+            }
+          }}
+          onChange={() => onChange(state !== "all")}
+        />
+        <label className="fr-label min-h-6 min-w-4" htmlFor={id}>
+          {label}
+        </label>
+      </div>
+    </CertificationsTooltip>
   );
 };
